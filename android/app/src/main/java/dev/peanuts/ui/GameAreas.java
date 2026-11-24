@@ -18,7 +18,7 @@ public final class GameAreas {
     private GameAreas() {}
 
     public static final String GRAPHICS = "graphics", MODS = "mods", SAVES = "saves", OPTIONS = "options", CONTROLS = "controls", COMPANION = "companion",
-            BUILD = "build", FILES = "files", HELP = "help", ADVANCED = "advanced";
+            BUILD = "build", FILES = "files", HELP = "help", ADVANCED = "advanced", AMIIBO = "amiibo";
     public static final String MORE = "More";
 
     /** One area: its key, its label on its tile and over its page, its Peanuts icon, and the line the bottom screen and a phone's page show under its name */
@@ -34,6 +34,7 @@ public final class GameAreas {
             new Area(SAVES, "Saves", "saves", "The game's saves: back one up, bring one back, or give it to another user."),
             new Area(OPTIONS, "Game options", "game", "The game's own switches and its language. Most apply from the next start."),
             new Area(CONTROLS, "Controls", "controller", "Rumble, buttons and motion for this game. What is not set here follows Settings."),
+            new Area(AMIIBO, "amiibo", "amiibo", "Your amiibo and every one this game uses: what each does here, the game's data on it, and Import."),
             new Area(COMPANION, "Companion", "companion", "The second screen's page made for this game, and what that screen shows while it runs."),
             new Area(BUILD, "Build", "build", "Makes the game from your files: the base, its update and DLC, where it goes and how long it takes."),
             new Area(FILES, "Files", "storage", "The game's files, its pack, its folders and its shortcut."),
