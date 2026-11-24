@@ -32,7 +32,7 @@ call `Haptics` themselves, and both would play.
   the name under it; Building → Ready by last played → Build needed A–Z → Not Supported Yet A–Z, no sections). Tap = Play (`Upstream.launch`, Banana's
   `MainActivity.launch` by reflection) for a ready listed game, the sheet otherwise; long press / Y = Banana's Manage (listed) or the sheet (scanned); L/R shoulders
   = previous/next filter. The Building filter holds the full cards (the build card, upstream's Ondevice card) two per row; in All the building game is a cover with
-  a progress strip and a `Building · N %` chip that opens that filter. The first-run card when no game folder is set; the scan (`LibraryScanner`) and the catalog
+  a progress strip and a `Building · N %` chip that opens that filter. The first-run setup (`SetupPage`, `SetupPeanut`) in place of the library until a game folder is set and the setup ended; the scan (`LibraryScanner`) and the catalog
   (`CompanionPort`) off the main thread; a scanned game that is ready goes into upstream's list (`Upstream.addToList`) so Play and Manage are Banana's own.
 - `GameSheet` — a game's build: the Build area of its page (`GamePage`, `GameAreas.BUILD`): what happens now (its build with step, percent and time left;
   its place in the queue; how its last build stopped and what helps), keys and firmware first, an update found and Rebuild for a built game, the game files as
@@ -44,8 +44,8 @@ call `Haptics` themselves, and both would play.
 - `BuildsPage` — everything about building in Home's place: Now (the build that runs with its steps, why the queue waits, Pause, Stop; Up next with Build next,
   Move up, Move down, Remove), History (`dev.peanuts.build.BuildHistory`: what ended, why one stopped and what helps), Screens off and Settings in its header.
   `BuildSteps` holds the step names, the live numbers and the causes in words for both.
-- `LibrarySettings` — Settings › Library: folders, keys, firmware, Rescan, Haptics (System / Off), Motion (System / Reduced), Companions; the pickers
-  (also the first-run card's and the sheet's).
+- `LibrarySettings` — Settings › Library: folders (`LibraryFolders`, the kinds in `dev.peanuts.folders`), keys, firmware, Rescan, Haptics (System / Off),
+  Motion (System / Reduced), Companions; the pickers (also the first-run setup's and the sheet's).
 - `SettingsPage`, `SettingsSections`, `Icons` — Settings in ten sections: the table of which row goes where (by title; a row it does not know goes to
   the section of its old heading, under More), the page that shows one section (a sidebar on a window 600 dp wide or more, a drawer on a phone), and the
   Peanuts icons (`pi_*` drawables, their two colours from a style; found by name, so a build without the Peanuts resources keeps its emoji).
