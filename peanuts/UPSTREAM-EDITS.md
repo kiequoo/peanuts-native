@@ -4178,7 +4178,7 @@ only when the texture word has no texture field, the case dev drops; any other p
 
 | File | Hunks | Change | Marker |
 |---|---|---|---|
-| `dm/gfx/vk_android/vka_bind.c` (`vka_walk`), `dm/host/tests/t_android_shlib.c` | 1, 5 | a TEX_UBO texture with a SAMP_UBO sampler whose texture word has no texture field is the OR of both words; the test's reversed, standard, both-sampler-fields, two-full-handles, SAMP_RAW and NOSLOT cases | `// PEANUTS(upstream-candidate)` |
+| `dm/gfx/vk_android/vka_bind.c` (`vka_walk`), `dm/host/tests/t_android_shlib.c` | 1, 7 | a TEX_UBO texture with a SAMP_UBO sampler whose texture word has no texture field is the OR of both words; the test's reversed, standard, both-sampler-fields, two-full-handles, SAMP_RAW and NOSLOT cases; `test_walk_split_ubo_handle`, World War Z's words in both orders (from #663) | `// PEANUTS(upstream-candidate)` |
 | `docs/reference/shaders.md`, `docs/agents/symptoms.md` | 1 each | the entry and its symptom line | inside `<!-- PEANUTS begin -->` / generated |
 
 Upstream candidate: yes (host only; a pair dev reads already is read the same).
