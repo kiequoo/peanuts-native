@@ -4024,3 +4024,13 @@ Landing fix-up (2026-11-29), inside the same marked blocks:
 |---|---|---|
 | `dm/gfx/vk_android/vka_mem.c` | `vka_mem_chunks`: the overflow warning fires again for games without virtual pools (dev's `n < g_nsg`, read under the lock), and also when `nvn_sparse_runs` fills its 4096-run cap | inside `// PEANUTS begin` / `end` |
 | `dm/gfx/nvn/hle_nvn.c` | `vpool_drop` moves `g_vp_gen` only for a sparse pool (mode 2): a pool dropped in mode 0 never had page-table leaves, and the Mac renderer reads `nvn_sparse_gen() != 0` as "a sparse mapping exists" | inside `// PEANUTS begin` / `end` |
+
+### Mega Man Star Force Legacy Collection (0100C99024EDE000) game profile (2026-11-27)
+
+Adds the Android game profile and generated shader tables for Mega Man Star Force Legacy Collection (1.0.1, `v65536`).
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/games/0100C99024EDE000/` (new: `game.tsv`, `README.md`, shader tables) + its row in `dm/games/README.md` | 1 | Peanuts-only profile for Mega Man Star Force Legacy Collection (`1.0.1`) | marked (`game.tsv`, `README.md`, row); generated tables allow-listed in `peanuts/upstream-unmarked.txt` |
+
+Upstream candidate: yes (the game profile).
