@@ -4169,3 +4169,9 @@ variant's game data hides a mod's copy of the same file (Android)".
 
 Peanuts' own: `dev/peanuts/mods/VariantMerge.java` (new), `ModRuntime.romfsDirs`, `VariantMergeJvmTest.java`. Upstream candidate: the mechanism could be;
 it needs upstream's mod manager first.
+
+## A texture handle split over two uniform words (2026-11-27, #950)
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/gfx/vk_android/vka_bind.c` (`vka_walk`), `dm/host/tests/t_android_shlib.c` | 1 each | a TEX_UBO texture with a SAMP_UBO sampler is the OR of both words (texture word and sampler word in two uniform buffers), so a reversed word order no longer reads texture 0 | `// PEANUTS(upstream-candidate)` |
