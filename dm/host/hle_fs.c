@@ -927,12 +927,12 @@ static _Atomic uint64_t g_save_commits;   // number of successful commits (used 
 static _Atomic uint64_t g_last_commit_ns;   // when the last commit ended (save_watch)
 // A save that never ends: the game's save manager writes its files, then waits for something before (or after) it Commits, and its saving icon stays on. The host log shows nothing then: every
 // request the game made was answered. This thread watches the save transactions and dumps what every guest thread is waiting on (the same dump as DM_CTL dump, crash.c), once, when
-//   - a transaction has had writes for DM_SAVE_WATCH seconds (default 10, 0 off) and no Commit, and again at five times that; or
+//   - a transaction has had writes for DM_SAVE_WATCH seconds (default 0 = off; 10 for a diagnostic run) and no Commit, and again at five times that; or
 //   - DM_SAVE_DUMP_AFTER=<s> (default 0, off): s seconds after each commit, to see a save manager that waits after its Commit.
 // It only reads and logs. The dump suspends each thread for a moment, so the second switch is for a run made to find the cause.
 static void *save_watch_main(void *arg) {
     (void)arg;
-    const char *e = getenv("DM_SAVE_WATCH"); long lim = e && *e ? atol(e) : 10;
+    const char *e = getenv("DM_SAVE_WATCH"); long lim = e && *e ? atol(e) : 0;
     const char *a = getenv("DM_SAVE_DUMP_AFTER"); long aft = a && *a ? atol(a) : 0;
     if (lim <= 0 && aft <= 0) return NULL;
     uint64_t seen_w[MAX_MOUNT] = {0}, seen_w2[MAX_MOUNT] = {0}, seen_c = 0; int after_done = 1;
