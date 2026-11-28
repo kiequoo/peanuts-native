@@ -28,13 +28,14 @@ int main(void) {
 
     // PEANUTS begin: the GL names with more than two stack-passed arguments: the ones with a wrapper (vka_gl.c WIDE) are no longer refused, the rest still are
     const char *wrapped[] = {"glTexSubImage3D", "glTexSubImage3DOES", "glCompressedTexSubImage3D", "glCompressedTexSubImage3DOES", "glCopyImageSubData", "glCopyImageSubDataEXT", "glCopyImageSubDataOES"};
-    const char *refused[] = {"glCopyImageSubDataNV", "glExtGetTexSubImageQCOM", "glClearTexSubImageEXT", "glGetPerfCounterInfoINTEL"};
+    const char *refused[] = {"glCopyImageSubDataNV", "glTexSubImage3DNV", "glCompressedTexSubImage3DNV", "glExtGetTexSubImageQCOM", "glClearTexSubImageEXT", "glGetPerfCounterInfoINTEL"};
     int w = 1, r = 1;
     for (size_t i = 0; i < sizeof wrapped / sizeof *wrapped; i++) w &= vkg_wide_is_wrapped(wrapped[i]) && !vkg_wide_is_refused(wrapped[i]);
     for (size_t i = 0; i < sizeof refused / sizeof *refused; i++) r &= vkg_wide_is_refused(refused[i]) && !vkg_wide_is_wrapped(refused[i]);
     CHECK(w && sizeof vkg_wide_wrapped / sizeof *vkg_wide_wrapped == sizeof wrapped / sizeof *wrapped, "the wrapped wide names are served, not refused");
     CHECK(r && sizeof vkg_wide_refused / sizeof *vkg_wide_refused == sizeof refused / sizeof *refused, "the other wide names are still refused");
-    CHECK(!vkg_wide_is_wrapped("glTexSubImage2D") && !vkg_wide_is_refused("glTexSubImage2D") && !vkg_wide_is_refused("glTexSubImage3DNV"), "names with ten arguments or fewer are neither");
+    CHECK(!vkg_wide_is_wrapped("glTexSubImage2D") && !vkg_wide_is_refused("glTexSubImage2D") && !vkg_wide_is_wrapped("glTexImage3D") && !vkg_wide_is_refused("glTexImage3D"), "names with ten arguments or fewer are neither");
+    CHECK(vkg_wide_is_refused("glTexSubImage3DNV") && vkg_wide_is_refused("glCompressedTexSubImage3DNV"), "GL_NV_texture_array's eleven-argument functions are refused");
     // PEANUTS end
 
     printf("GL layer attributes: %d/%d checks %s\n", checks - fails, checks, fails ? "FAIL" : "ok");

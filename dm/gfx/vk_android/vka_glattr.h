@@ -50,9 +50,11 @@ static const char *const vkg_wide_wrapped[] = {
     "glCompressedTexSubImage3D", "glCompressedTexSubImage3DOES",         // 11
     "glCopyImageSubData", "glCopyImageSubDataEXT", "glCopyImageSubDataOES",   // 15
 };
-// Refused: eglGetProcAddress gives a null pointer and a red line (their 11th and later integer arguments would be garbage). glCopyImageSubDataNV is not in the NDK's headers
+// Refused: eglGetProcAddress gives a null pointer and a red line (their 11th and later integer arguments would be garbage). glCopyImageSubDataNV and GL_NV_texture_array's
+// glTexSubImage3DNV / glCompressedTexSubImage3DNV are not in the NDK's headers (the Khronos registry's prototypes)
 static const char *const vkg_wide_refused[] = {
     "glCopyImageSubDataNV",                                              // 15
+    "glTexSubImage3DNV", "glCompressedTexSubImage3DNV",                  // 11
     "glExtGetTexSubImageQCOM",                                           // 11
     "glClearTexSubImageEXT",                                             // 11
     "glGetPerfCounterInfoINTEL",                                         // 11
