@@ -1141,6 +1141,100 @@ def jump_scheduled_offsets(insl, j, image, ro, function):
     return targets, head
 
 
+def jump_guarded_paths(insl, j):   # PEANUTS(upstream-candidate): Spyro Reignited Trilogy 1.01 main+0x22eb86c
+    """ldrsw xE,[xB,xI,lsl #2]; add x18,xE,xB; br x18, with the bounds check on each path into the load: Spyro Reignited Trilogy 1.01 (Unreal Engine 4.20) main+0x22eb864 is
+    reached by two b.ls after cmp w18,#4 and by the fall-through of a third cmp w18,#4; b.hi, and its index was copied far before (mov w0,w18 at +0x22eb7a0, ahead of another
+    switch on x0). The address-order walk of check_before_copy stops at a block in between that writes x18 and leaves the function's switch (+0x22eb844). Accepted when every edge
+    into the load is such a guard of one register against one bound, and every path back from each guard (direct branches, fall-through, and the function's other switches, each of which
+    must be a table of known targets) meets mov wI,wS before a write of either register, a call or the function's start. Tried after every older recognizer, so their sites come out the same"""
+    if j < 3: return None
+    ld, add = insl[j - 2], insl[j - 1]
+    if ld.address + 4 != add.address or add.address + 4 != insl[j].address: return None
+    m = re.fullmatch(r'x18, (x\d+), (x\d+)', add.op_str) if add.mnemonic == 'add' else None
+    if not m: return None
+    ent, rb = m.groups()
+    mm = re.fullmatch(rf'{ent}, \[{rb}, x(\d+), lsl #2\]', ld.op_str) if ld.mnemonic == 'ldrsw' else None
+    if not mm or rb == ent: return None
+    ix, k, L = int(mm.group(1)), j - 2, ld.address
+    def branch(p): return p.mnemonic in ('b', 'cbz', 'cbnz', 'tbz', 'tbnz') or p.mnemonic.startswith('b.')
+    preds = {}
+    for i, p in enumerate(insl):
+        if branch(p): preds.setdefault(p.operands[-1].imm, []).append(i)
+    def regs_written(p):   # general register numbers p writes, -1 for one capstone cannot name (a compare only sets the flags; capstone names x29 / x30 fp / lr)
+        if p.mnemonic in ('cmp', 'cmn', 'tst'): return set()
+        out = set()
+        for r in p.regs_access()[1]:
+            name = {'fp': 'x29', 'lr': 'x30'}.get(p.reg_name(r), p.reg_name(r))
+            if not name: out.add(-1)
+            elif name[0] in 'wx' and name[1:].isdigit(): out.add(int(name[1:]))   # the flags (nzcv of ands at +0x22eb808), sp, vector registers: not the index
+        return out
+    def plain_table(i):
+        """Targets of the function's other indirect branch at insl[i] in the plain form, a contiguous [mov wI,wS;] cmp wS,#N; b.hi; ldrsw xE,[xB,xI,lsl #2]; add xD,xE,xB; br xD
+        with nothing entering past its check (the switch on x0 at +0x22eb7b4, on x18 at +0x22eb720), or a br x18 already resolved; None when not proven"""
+        if insl[i].op_str == 'x18' and insl[i].address in tabjumps: return set(tabjumps[insl[i].address])
+        if insl[i].op_str == 'x18' and insl[i].address in jumps: base, width = jumps[insl[i].address]; return {base + 4 * z for z in range(width)}   # adr x18; add x18,x18,xI,lsl #2
+        if i < 4 or any(b.address != a.address + 4 for a, b in zip(insl[i - 4:i], insl[i - 3:i + 1])): return None
+        cm, bh, l2, a2 = insl[i - 4:i]
+        ma = re.fullmatch(r'(x\d+), (x\d+), (x\d+)', a2.op_str) if a2.mnemonic == 'add' else None
+        if not ma or ma.group(1) != insl[i].op_str or ma.group(2) == ma.group(3): return None
+        ml = re.fullmatch(rf'{ma.group(2)}, \[{ma.group(3)}, x(\d+), lsl #2\]', l2.op_str) if l2.mnemonic == 'ldrsw' else None
+        mc = re.fullmatch(r'w(\d+), #(0x[0-9a-f]+|\d+)', cm.op_str) if cm.mnemonic == 'cmp' else None
+        if not ml or not mc or bh.mnemonic != 'b.hi': return None
+        first = cm.address
+        if int(ml.group(1)) != int(mc.group(1)):
+            mv = insl[i - 5] if i >= 5 and insl[i - 5].address + 4 == cm.address else None
+            if mv is None or mv.mnemonic != 'mov' or mv.op_str != f'w{ml.group(1)}, w{mc.group(1)}': return None
+            first = mv.address
+        if any(first < t <= insl[i].address for t in preds): return None   # an entry that passes by the copy or the check
+        tb = table_base(insl, i - 2, ma.group(3), far=True)
+        if tb is None: tb = copied_base(insl, i - 2, ma.group(3))
+        n2 = int(mc.group(2), 0) + 1
+        if tb is None or tb < 0 or tb + 4 * n2 > len(IMG): return None
+        return {tb + struct.unpack_from('<i', IMG, tb + 4 * z)[0] for z in range(n2)}
+    # every other indirect branch of the function must be a table whose targets are known: each is a predecessor of its targets (and of nothing else)
+    tables = []
+    for i, p in enumerate(insl):
+        if p.mnemonic == 'br' and i != j:
+            t = plain_table(i)
+            if t is None: return None
+            tables.append((i, t))
+    for i, t in tables:
+        for x in t: preds.setdefault(x, []).append(i)
+    if any(t in (add.address, insl[j].address) for t in preds): return None   # nothing enters between the load and the br
+    guards = []   # the cmp of each edge into the load
+    for i in preds.get(L, []):
+        if insl[i].mnemonic != 'b.ls' or i == 0 or insl[i - 1].mnemonic != 'cmp' or insl[i - 1].address + 4 != insl[i].address: return None
+        guards.append(i - 1)
+    prev = insl[k - 1] if k > 0 and insl[k - 1].address + 4 == L else None
+    if prev is not None and prev.mnemonic not in ('b', 'br', 'ret'):   # the load is also reached by falling through
+        if prev.mnemonic != 'b.hi' or k < 2 or insl[k - 2].mnemonic != 'cmp' or insl[k - 2].address + 4 != prev.address: return None
+        guards.append(k - 2)
+    if len(guards) < 2 or len({insl[g].op_str for g in guards}) != 1: return None   # a single guard is the older recognizers' form
+    gm = re.fullmatch(r'w(\d+), #(0x[0-9a-f]+|\d+)', insl[guards[0]].op_str)
+    if not gm: return None
+    src, n = int(gm.group(1)), int(gm.group(2), 0) + 1
+    if any(L in t for t in tabjumps.values()): return None
+    if src != ix:
+        copy = re.compile(rf'w{ix}, w{src}')
+        seen, work = set(), list(guards)   # from each guard itself: its own predecessors, not the word before it in address order
+        while work:
+            i = work.pop()
+            if i < 0: return None   # the function's start
+            if i in seen: continue
+            seen.add(i); p = insl[i]
+            if p.mnemonic == 'mov' and copy.fullmatch(p.op_str): continue   # this path copies the checked register into the index
+            if p.mnemonic in ('bl', 'blr', 'svc', 'hvc', 'smc'): return None
+            if regs_written(p) & {ix, src, -1}: return None
+            back = list(preds.get(p.address, []))
+            if i > 0 and insl[i - 1].address + 4 == p.address and insl[i - 1].mnemonic not in ('b', 'br', 'ret', 'brk'): back.append(i - 1)
+            if not back: return None   # reached by nothing known: the function's start, or code after a gap
+            work.extend(back)
+    tb = table_base(insl, k, rb, far=True)
+    if tb is None: tb = copied_base(insl, k, rb)
+    if tb is None or tb < 0 or tb + 4 * n > len(IMG): return None
+    targets = [tb + struct.unpack_from('<i', IMG, tb + 4 * z)[0] for z in range(n)]
+    addresses = {p.address for p in insl}
+    return targets if all(t in addresses and t not in (add.address, insl[j].address) for t in targets) else None
 def forward_table_base(insl, k, rb, n):
     """A loop's base initialized after its dispatch in address order (Blasphemous 1.0.8 main+0xae95f8: x17 is set at +0xae96dc, then the block branches backward).
     Used only after every older recognizer failed. Require exactly two writers of the full base in the function, an adjacent adrp + add after the load, no call that can clobber it,
@@ -1595,6 +1689,7 @@ def analyse_fn(fa, fb):
                     bounds = (fn_start, fn_end) if fn_end is not None else None
                     if scheduled := jump_scheduled_offsets(insl, j, IMG, MOD.segments[1], bounds):
                         tgt, scheduled_dispatches[ins.address] = scheduled
+                if not tgt: tgt = jump_guarded_paths(insl, j)   # PEANUTS(upstream-candidate): the same bounds check on each path into the load, the index copied before them all
                 assert tgt, f'jump table {ins.address:x}'
                 tabjumps[ins.address] = tgt; continue
             jumps[ins.address] = (base, width)

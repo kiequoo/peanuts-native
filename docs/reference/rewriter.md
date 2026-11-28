@@ -80,6 +80,13 @@ To enroll a cut for any game's own module:
 - **Found on:** [DRAGON QUEST XI S: Echoes of an Elusive Age – Definitive Edition](../../dm/games/01006C300E9F0000/README.md) `main+0x2dd8cd0`; [Mario + Rabbids Kingdom Battle](../../dm/games/010067300059A000/README.md) `subsdk0+0x7340b8`, whose copy is 71 instructions before the load, across two switches preserving both registers (beyond the former 64-instruction limit).
 - **Note:** before fixing one site, a census of all of them saves a run per site: a copy of `patch_nso.py` whose assert prints and continues found this one alone among the 25,508 `x18` sites. That `main` has no unwind entries for its first 70 MB, so the rewriter disassembles them as one function and takes 6 minutes (see [Long functions analysed in pieces](#long-functions-analysed-in-pieces)).
 
+### The same bounds check on every path into the load
+
+- **Symptom:** `AssertionError: jump table <addr>` at a `ldrsw x18,[xB,xI,lsl #2]; add x18,x18,xB; br x18` reached by more than one bounds check: two `b.ls` after `cmp w18,#4` and the fall-through of a third `cmp w18,#4; b.hi`, with the index copied before them all. <!-- PEANUTS -->
+- **Cause:** `check_before_copy` walks back in address order from the load and stops at a block in between that writes `x18` on its way out of the function, though no path into the load passes through it. <!-- PEANUTS -->
+- **Fix:** `jump_guarded_paths`, tried after every other form so their sites come out the same: every edge into the load must be a guard of one register against one bound, and every path back from each guard (direct branches, fall-through, and the function's other switches, each a table of known targets) must meet `mov wI, wS` before a write of either register, a call or the function's start. Tests: `test_jump_copies.py` `GuardedPaths`. <!-- PEANUTS -->
+- **Found on:** Spyro Reignited Trilogy 1.01 (`010077B00E046000`) `main+0x22eb86c`, five targets; its `main`, `subsdk0` and `sdk` rewrite on the PC and on the phone. <!-- PEANUTS -->
+
 ### 64-bit bounds check of the index
 
 - **Symptom:** `jump table <addr>` assertion in `patch_nso.py` on an offset table whose index is checked with a 64-bit compare (`cmp x22, #0x10; …; b.hi; adrp x18 + add x18; mov x0, x18; ldrsw x18, [x0, x22, lsl #2]; add x18, x18, x0; br x18`).
