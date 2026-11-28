@@ -924,6 +924,44 @@ HLE_FORCE("_ZN2nn2fs20ExtendDeviceSaveDataEll", "fsp-srv; extend device save dat
 // The restore flag marks save data the system restored from a backup (cloud save data backup), which a game may check once and then clear with the commit option below; the host never restores
 HLE_FORCE("_ZN2nn2fs22GetSaveDataRestoreFlagEPbPKc", "fsp-srv; save data restored from a backup: never", Result, h_fs_RestoreFlag, uint8_t *out, const char *name) { (void)name; *out = 0; return RES_OK; }
 static _Atomic uint64_t g_save_commits;   // number of successful commits (used by the front end when going to background to wait for "the game's current save has been committed")
+static _Atomic uint64_t g_last_commit_ns;   // when the last commit ended (save_watch)
+// A save that never ends: the game's save manager writes its files, then waits for something before (or after) it Commits, and its saving icon stays on. The host log shows nothing then: every
+// request the game made was answered. This thread watches the save transactions and dumps what every guest thread is waiting on (the same dump as DM_CTL dump, crash.c), once, when
+//   - a transaction has had writes for DM_SAVE_WATCH seconds (default 10, 0 off) and no Commit, and again at five times that; or
+//   - DM_SAVE_DUMP_AFTER=<s> (default 0, off): s seconds after each commit, to see a save manager that waits after its Commit.
+// It only reads and logs. The dump suspends each thread for a moment, so the second switch is for a run made to find the cause.
+static void *save_watch_main(void *arg) {
+    (void)arg;
+    const char *e = getenv("DM_SAVE_WATCH"); long lim = e && *e ? atol(e) : 10;
+    const char *a = getenv("DM_SAVE_DUMP_AFTER"); long aft = a && *a ? atol(a) : 0;
+    if (lim <= 0 && aft <= 0) return NULL;
+    uint64_t seen_w[MAX_MOUNT] = {0}, seen_w2[MAX_MOUNT] = {0}, seen_c = 0; int after_done = 1;
+    for (;;) {
+        sleep(1);
+        uint64_t now = plat_clock_ns(CLOCK_MONOTONIC);
+        for (int i = 0; lim > 0 && i < g_nmnt && i < MAX_MOUNT; i++) {
+            if (g_mnt[i].txn_root != i || !g_mnt[i].commit[0]) continue;
+            uint64_t fw = atomic_load(&g_mnt[i].first_write_ns);
+            if (!fw || now < fw) continue;
+            uint64_t age = (now - fw) / 1000000000ull;
+            if ((long)age >= lim && seen_w[i] != fw) { seen_w[i] = fw;
+                LOG("[RED] save: %s has had save writes for %llu s and no Commit (%d save writes, %llu commits so far): thread state follows", g_mnt[i].name, (unsigned long long)age, atomic_load(&g_save_writes), (unsigned long long)atomic_load(&g_save_commits));
+                crash_dump_now("save writes without Commit"); }
+            else if ((long)age >= lim * 5 && seen_w2[i] != fw) { seen_w2[i] = fw;
+                LOG("[RED] save: %s still has no Commit after %llu s: thread state follows", g_mnt[i].name, (unsigned long long)age);
+                crash_dump_now("save writes without Commit, again"); }
+        }
+        uint64_t c = atomic_load(&g_save_commits);
+        if (aft > 0 && c != seen_c) { seen_c = c; after_done = 0; }
+        if (aft > 0 && !after_done) { uint64_t lc = atomic_load(&g_last_commit_ns);
+            if (lc && now >= lc && (long)((now - lc) / 1000000000ull) >= aft) { after_done = 1;
+                LOG("save: %ld s since commit #%llu: thread state follows (DM_SAVE_DUMP_AFTER)", aft, (unsigned long long)c);
+                crash_dump_now("after a save commit"); } }
+    }
+    return NULL;
+}
+static pthread_once_t g_save_watch_once = PTHREAD_ONCE_INIT;
+static void save_watch_start(void) { pthread_t t; pthread_attr_t at; pthread_attr_init(&at); pthread_attr_setdetachstate(&at, PTHREAD_CREATE_DETACHED); pthread_create(&t, &at, save_watch_main, NULL); pthread_attr_destroy(&at); }
 uint64_t dm_fs_commit_count(void) { return atomic_load(&g_save_commits); }
 // The cloud sender's copy of a committed save (save_sync.c): a Commit holds both locks for its clone and swap, so the clone taken under them is one whole committed version
 int dm_fs_clone_committed(const char *dir, const char *to) {
@@ -938,8 +976,10 @@ static Result commit_mount_locked(int i, int *notify_error) {
     int txn = g_mnt[i].txn_root;
     if (txn < 0 || txn >= g_nmnt) return RES_FAIL;
     pthread_once(&g_txn_lock_once, txn_locks_init);
+    uint64_t tl0 = plat_clock_ns(CLOCK_MONOTONIC);
     pthread_rwlock_wrlock(&g_txn_lock[txn]);
     pthread_rwlock_t *txn_guard __attribute__((cleanup(txn_unlock))) = &g_txn_lock[txn];
+    { uint64_t w = (plat_clock_ns(CLOCK_MONOTONIC) - tl0) / 1000000; if (w >= 500) LOG("save commit: waited %llu ms for a save write in progress", (unsigned long long)w); }
     uint64_t tc1 = plat_clock_ns(CLOCK_MONOTONIC), tw0 = atomic_exchange(&g_mnt[txn].first_write_ns, 0);
     int perr = atomic_exchange(&g_mnt[txn].poison, 0);
     if (perr) {                                                         // a write failed in this transaction: refuse the commit, discard the working directory
@@ -976,7 +1016,7 @@ static Result commit_mount_locked(int i, int *notify_error) {
     // Timing readouts (integer microseconds, no floating point): how long the clone + atomic swap took; how long in total from this transaction's first save write to the end of the commit (the game writing files + the commit; 0 = no save write in this transaction)
     static int n; if (r == RES_OK) { uint64_t tc2 = plat_clock_ns(CLOCK_MONOTONIC);
         LOG("save commit #%d: %s swapped atomically into %s (%d save writes so far) (clone + swap %llu us, since this transaction's first write %llu us)", ++n, g_mnt[i].dir, g_mnt[i].commit, atomic_load(&g_save_writes),
-            (unsigned long long)((tc2 - tc1) / 1000), (unsigned long long)(tw0 ? (tc2 - tw0) / 1000 : 0)); atomic_fetch_add(&g_save_commits, 1);
+            (unsigned long long)((tc2 - tc1) / 1000), (unsigned long long)(tw0 ? (tc2 - tw0) / 1000 : 0)); atomic_fetch_add(&g_save_commits, 1); atomic_store(&g_last_commit_ns, tc2);
         save_sync_committed();   // wakes the cloud sender, which clones the committed save through dm_fs_clone_committed above (save_sync.h)
     }
     return r;
@@ -1274,6 +1314,7 @@ HLE_FORCE("_ZN2nn2fs9WriteFileENS0_10FileHandleElPKvmRKNS0_11WriteOptionE", "fsp
     (void)opt; size_t put = 0;
     if (txn >= 0) {                                                     // Save write injection point (for deterministic regression; only writes on the save mount are counted)
         pthread_once(&g_save_test_once, save_test_init);
+        pthread_once(&g_save_watch_once, save_watch_start);
         int n = atomic_fetch_add(&g_save_writes, 1) + 1;
         { uint64_t z = 0; atomic_compare_exchange_strong(&g_mnt[txn].first_write_ns, &z, plat_clock_ns(CLOCK_MONOTONIC)); }
         if (g_save_kill_n && n == g_save_kill_n) { LOG("DM_TEST_KILL_AT: save write #%d, calling _exit (simulates being killed mid-write)", n); _exit(9); }
