@@ -3949,3 +3949,14 @@ The map's and the HUD's blinking icons ran at twice their speed at the 60 cap: t
 | `dm/games/01002B00111A2000/patches.py` | 1 | `frame_step`: the interface frame counter stub at `main+0xf87894` | `PEANUTS` |
 | `dm/games/01002B00111A2000/README.md` | 1 | the note's Android section | `PEANUTS` |
 | `dm/tools/tests/test_aoc_fps.py` | 1 | the interface frame counter runs on ARM64 | `PEANUTS` |
+
+### SDK 20.5.15 HLE: 2-arg InitializeGesture and per-user IsSaveDataExisting log (2026-11-27)
+
+Hooks the two-argument SDK 20.5.15 `nn::hid::InitializeGesture(int width, int height)` overload (called by the SDK's 0-arg form with 1280 and 720, which otherwise calls `sm::Initialize` and aborts with Result `0xe15` on Mega Man Star Force Legacy Collection; other sizes are ignored since `gesture_fill` works in 1280x720) and adds a `LOG` line to the per-user `nn::fs::IsSaveDataExisting(const Uid&)` hook matching the `ApplicationId` overload.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/host/hle_hid.c` | 1 | `HLE_FORCE` for `_ZN2nn3hid17InitializeGestureEii` (`width`, `height` ignored; `gesture_fill` works in 1280x720) | `// PEANUTS:` |
+| `dm/host/hle_fs.c` | 1 | log per-user `IsSaveDataExisting` result | `// PEANUTS begin` / `end` |
+
+Upstream candidate: yes (`hle_hid.c`, `hle_fs.c`).
