@@ -259,6 +259,12 @@ static void test_overlay(const FxGame *g, const char *dir, const char *nup) {
     setenv("DM_ROMFS_OVERLAY", ov, 1); snprintf(spec, sizeof spec, "nsp:%s|%s", g->base, g->upd);
     CHECK(f && other && mount_rom("od", spec, g->ubuild) && mount_rom("on", nup, g->ubuild), "the dumps and the .nup mount with DM_ROMFS_OVERLAY set");
     unsetenv("DM_ROMFS_OVERLAY");
+    for (const char *nm = "data"; nm; nm = NULL) {   // Trinity's RomFS is "data", not "rom": the overlay is on the mount as soon as it is mounted (the mount's log line says so)
+        setenv("DM_ROMFS_OVERLAY", ov, 1); int ok = mount_rom(nm, nup, g->ubuild); unsetenv("DM_ROMFS_OVERLAY"); int has = 0;
+        for (int i = 0; i < g_nmnt; i++) if (!strcmp(g_mnt[i].name, nm)) has = g_mnt[i].overlay[0] != 0;
+        CHECK(ok && has, "a RomFS mounted as \"%s\" has the overlay on its mount", nm);
+        CHECK(fs_read(nm, "data/added.txt", 0, buf, sizeof buf) == 14 && !memcmp(buf, "added by a mod", 14), "a file the mod adds reads through \"%s\"", nm);
+    }
     const char *m[2] = { "od", "on" };
     for (int i = 0; i < 2; i++) {
         const char *w = i ? "the .nup" : "the dumps";
