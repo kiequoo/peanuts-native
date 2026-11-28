@@ -20,7 +20,7 @@ Played on Android with the Vulkan host; wearpack and bike numbers render normall
 
 ## Found on this game
 
-On Android with the Vulkan host, the player's wearpack showed noisy pixels in customization and gameplay. After the host's block-compressed alias ordering was corrected, the same modes rendered normally. The general fix and its mechanism are documented in `docs/reference/rendering.md` under "BC alias writes visible to later draws" (in #824).
+On Android with the Vulkan host, the player's wearpack showed noisy pixels in customization and gameplay. After the host's block-compressed alias ordering was corrected, the same modes rendered normally. Fixed by the general [BC alias writes visible to later draws (Android)](../../../docs/reference/rendering.md#bc-alias-writes-visible-to-later-draws-android) (#824).
 
 ## Open
 
