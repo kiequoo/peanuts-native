@@ -3776,3 +3776,18 @@ The shader reader is not a shader-cache input (`dmsh_chain.py` `FILES`, `vk_andr
 |---|---|---|---|
 | `dm/gfx/tools/shader_split.py` | 2 | `p3a_shaders` and its branch in `scan_file_in`: a PH3 archive (version 1200) is read by its member index, and only the members named `*.nvn` are decoded (stored, LZ4, zstd, or zstd with the archive's dictionary) and scanned for GLSLC outputs; the other members are not read. Every size and offset is checked against the file before it is read, and a named shader that fails is an unreadable file. Trails beyond the Horizon 1.0.6 went from 18 shaders (those in `main`) to 10,320. Test: `test_split_p3a.py`. Upstream candidate: yes | `PEANUTS(upstream-candidate)` |
 | `dm/tools/tests/test_split_p3a.py` | new | an LZ4 member with one GLSLC output is found under its member name; a truncated member makes the file unreadable | `PEANUTS` |
+
+## `fpslocker` row kind `vsync_index_u32` (2026-11-28)
+
+Kirby Star Allies paces itself by an index of whole vsyncs (`[main+0x54c5b0]+0`, a table at `main+0x3b5ac8` of 1 to 6 vsyncs a frame). Its FPSLocker Warehouse config
+for build `D55608916FA56C18` writes 60 / fps - 1 there, which no existing row kind expresses. The new kind `vsync_index_u32` writes that index for the whole divisors
+of 60 the host's caps reach (60, 30, 20, 15; no factors, parameters 0). The launcher's own check of the row kinds in `android/app/build.gradle` takes it too: without
+it no APK with a profile that uses the kind builds (`fpsLockerOf` throws). `fps_modes` is unchanged: the profile offers 20, 30 and 60. The profile that uses the kind
+comes in a pull request of its own.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/host/fpslocker_rows.h` | 4 | row kind `vsync_index_u32` (60 / fps - 1, whole vsync divisors only, no factors) | `PEANUTS` |
+| `android/app/build.gradle` | 1 | `fpsLockerOf` accepts the kind | `PEANUTS` |
+| `dm/games/README.md` | 1 | the kind in the `fpslocker` key's text | `PEANUTS` |
+| `dm/tools/tests/test_fpslocker_rows.py` | 1 | the kind's values and refused parameters | `PEANUTS` |
