@@ -4193,3 +4193,16 @@ uniform buffer, landed on a combined texture row whenever its byte offset was 0x
 | `docs/reference/shaders.md` | 1 | the type-2 entry's "Also" line | `PEANUTS(upstream-candidate)` |
 
 Upstream candidate: yes (the reflection is upstream's).
+
+### Round 65, one Trinity file the decoder refuses costs that file, not its range (2026-11-28, GitHub issue #462)
+
+Pokémon Violet 4.0.0 on a phone stopped at "Finding the shaders" on one 284517 → 1729136 byte stream of `arc/data.trpfs`. `trinity_shaders` read a range of packs
+(up to thousands of files) and `oodle()` ended the whole range on the first refused stream. Now a stream the decoder refuses (answer 0, the host goes on) leaves
+out that file only, with a line naming its pack, file hash, place in the file and a hash of its bytes, and scan_file returns the `('unreadable', why, count)` tuple
+that `ue_packages` returns; a host that is gone still ends the range. The phone's comparison with the profile's map decides as before.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/gfx/tools/shader_split.py` | 2 | `trinity_shaders` per-file decode failure; `scan_file_in` returns its tuple | `# PEANUTS` / `PEANUTS begin/end` |
+
+Peanuts' own file, no marker: `peanuts/tests/test_trinity_decode_isolation.py` (new).
