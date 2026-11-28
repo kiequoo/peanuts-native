@@ -3570,6 +3570,16 @@ NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS draws its UI with OpenGL throug
 
 Landing review fixes (same files, same markers): `fwd_of` keeps its own copy of each forwarded name (a game may build the names in a buffer it reuses) and refuses the ES functions with more than two stack-passed arguments, which the plain stub cannot carry (`fwd_wide`: `glTexSubImage3D`, `glCompressedTexSubImage3D`, `glCopyImageSubData` and their extension names, from the NDK's `gl32.h` / `gl2ext.h`), with a red line; the plain stubs set the host's FPCR around the call as the wrappers do (`vka_gl_fwd_entry`, `vka_gl_fwd_fp`: the driver can compile variants in instanced draws, dispatches and `glProgramBinary`); `eglMakeCurrent` destroys the previous configuration's 1x1 pbuffer and forgets pbuffers made before an `eglTerminate`; `eglDestroyContext` forgets the context's framebuffer attachments; `tex_desc` keeps an error the game had pending for the game's next `glGetError`; `nvn_gl_tex_release` returns at once until a GL texture was ever bound (other games never take the layer's lock in `TextureFinalize`). Known gap, written in `vka_tex.c` `img_create_gl` and the rendering entry: `VK_EXT_queue_family_foreign` is enabled but no ownership transfer from `VK_QUEUE_FAMILY_FOREIGN_EXT` is recorded.
 
+## Wrappers for the GL functions with more than two stack-passed arguments (2026-11-28)
+
+NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS asks `eglGetProcAddress` for `glTexSubImage3D` and `glCompressedTexSubImage3D` (AYN Thor log), which the plain forward refused (a null pointer: a null call if the game calls them). Android GL layer only; no change to `dm/host/hle_bigstack.c`.
+
+| File | Hunks | What | Marker |
+|---|---|---|---|
+| `dm/gfx/vk_android/vka_gl.c` | 6 | `WIDESTUB` / `WIDE`: a stub on the caller's stack hands `dm_bigstack_enter`, as its first carried stack slot, the address of the caller's stack-passed arguments; the C wrapper takes x0-x7 and that address and reads the rest from the game's stack (AAPCS64 8-byte slots), on the big host stack with the host's FPCR. Wrapped: `glTexSubImage3D`, `glCompressedTexSubImage3D`, `glCopyImageSubData` and `glTexSubImage3DOES`, `glCompressedTexSubImage3DOES`, `glCopyImageSubDataEXT`, `glCopyImageSubDataOES` (`glCopyImageSubData*` maps a texture shared with NVN to the layer's own name, as `glBindTexture` does; a renderbuffer's name stays). `eglGetProcAddress` gives a wrapped name only when the system has it; the refusal table moves to `vka_glattr.h` | `PEANUTS` / `PEANUTS begin` |
+| `dm/gfx/vk_android/vka_glattr.h`, `dm/host/tests/t_android_glattr.c` | 1, 1 | `vkg_wide_wrapped` / `vkg_wide_refused` (still refused: `glCopyImageSubDataNV`, `glExtGetTexSubImageQCOM`, `glClearTexSubImageEXT`, `glGetPerfCounterInfoINTEL`), and checks of both lists | `PEANUTS begin` |
+| `docs/reference/rendering.md` | 1 | the entry "An NVN game whose UI draws with OpenGL through EGL (Android)": the plain-forward limit and the wrapped names | `PEANUTS` |
+
 ### Round 66, the spin wait search and the x18 scan decode each word once (2026-11-28)
 
 With one worker (the phone's rewrite) a large `main` spent most of its rewrite in the spin wait search and the x18 scan: Super Mario Bros. Wonder's `main`

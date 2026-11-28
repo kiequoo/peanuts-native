@@ -7,7 +7,7 @@
 //     becomes the ES 3 bit, the context's desktop profile mask goes); a context the game makes current with no surface gets a 1x1 pbuffer (eglMakeCurrent below)
 //   GL: one wrapper per function the game calls, run on the thread's big host stack (hle_bigstack.c: glTexImage2D has nine arguments) with the host's FPCR (the driver's shader
 //     compiler runs inside these calls: vka_fpenv.h); every other name the system has goes to its function as it is, through a stub on the big host stack
-//     with the host's FPCR too (one with more than ten integer arguments gets a null pointer instead: fwd_wide)
+//     with the host's FPCR too (one with more than ten integer arguments gets a null pointer instead: fwd_wide, unless it has a wrapper of its own: WIDE)   // PEANUTS: WIDE
 //   the shared image (nvn_gl_tex_desc): the GL texture an NVN texture names is given an AHardwareBuffer: a GL texture over it (an EGLImage) takes the game's texture name in the
 //     calls that take one (glBindTexture, glFramebufferTexture2D, glDeleteTextures), with the game's current content copied in once, and the replay imports the same buffer as
 //     the NVN texture's image (vka_tex.c img_create_gl). No copy per frame
@@ -65,6 +65,23 @@ static void *sym(const char *name) {   // a system EGL / GL function: exported, 
 // A plain forward: the system's function with the game's arguments. Arguments narrower than 32 bits (GLboolean) are taken as uint32_t (hle.h) and passed on as they are: the callee reads the low byte
 #define FWD(ret, name, params, args) HOOK(name, ret, UNPAREN params) {                                     static ret (*fwd_) params; if (!fwd_ && !(fwd_ = (ret (*) params)sym(#name))) { GRED(#name ": not in the system's OpenGL ES"); return (ret)0; }         FP_IN; ret fwd_r_ = fwd_ args; FP_OUT; return fwd_r_; }
 #define FWDV(name, params, args) HOOK(name, void, UNPAREN params) {                                        static void (*fwd_) params; if (!fwd_ && !(fwd_ = (void (*) params)sym(#name))) { GRED(#name ": not in the system's OpenGL ES"); return; }         FP_IN; fwd_ args; FP_OUT; }
+// PEANUTS begin: a hooked function with more than two stack-passed arguments (vka_glattr.h vkg_wide_wrapped). dm_bigstack_enter carries x0-x7 and the caller's first two stack
+// slots; this stub, on the caller's stack, puts the address of the caller's stack-passed arguments (the caller's sp at the call) in the first of those slots, so the C function takes
+// x0-x7 and that address as a 9th argument and reads the rest from the caller's stack (AAPCS64: one 8-byte slot each, the value in the low bytes), which stays where it is while the
+// function runs on the big host stack. Off the guest block the entry jumps straight to the function with the stub's sp, where the same address is. 32 bytes: the address, a zero,
+// x29 / x30; x0 comes back untouched
+#define WIDESTUB(fn) extern const char fn##_ws[];                                                     \
+    __asm__(".text\n.p2align 2\n.globl " PLAT_ASM_SYM(fn##_ws) "\n" PLAT_ASM_HIDDEN " " PLAT_ASM_SYM(fn##_ws) "\n" PLAT_ASM_SYM(fn##_ws) ":\n" \
+            "    sub sp, sp, #32\n    stp x29, x30, [sp, #16]\n    add x29, sp, #16\n"            \
+            "    add x9, sp, #32\n    stp x9, xzr, [sp]\n"                                         \
+            "    adrp x16, " PLAT_ASM_PAGE(fn) "\n    add x16, x16, " PLAT_ASM_PAGEOFF(fn) "\n    bl " PLAT_ASM_SYM(dm_bigstack_enter) "\n" \
+            "    ldp x29, x30, [sp, #16]\n    add sp, sp, #32\n    ret\n")
+#define WIDE(name, ...)                                                                            \
+    static void h_##name(__VA_ARGS__, const uint64_t *sa) __attribute__((used));                  \
+    WIDESTUB(h_##name);                                                                            \
+    PLAT_TABLE(swhle) static const hle_ent e_##name = {#name, (void *)h_##name##_ws};            \
+    static void h_##name(__VA_ARGS__, const uint64_t *sa)
+// PEANUTS end
 
 // ---------- EGL ----------
 static EGLDisplay g_dpy = EGL_NO_DISPLAY;
@@ -432,6 +449,25 @@ HOOK(glCompressedTexImage2D, void, GLenum target, GLint level, GLenum fmt, GLsiz
     }
 }
 
+// PEANUTS begin: the functions with more than two stack-passed arguments (vkg_wide_wrapped), each under its own name: an extension name the system lacks gets a null pointer
+// (eglGetProcAddress). glTexSubImage3D writes the bound texture as glTexSubImage2D does (glBindTexture already gave the driver the shared texture's name); glCopyImageSubData
+// names its textures itself, so a texture shared with NVN is copied from / to the texture over the shared image, as glBindTexture does (a renderbuffer's name stays)
+#define WIDE_TEXSUB3D(name, fty, last_ty) WIDE(name, GLenum t, GLint l, GLint x, GLint y, GLint z, GLsizei w, GLsizei h, GLsizei d) {                              \
+        static fty f_; if (!f_ && !(f_ = (fty)sym(#name))) { GRED(#name ": not in the system's OpenGL ES"); return; }                                            \
+        FP_IN; f_(t, l, x, y, z, w, h, d, (GLenum)sa[0], (last_ty)sa[1], (const void *)(uintptr_t)sa[2]); FP_OUT; }
+WIDE_TEXSUB3D(glTexSubImage3D, PFNGLTEXSUBIMAGE3DOESPROC, GLenum)
+WIDE_TEXSUB3D(glTexSubImage3DOES, PFNGLTEXSUBIMAGE3DOESPROC, GLenum)
+WIDE_TEXSUB3D(glCompressedTexSubImage3D, PFNGLCOMPRESSEDTEXSUBIMAGE3DOESPROC, GLsizei)
+WIDE_TEXSUB3D(glCompressedTexSubImage3DOES, PFNGLCOMPRESSEDTEXSUBIMAGE3DOESPROC, GLsizei)
+#define WIDE_COPYIMAGE(name) WIDE(name, GLuint sn, GLenum st, GLint sl, GLint sx, GLint sy, GLint sz, GLuint dn, GLenum dt) {                                       \
+        static PFNGLCOPYIMAGESUBDATAEXTPROC f_; if (!f_ && !(f_ = (PFNGLCOPYIMAGESUBDATAEXTPROC)sym(#name))) { GRED(#name ": not in the system's OpenGL ES"); return; } \
+        GLuint s_ = st == GL_RENDERBUFFER ? sn : remap(sn), d_ = dt == GL_RENDERBUFFER ? dn : remap(dn);                                                       \
+        FP_IN; f_(s_, st, sl, sx, sy, sz, d_, dt, (GLint)sa[0], (GLint)sa[1], (GLint)sa[2], (GLint)sa[3], (GLsizei)sa[4], (GLsizei)sa[5], (GLsizei)sa[6]); FP_OUT; }
+WIDE_COPYIMAGE(glCopyImageSubData)
+WIDE_COPYIMAGE(glCopyImageSubDataEXT)
+WIDE_COPYIMAGE(glCopyImageSubDataOES)
+// PEANUTS end
+
 // The rest of the functions the game calls, forwarded as they are
 FWDV(glActiveTexture, (GLenum t), (t))
 FWDV(glAttachShader, (GLuint p, GLuint s), (p, s))
@@ -538,23 +574,15 @@ __asm__(".text\n.p2align 2\n" PLAT_ASM_SYM(vka_gl_fwd_entry) ":\n"
         "2:  ldr x19, [sp, #16]\n    ldp x29, x30, [sp, #32]\n    add sp, sp, #48\n    ret\n"
         ".p2align 3\n.globl " PLAT_ASM_SYM(vka_gl_fwd_stubs) "\n" PLAT_ASM_HIDDEN " " PLAT_ASM_SYM(vka_gl_fwd_stubs) "\n" PLAT_ASM_SYM(vka_gl_fwd_stubs) ":\n"
         ".set vka_gl_fwd_k, 0\n.rept 512\n    mov x9, #vka_gl_fwd_k\n    b " PLAT_ASM_SYM(vka_gl_fwd_entry) "\n.set vka_gl_fwd_k, vka_gl_fwd_k + 1\n.endr\n");
-// The OpenGL ES 3.2 functions and extensions (the NDK's gl32.h and gl2ext.h) with more than two stack-passed arguments, which the stub cannot carry (AAPCS64: integers and
-// pointers in x0-x7, floats in s0-s7 apart; glDrawVkImageNV's ninth float is one stack slot and fits). Their 11th and later integer arguments would be garbage, so they get a null
-// pointer unless wrapped above
-static const char *const g_fwd_wide[] = {
-    "glTexSubImage3D", "glTexSubImage3DOES",                             // 11
-    "glCompressedTexSubImage3D", "glCompressedTexSubImage3DOES",         // 11
-    "glCopyImageSubData", "glCopyImageSubDataEXT", "glCopyImageSubDataOES", "glCopyImageSubDataNV",   // 15
-    "glExtGetTexSubImageQCOM",                                           // 11
-    "glClearTexSubImageEXT",                                             // 11
-    "glGetPerfCounterInfoINTEL",                                         // 11
-};
-static int fwd_wide(const char *name) { for (size_t i = 0; i < sizeof g_fwd_wide / sizeof *g_fwd_wide; i++) if (!strcmp(g_fwd_wide[i], name)) return 1; return 0; }
+// The OpenGL ES 3.2 functions and extensions with more than two stack-passed arguments, which the stub cannot carry (vka_glattr.h): the wrapped ones are served above, and reach
+// this only when the system lacks them; the others get a null pointer   // PEANUTS: the table moved to vka_glattr.h, its wrapped names served by WIDE
+static int fwd_wide(const char *name) { return vkg_wide_is_refused(name); }
 static char g_fwd_name[NFWD][64]; static int g_nfwd;   // copies: a game may build the names it asks for in a buffer it reuses
 static void *fwd_of(const char *name) {   // caller holds g_mu
     if (strlen(name) >= sizeof *g_fwd_name) { LOG("[RED] [gl] eglGetProcAddress(%.60s...): name too long to forward: a null pointer", name); return NULL; }
     for (int i = 0; i < g_nfwd; i++) if (!strcmp(g_fwd_name[i], name)) return (void *)(vka_gl_fwd_stubs + 8 * i);
     vka_gl_fwd_fp = !vka_fp_guest();   // (before any stub is handed out)
+    if (vkg_wide_is_wrapped(name)) return NULL;   // PEANUTS: a wrapped wide name the system lacks (eglGetProcAddress)
     if (fwd_wide(name)) { LOG("[RED] [gl] eglGetProcAddress(%s): more than ten integer arguments, which the plain forward cannot carry: a null pointer", name); return NULL; }
     void *f = sym(name);
     if (!f) return NULL;
@@ -571,6 +599,7 @@ HOOK(eglGetProcAddress, void *, const char *name) {
     if (gl) for (unsigned long i = 0; sec && i < sz / sizeof *sec && !fn; i++) if (!strcmp(sec[i].name, name)) fn = sec[i].fn;
     pthread_mutex_lock(&g_mu);
     asked++;
+    if (fn && vkg_wide_is_wrapped(name)) { FP_IN; if (!sym(name)) fn = NULL; FP_OUT; }   // PEANUTS: a wide wrapper serves only a name the system has (an extension's null pointer says it is absent)
     if (fn) wrapped++;
     else if (gl) { FP_IN; fn = fwd_of(name); FP_OUT; if (fn) plain++; else missing++; }
     if (asked % 128 == 0) GLOG("eglGetProcAddress: %d names asked: %d wrapped, %d forwarded as they are, %d the system's OpenGL ES lacks (null)", asked, wrapped, plain, missing);

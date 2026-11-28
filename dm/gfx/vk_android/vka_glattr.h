@@ -3,6 +3,7 @@
 #ifndef VKA_GLATTR_H
 #define VKA_GLATTR_H
 #include <stdint.h>
+#include <string.h>   // PEANUTS: strcmp (the wide-name tables below)
 
 #define VKG_NONE 0x3038
 #define VKG_RENDERABLE_TYPE 0x3040
@@ -40,4 +41,24 @@ static inline int vkg_context_attrs(const int32_t *in, int32_t *out, int cap) {
     out[k] = VKG_NONE;
     return k / 2;
 }
+
+// PEANUTS begin: the OpenGL ES 3.2 functions and extensions (the NDK's gl32.h and gl2ext.h) with more than two stack-passed arguments (AAPCS64: integers and pointers in x0-x7,
+// floats in s0-s7 apart; glDrawVkImageNV's ninth float is one stack slot and fits). The plain forward stub carries x0-x7 and two stack slots, so these never go through it.
+// Wrapped (vka_gl.c WIDE): a wrapper of its own reads the arguments past x7 from the game's stack. The NDK declares each of them with the same parameters as its core function
+static const char *const vkg_wide_wrapped[] = {
+    "glTexSubImage3D", "glTexSubImage3DOES",                             // 11
+    "glCompressedTexSubImage3D", "glCompressedTexSubImage3DOES",         // 11
+    "glCopyImageSubData", "glCopyImageSubDataEXT", "glCopyImageSubDataOES",   // 15
+};
+// Refused: eglGetProcAddress gives a null pointer and a red line (their 11th and later integer arguments would be garbage). glCopyImageSubDataNV is not in the NDK's headers
+static const char *const vkg_wide_refused[] = {
+    "glCopyImageSubDataNV",                                              // 15
+    "glExtGetTexSubImageQCOM",                                           // 11
+    "glClearTexSubImageEXT",                                             // 11
+    "glGetPerfCounterInfoINTEL",                                         // 11
+};
+static inline int vkg_name_in(const char *const *list, size_t n, const char *name) { for (size_t i = 0; i < n; i++) if (!strcmp(list[i], name)) return 1; return 0; }
+static inline int vkg_wide_is_wrapped(const char *name) { return vkg_name_in(vkg_wide_wrapped, sizeof vkg_wide_wrapped / sizeof *vkg_wide_wrapped, name); }
+static inline int vkg_wide_is_refused(const char *name) { return vkg_name_in(vkg_wide_refused, sizeof vkg_wide_refused / sizeof *vkg_wide_refused, name); }
+// PEANUTS end
 #endif
