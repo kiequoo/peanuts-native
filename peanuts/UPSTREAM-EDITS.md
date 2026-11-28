@@ -4237,3 +4237,17 @@ Build all's kits in one go, the kit's play files kept in the pack), `Prepare` an
 `GenericProfile` (the pack's kit files), `ModBuildService`, `Library` (the card's Try again and Use a kit file, the cover's fix question), `LibrarySettings`,
 `SettingsSections`, `SettingsHelp`, `PeanutsPrefs`; `peanuts/scripts/release-kits.sh` (new), `peanuts_build.py` (`<pack>/kit/pairs.bin`); tests
 `peanuts/tests/test_kits.py`, `KitsJvmTest.java` (new). Upstream candidate: no (it depends on Peanuts' releases).
+
+
+## Mods for a game's add-on content (2026-11-28, #633)
+
+A mod made for an add-on (its files in a folder named after the add-on's title ID, as Fire Emblem: Three Houses' outfit mods for `010055D009F79002`) was installed as files of the game itself and laid over the game's RomFS, and the game crashed at its start. The importer now takes such a folder (the "load" layout's wrapper or `atmosphere/contents/<add-on ID>/`) as files for that add-on (`<mod>/aoc/<index>/romfs`), the launcher passes them as `DM_AOC_OVERLAY_<index>`, and the add-on's mount reads them first, as the game's `rom` reads `DM_ROMFS_OVERLAY`.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/host/hle_fs.c` | 1 | `MountAddOnContent` attaches `DM_AOC_OVERLAY_<index>` to the mount it made | `// PEANUTS begin`/`end` |
+| `dm/host/tests/t_fs.c` | 1 | add-on 1 reads its mod's file first, and its own without the switch | `// PEANUTS: ...` |
+| `android/app/src/main/java/dev/nxnative/android/GameActivity.java` | 1 | `start()` adds `ModRuntime.addOnOverlayEnv`'s lines after the mods' `DM_ROMFS_OVERLAY` | trailing `// PEANUTS: ...` |
+| `docs/env_switches.tsv` | 1 | the `DM_AOC_OVERLAY_<n>` row | `[PEANUTS]` in the row |
+
+Peanuts-owned, no marker needed: `dev.peanuts.mods.ModImporter`, `ModStore`, `ModRuntime`, `dev.peanuts.settings.ModsSection` (the row says "DLC 2 files"), `peanuts/tests/test_mod_importer.py`, `peanuts/docs/FAQ.md`. Not run: the host test (the host builds for Apple platforms and Android arm64 only) and a device run with a real add-on mod.
