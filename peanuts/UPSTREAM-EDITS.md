@@ -5481,3 +5481,11 @@ The window captures the device's origin in `nvnWindowInitialize`, and both hosts
 | `docs/reference/rendering.md`, `docs/agents/symptoms.md` | 1 each | the entry and its symptom line (generated) | `<!-- PEANUTS -->` |
 
 Upstream candidate: yes (a host fix true for every game that initializes its window under one origin and presents under another).
+
+### ArbitrateLock's spin before its wait (2026-11-28, GitHub issue #392)
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/host/hle_thread.c` | 2 | `lock_spin` and `peanuts_lock_spin_ns` (weak, `PN_LOCK_SPIN`, off by default) before `svc_thread_impl`, and its call at the top of ArbitrateLock | `PEANUTS begin` / `end`, `PEANUTS` |
+| `dm/host/tests/t_lockspin.c`, `dm/host/tests/Makefile` | new file, 1 | the spin's test | `PEANUTS` |
+| `docs/reference/threads.md`, `dm/games/0100C49025D3E000/README.md`, `android/TESTING.md` | 1 each | the entry, FC 27's open stutter, the switch | `PEANUTS` |
