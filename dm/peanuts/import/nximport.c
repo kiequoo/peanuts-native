@@ -74,7 +74,7 @@ int nximport_icon(const char *path, const char *title_id, const char *out_png) {
     for (int i = 0; i < n; i++) {
         if (want && ts[i].title_id != want) continue;
         if (!nx_title_control(&ts[i], &ctl)) { have_ctl = 1; break; }
-        if (want) goto out;
+        if (want) NX_FAIL("%s: no control data (icon) for %s", path, title_id);
     }
     if (!have_ctl) NX_FAIL("%s: no control data (icon) for %s", path, title_id && *title_id ? title_id : "any title");
     { int s = nx_nca_find_section(&ctl, NX_FS_ROMFS); if (s < 0 || !(root = nx_romfs_tree(&ctl, s))) goto out; }
