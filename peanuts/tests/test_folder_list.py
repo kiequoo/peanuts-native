@@ -59,7 +59,7 @@ class Keep(unittest.TestCase):
             self.assertNotRegex(text, r'PeanutsPrefs\.(updateDir|dlcDir)\(', f'{f.name} reads the one update or DLC folder')
             self.assertNotIn('extraFolders(', text, f'{f.name}: the first-run sheet of the two folders is gone')
         # where an import writes: the game folder that holds the game's file (PeanutsPrefs.homeFor), in every place that starts a build or estimates it
-        for rel, n in (('ui/Library.java', 2), ('ui/BuildPort.java', 1), ('ui/GameSheet.java', 1), ('ui/LibraryScanner.java', 1)):
+        for rel, n in (('ui/Library.java', 2), ('ui/GameSheet.java', 1), ('ui/LibraryScanner.java', 1)):
             self.assertEqual(src(rel).count('PeanutsPrefs.homeFor('), n, rel)
         scan = between(src('ui/LibraryScanner.java'), 'List<Title> scan() {', '\n    }\n')
         self.assertIn('walk(root, sources, seen)', scan, 'a folder inside another: each file once')
