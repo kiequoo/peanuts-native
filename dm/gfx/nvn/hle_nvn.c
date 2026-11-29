@@ -2934,7 +2934,10 @@ static void vpool_drop(pool_t *o) {   // caller holds g_vp_mu
     for (int i = 0; i < g_nvp; i++) if (g_vp[i] == v) { memmove(&g_vp[i], &g_vp[i + 1], (size_t)(g_nvp - 1 - i) * sizeof *g_vp); g_nvp--; break; }
     // PEANUTS begin: invalidate gmem_map/caches on virtual-pool drop and update lock-free sparse pool count
     atomic_store_explicit(&g_vp_count, g_nvp, memory_order_release);
-    atomic_fetch_add(&g_vp_gen, 1);
+    // Only a sparse pool's drop moves the generation: a pool still in mode 0 (dropped at its first mapping when it becomes an alias, or finalized unmapped) never got
+    // page-table leaves (vpool_map runs only in mode 2), so no table or cache built from them changes; and the Mac renderer reads nvn_sparse_gen() != 0 as "a sparse
+    // mapping exists" (nvn_mtl.m vbuf_unaligned), which an aliased pool such as Super Mario Bros. Wonder's must not turn on
+    if (o->vmode == 2) atomic_fetch_add(&g_vp_gen, 1);
     // PEANUTS end
     free(v->pt); free(v); o->vp = NULL;
 }

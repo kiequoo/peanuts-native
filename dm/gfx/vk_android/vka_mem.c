@@ -1047,7 +1047,7 @@ int vka_mem_chunks(uint64_t *lo, uint64_t *hi, uint64_t *bda, int max) {
             }
         }
     }
-    int n_total = n + nv;
+    int n_total = n + nv, nsg = g_nsg;   // (nsg: dev's check below, read under the lock)
     pthread_rwlock_unlock(&g_rw);
     free(vbuf);
     if (tmp) {
@@ -1061,7 +1061,9 @@ int vka_mem_chunks(uint64_t *lo, uint64_t *hi, uint64_t *bda, int max) {
         }
         free(tmp);
     }
-    if (n == max && n < n_total) VRED_ONCE("more than %d placed segments: raw global memory sees the first %d", max, max);
+    // the direct segments or the virtual-pool runs did not all fit (max entries; nvn_sparse_runs lists at most vcap runs, capped at 4096, and drops what is past them)
+    if ((n == max && (n < nsg || n < n_total)) || (vcap && nvr == vcap))
+        VRED_ONCE("more than %d placed segments or %d virtual-pool runs (at most 4096): raw global memory sees the first %d segments and %d runs", max, vcap, n, nvr);
     // PEANUTS end
     return n;
 }

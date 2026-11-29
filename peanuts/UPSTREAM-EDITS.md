@@ -4017,3 +4017,10 @@ RE Engine titles on SDK 20 (Mega Man Star Force Legacy Collection) place buffers
 
 Peanuts' own files, no marker: `peanuts/tests/test_virtual_pool_buffers.py` (new).
 Upstream candidate: yes, for any NVN title placing GPU buffers or raw global-memory pointers in virtual pools.
+
+Landing fix-up (2026-11-29), inside the same marked blocks:
+
+| File | Change | Marker |
+|---|---|---|
+| `dm/gfx/vk_android/vka_mem.c` | `vka_mem_chunks`: the overflow warning fires again for games without virtual pools (dev's `n < g_nsg`, read under the lock), and also when `nvn_sparse_runs` fills its 4096-run cap | inside `// PEANUTS begin` / `end` |
+| `dm/gfx/nvn/hle_nvn.c` | `vpool_drop` moves `g_vp_gen` only for a sparse pool (mode 2): a pool dropped in mode 0 never had page-table leaves, and the Mac renderer reads `nvn_sparse_gen() != 0` as "a sparse mapping exists" | inside `// PEANUTS begin` / `end` |
