@@ -22,6 +22,7 @@ DM_ALIAS_SIZE	internal	Diagnostics			text			both						Mac or iOS only
 DM_ALIAS_WINDOWS	developer	Diagnostics			text			both						
 DM_ALLOW_OTHER_METAL	internal	Game			text			both						Mac or iOS only
 DM_AOC_DIR	internal	Diagnostics			text			both						Mac or iOS only
+DM_AOC_OVERLAY_<n>	internal	Diagnostics			text			both						numbered family
 DM_AOC_OWNED	developer	Game			text			both						
 DM_APP_POOL_MB	developer	Diagnostics			text			both						
 DM_APP_VERSION	developer	Game			text			both						
