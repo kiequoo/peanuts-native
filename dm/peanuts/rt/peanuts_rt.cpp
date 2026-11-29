@@ -190,9 +190,7 @@ PnRt* pn_rt_create(const PnRtConfig* config) {
     if (config == nullptr || config->package_dir == nullptr) {
         return nullptr;
     }
-    if (config->log != nullptr) {
-        Common::Log::SetSink(config->log);
-    }
+    Common::Log::SetSink(config->log); // NULL = stderr: a runtime created before with a sink does not keep it
     Common::Log::SetMinLevel(static_cast<Common::Log::Level>(std::clamp(config->log_level, 0, 5)));
     // Eden's launch gate, where Eden reads it: core.cpp skips discovery and the runtime, and the loader's SelectLoadPlanPackage
     // selects no plan. Here both happen below this line (Discover, PeanutsHelper::Install), so one check serves.
