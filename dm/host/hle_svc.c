@@ -612,7 +612,7 @@ static uint32_t process_view(int num, uint64_t *regs) {
         if (!memory_contains((uintptr_t)g_as, (uint64_t)(g_alias - g_as), dst, size) && !memory_contains((uintptr_t)g_stack, g_stack_cap, dst, size)) r = 0xDC01;
         else if (map_find(dst, size) || pmap_find(dst, size)) r = 0xD401;
         else if (g_npmap == MAX_PMAP) { r = 0xCE01; snprintf(why, sizeof why, "%d views already", MAX_PMAP); }
-        else if ((dst | src | size) & (pg - 1)) { r = 0xD401; snprintf(why, sizeof why, "host pages are %#llx bytes: a view at a 4 KiB boundary cannot be mapped", (unsigned long long)pg); }
+        else if ((dst | src | size) & (pg - 1)) { r = 0xD401; snprintf(why, sizeof why, "host pages are %#llx bytes and exlaunch's 4 KiB views cannot be mapped: hook modules need a 4 KiB-page device", (unsigned long long)pg); }
         else if (plat_mem_alias_at((void *)(uintptr_t)dst, (void *)(uintptr_t)src, size)) {
             r = 0xD401; snprintf(why, sizeof why, "no writable view of %s (errno %d; the module arena is not shared memory)", m->name, errno);
             (void)guest_release(dst, dst + size);

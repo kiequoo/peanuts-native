@@ -937,6 +937,19 @@ void *dm_module_arena_tail(size_t size) {
 // rows; main never counts) whose bytes hold "exlaunch" or "exl::" in any case, or a subsdk9 from a mod (exlaunch's own default). Only such a run changes; every other
 // pack maps and answers exactly as before
 int g_hook_pack; uint8_t *g_rtld;
+// The profile's own module list (game.tsv modules row, copied into the pack), for the subsdk9 test below; 1 when it names subsdk9, 0 when it does not, -1 when there is no list to read
+static int profile_has(const char *dir, const char *name) {
+    char path[1100], line[512]; snprintf(path, sizeof path, "%s/game.tsv", dir);
+    FILE *f = fopen(path, "r"); if (!f) return -1;
+    int r = -1; size_t nl = strlen(name);
+    while (fgets(line, sizeof line, f)) {
+        if (strncmp(line, "modules\t", 8)) continue;
+        r = 0;
+        for (char *t = strtok(line + 8, " \t\r\n"); t; t = strtok(NULL, " \t\r\n")) if (strlen(t) == nl && !strcmp(t, name)) r = 1;
+        break;
+    }
+    fclose(f); return r;
+}
 static int hook_pack(const char *dir, const char **mdir, const char **names, int n) {
     char path[1100], line[256], name[32]; snprintf(path, sizeof path, "%s/pack.tsv", dir);
     FILE *f = fopen(path, "r"); if (!f) return 0;
@@ -945,14 +958,18 @@ static int hook_pack(const char *dir, const char **mdir, const char **names, int
         if (sscanf(line, "mod_build\t%31[^=]=", name) != 1 || !strcmp(name, "main")) continue;
         for (int i = 0; i < n && !hit; i++) {
             if (strcmp(names[i], name)) continue;
-            if (!(hit = !strcmp(name, "subsdk9"))) {
+            // ModdedBuild.exlaunchWarning counts subsdk9 without a marker only when the profile had none (the mod added it); a mod that replaces the game's own subsdk9 needs the marker
+            if (!(hit = !strcmp(name, "subsdk9") && !profile_has(dir, name))) {
                 snprintf(path, sizeof path, "%s/%s.patched.bin", mdir[i], name);
                 size_t sz; uint8_t *b = slurp(path, &sz);
                 for (size_t k = 0; k + 5 <= sz && !hit; k++)
                     hit = (b[k] | 0x20) == 'e' && (!strncasecmp((char *)b + k, "exl::", 5) || (k + 8 <= sz && !strncasecmp((char *)b + k, "exlaunch", 8)));
                 free(b);
             }
-            if (hit) LOG("%s comes from a mod and is an exlaunch-style hook module: shared module memory for its hooks, a stand-in rtld before main", name);
+            if (hit) {
+                LOG("%s comes from a mod and is an exlaunch-style hook module: shared module memory for its hooks, a stand-in rtld before main", name);
+                if (getpagesize() != 4096) LOG("[RED] host pages are %d bytes: exlaunch writes its hooks through 4 KiB views, which cannot be mapped here, so the hooks will not take effect (hook modules need a 4 KiB-page device)", getpagesize());
+            }
         }
     }
     fclose(f); return hit;
@@ -976,14 +993,17 @@ static size_t module_span(module_t *m, const char *dir) {   // what map_image ma
     return fpslocker_reserve(m, image) + (m->patch_off < 0 ? (size_t)-m->patch_off : 0);
 }
 static void arena_reserve(module_t *mods, int n, const char *dir) {
-    const char *e = getenv("DM_MODULE_ARENA"); if (e && !strcmp(e, "0")) return;
+    const char *e = getenv("DM_MODULE_ARENA"); if (e && !strcmp(e, "0")) { if (g_hook_pack) { g_hook_pack = 0; LOG("[RED] DM_MODULE_ARENA=0: no shared module memory, the hook module's hooks do not take effect"); } return; }   // PEANUTS: the hook-pack part
     size_t total = 0; for (int i = 0; i < n; i++) total += module_span(&mods[i], dir);
     // PEANUTS: 1 MiB more after the last module, for a companion's helper code (dm_module_arena_tail): with the modules back to back and other mappings
     // on both sides of the arena, no other page within a branch's reach of main is free (Pokemon Sword: main first, three modules after it)
     // PEANUTS: a run with a hook module: the arena is a memfd, so code can get a second, writable view (svcMapProcessMemory), and the stand-in rtld comes first
     uint8_t *a = g_hook_pack ? plat_mem_reserve_shared(3 * RTLD_PAGE + total + ARENA_TAIL) : NULL;
     if (a) { g_arena_shared = 1; rtld_standin(a); a += 3 * RTLD_PAGE; }
-    else a = mmap(NULL, total + ARENA_TAIL, PROT_NONE, MAP_PRIVATE | MAP_ANON | MAP_NORESERVE, -1, 0);
+    else {   // PEANUTS: no shared memory: the old private arena
+        if (g_hook_pack) { g_hook_pack = 0; LOG("[RED] no shared memory for the hook module (memfd or its executable mapping refused): the run goes on as a run without one, and its hooks do not take effect"); }
+        a = mmap(NULL, total + ARENA_TAIL, PROT_NONE, MAP_PRIVATE | MAP_ANON | MAP_NORESERVE, -1, 0);
+    }
     if (a == MAP_FAILED) { LOG("[RED] module arena of %#zx bytes not reserved: modules mapped apart", total); return; }
     g_arena = g_arena_cur = a; g_arena_end = a + total; g_tail = g_arena_end; g_tail_end = g_tail + ARENA_TAIL;
     LOG("module arena %p +%#zx: %d modules back to back in load order", a, total, n);

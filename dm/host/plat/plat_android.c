@@ -95,6 +95,8 @@ void *plat_mem_reserve_shared(size_t size) {
     if (fd < 0) { LOG("[RED] memfd_create errno %d: the modules have no writable view", errno); return NULL; }
     void *p = ftruncate(fd, (off_t)size) ? MAP_FAILED : mmap(NULL, size, PROT_NONE, MAP_SHARED, fd, 0);
     if (p == MAP_FAILED) { LOG("[RED] memfd of %#zx bytes not mapped (errno %d): the modules have no writable view", size, errno); close(fd); return NULL; }
+    // the modules run from this memory: an executable mapping of a memfd that the device's policy refuses is found here, before any module is placed, and the run falls back to private memory
+    if (mprotect(p, getpagesize(), PROT_READ | PROT_EXEC) || mprotect(p, getpagesize(), PROT_NONE)) { LOG("[RED] an executable mapping of a memfd is refused (errno %d): the modules have no writable view", errno); munmap(p, size); close(fd); return NULL; }
     g_shared_fd = fd; g_shared = p; g_shared_len = size;
     return p;
 }
