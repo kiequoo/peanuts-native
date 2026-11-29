@@ -406,11 +406,14 @@ static void rt_orig_load(uint64_t main_base) {
     g_or = r; g_orig = b; g_or_lo = r[0].a; g_or_hi = r[n - 1].a + r[n - 1].len; g_nor = n;
     __android_log_print(ANDROID_LOG_INFO, "peanuts", "companion: main's code is read as its file has it (%d rewritten runs, %u bytes from main.orig.bin)", n, pos);
 }
+static int orig_first_after(uint64_t addr) {   // the first rewritten run that ends after addr (g_nor when none does)
+    int lo = 0, hi = g_nor;
+    while (lo < hi) { int mid = (lo + hi) / 2; if (g_or[mid].a + g_or[mid].len <= addr) lo = mid + 1; else hi = mid; }
+    return lo;
+}
 static void rt_orig_apply(uint64_t addr, uint8_t *buf, size_t len) {
     if (!g_nor || addr >= g_or_hi || addr + len <= g_or_lo) return;
-    int lo = 0, hi = g_nor;   // the first run that ends after addr
-    while (lo < hi) { int mid = (lo + hi) / 2; if (g_or[mid].a + g_or[mid].len <= addr) lo = mid + 1; else hi = mid; }
-    for (int i = lo; i < g_nor && g_or[i].a < addr + len; i++) {
+    for (int i = orig_first_after(addr); i < g_nor && g_or[i].a < addr + len; i++) {
         uint64_t a = g_or[i].a > addr ? g_or[i].a : addr, b = g_or[i].a + g_or[i].len < addr + len ? g_or[i].a + g_or[i].len : addr + len;
         memcpy(buf + (a - addr), g_orig + g_or[i].pos + (a - g_or[i].a), (size_t)(b - a));
     }
@@ -420,8 +423,7 @@ static int rt_code_rewritten(void *u, uint64_t addr, size_t len) {
     (void)u;
     if (!g_nor) return 1;
     if (addr >= g_or_hi || addr + len <= g_or_lo) return 0;
-    int lo = 0, hi = g_nor;
-    while (lo < hi) { int mid = (lo + hi) / 2; if (g_or[mid].a + g_or[mid].len <= addr) lo = mid + 1; else hi = mid; }
+    int lo = orig_first_after(addr);
     return lo < g_nor && g_or[lo].a < addr + len;
 }
 // The game's heap for a module's get_heap_begin (Pokemon Sword's companion reads everything from the heap's start)
