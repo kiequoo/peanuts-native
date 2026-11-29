@@ -98,7 +98,7 @@ class Context:
         for name, sha in own_sources(): h.update(f'{name}\0'.encode() + sha)
         h.update(repr(canon(common)).encode()); h.update(repr(canon(zdicts)).encode())
         h.update(repr(sorted(keep) if keep is not None else None).encode())
-        h.update(repr([(k, os.environ.get(k)) for k in ENV] + sorted((k, v) for k, v in os.environ.items() if k.startswith('DM_SPLIT_'))).encode())
+        h.update(repr([(k, os.environ.get(k)) for k in ENV] + sorted((k, v) for k, v in os.environ.items() if k.startswith('DM_SPLIT_') and k != 'DM_SPLIT_MAINS')).encode())   # PEANUTS: not DM_SPLIT_MAINS: main's path (shader_split.py sets it itself) differs per build and per staging folder, and an EA file's results do not depend on it (the key is checked against the file's own hash)
         h.update(sys.version.encode())
         self.part = h.hexdigest()[:32]
         self.root = Path(os.environ['PN_REUSE_DIR']) / 'split' / self.part
