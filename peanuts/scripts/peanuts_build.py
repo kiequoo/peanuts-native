@@ -507,6 +507,14 @@ def fallback_pack(folder, app, extra):
     return (folder.resolve().parent / f'{app}-work' / 'android-pack').resolve()
 
 
+def shader_cache(folder, app, extra):
+    """The shader cache folder pack_android.py uses: --shader-cache DIR or --shader-cache=DIR, else the default beside the game"""
+    for i, a in enumerate(extra):
+        if a == '--shader-cache' and i + 1 < len(extra): return Path(extra[i + 1])
+        if a.startswith('--shader-cache='): return Path(a[len('--shader-cache='):])
+    return folder.resolve().parent / f'{app or folder.stem}-work' / 'android-shaders' / 'lib'
+
+
 def pack(target, extra, dry):
     cmd = [sys.executable, str(PACK_SCRIPT), str(target), *extra]
     print(('[dry run] ' if dry else '') + '+ ' + shown(cmd), flush=True)
@@ -617,8 +625,7 @@ def main():
     for k, v in pc.items():
         ENV[k] = v
         say(f'  {k}={v}')
-    cache = Path(pack_extra[pack_extra.index('--shader-cache') + 1]) if '--shader-cache' in pack_extra[:-1] else \
-        target.resolve().parent / f'{app or target.stem}-work' / 'android-shaders' / 'lib'
+    cache = shader_cache(target, app, pack_extra)
     if warn := cluster_warning(cache): say(warn)
     t = time.monotonic()
     done = pack(target, pack_extra, args.dry_run)
