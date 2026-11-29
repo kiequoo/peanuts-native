@@ -855,7 +855,7 @@ The catalog is read from the internet each time. Offline:
 
 ### What kinds of mods work?
 
-Local mods only: `romfs` file replacements, cheats, `exefs` code and IPS patches (in `exefs_patches`, or beside the code in `exefs`). The app downloads nothing and has no mod catalog.
+Local mods only: `romfs` file replacements, cheats, `exefs` code and IPS patches (in `exefs_patches`, or beside the code in `exefs`). The emulators' `.pchtxt` text patches in `exefs` work as they are, without turning them into IPS first: the app applies their `@enabled` patches to the build their `@nsobid-` line names. The app downloads nothing and has no mod catalog.
 
 A mod for one of the game's DLC keeps its files in a folder named after the DLC's title ID (for Fire Emblem: Three Houses `010055D009F78000`, its second DLC is `010055D009F79002`). The app installs those files for that DLC, and the mod's row says **DLC 2 files**. They are read when the game opens that DLC, never in place of the game's own files. A mod installed before this change with such a folder was laid over the game's files: delete it and add it again.
 
