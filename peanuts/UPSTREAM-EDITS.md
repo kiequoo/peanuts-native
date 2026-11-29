@@ -4085,3 +4085,12 @@ Radial anti-deadzone (`DM_PAD_ANTI_DEADZONE=<r>` or `<l>,<r>`, default `0`, clam
 | `docs/env_switches.tsv`, `docs/advanced_settings.tsv` | 1, 1 | `DM_PAD_ANTI_DEADZONE` rows | `[PEANUTS]` / Peanuts' row |
 
 Upstream candidate: yes (default off: `nxin_stick` and `nxin_pad_out` give the same output as before, and the switch is read once like `DM_PAD_DEADZONE`).
+
+## nn::pdm play statistics without a user (2026-11-28)
+
+PICROSS S4 to S9 (SDK 13.3.2, Unity 2019.4) ask at boot how much the earlier PICROSS S games were played, with the `QueryApplicationPlayStatistics` overload that takes no user. The host answered only the overload with a user, so the SDK's own code ran on a null pdm session and crashed (`QueryApplicationPlayStatistics+0xb4`, `sdk+0x387124` on S4 1.4.2). The new hook answers as the existing one does: every game asked about was never played. It returns the number of entries written, as that overload does.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/host/hle_offline.c` | 1 | `nn::pdm::QueryApplicationPlayStatistics(ApplicationPlayStatistics*, const ApplicationId*, int)`: zeroed entries for each id, returns their count | `PEANUTS` in its comment |
+| `docs/reference/services.md` | 1 | an Also line under Account, friends, play data and Nintendo Account calls: the overload, the PICROSS crash and the hook | `<!-- PEANUTS -->` at the line's end |
