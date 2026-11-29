@@ -3880,11 +3880,11 @@ Upstream candidate: yes (the memo and the latent holes are upstream's).
 ### Sized storage buffers' stores count for buffer textures (2026-11-27)
 
 Round 10's pending GPU writes counted only stores through storage texel buffers. A storage buffer bound with a size of its own (`vka_res.size != 0`) is a real range:
-its stores are now kept the same way (`vka_tbuf_sb_tb` in `vka_tbuf.h`, `DM_VK_SB_GW`, live, default 1), so while the work storing into it is not done a buffer texture
+its stores are now kept the same way (`vka_tbuf_sb_tb` in `vka_tbuf.h`, `DM_VK_SB_GW`, live), so while the work storing into it is not done a buffer texture
 over it is read through the copy the GPU makes (image bindings) or in place (texel buffers). Unsized storage buffers, marked over the device's whole storage range, still
 do not count. Hyrule Warriors: Age of Calamity's clustered lighting stores its light list (a 4 MB buffer texture read through an image binding) from a dispatch of the same
 submission; read as the row image of the CPU's bytes it held leftover memory in the save menu's first frame, and the GPU timed out at 60 fps on an AYN Thor with Turnip
-(6 of 12 menu entries before, 0 of 12 after). `DM_VK_SB_GW=0` is the behaviour before.
+(on dev 7 of 12 menu entries before, 0 of 12 after). `DM_VK_SB_GW=0` is the behaviour before.
 
 | File | Hunks | Change | Marker |
 |---|---|---|---|
@@ -3893,3 +3893,28 @@ submission; read as the row image of the CPU's bytes it held leftover memory in 
 | `dm/host/tests/t_android_tbuf.c` | 1 | `vka_tbuf_sb_tb` and the light list's sequence | Peanuts-owned file |
 | `docs/env_switches.tsv`, `docs/advanced_settings.tsv` | 1 row each | `DM_VK_SB_GW` | generated tables, rows by hand |
 | `dm/games/01002B00111A2000/README.md` | 1 | the note's Android section | `PEANUTS` |
+
+### Sized storage buffers' stores per profile: sb_gw (2026-11-29)
+
+Landing review of the section above: the size check is true for nearly every storage buffer (an NVN storage buffer bind carries the game's own size; only an
+address read from a uniform buffer is unsized), so with `DM_VK_SB_GW` on by default every game that stores into a storage buffer kept the pending-write list
+busy (the `g_gw_tb == 0` fast path of `vka_tex_gw_tbuf_pending`, asked for every read-only texel buffer and buffer texture lookup) and moved buffer textures
+inside such buffers off the CPU's copy. It becomes a profile key, as `push_desc_qcom_old` did: `sb_gw` (`on` / `off`, the default). game.py emits
+`DM_GAME_SB_GW`, the generic host's runtime profile carries it (a u32 appended after `avc_low_latency`, in the struct's tail padding: the layout stays 12224
+bytes), and `stage_writes` takes it as `DM_VK_SB_GW`'s default; the env line still wins both ways (set = it, unset or empty = the profile). Hyrule Warriors:
+Age of Calamity's `game.tsv` sets it. The hang counts in the note and the `vka_tbuf.h` comment are the PR's own `dev` row (7 of 12 without, 0 of 12 with).
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/gfx/vk_android/vka_draw.c` | 1 | `stage_writes`: `DM_VK_SB_GW`'s default is `DM_GAME_SB_GW` | `// PEANUTS:` |
+| `dm/gfx/vk_android/vka_tbuf.h` | 2 | the header comment (per profile, dev's counts); `vka_tbuf_sb_tb`'s comment | `// PEANUTS` (Peanuts-owned file) |
+| `dm/games/game.py` | 2 | `sb_gw` (on / off) and `DM_GAME_SB_GW` | `# PEANUTS` |
+| `dm/peanuts/profile/gen_runtime_profile.py`, `profile_rt.h`, `game_profile_generic.h` | 3, 1, 1 | `SB_GW` scalar, `sb_gw` u32 appended to the layout | `PEANUTS` |
+| `dm/peanuts/profile/test/dump_const.c`, `dump_runtime.c` | 1, 1 | `sb_gw` | `PEANUTS` |
+| `dm/games/01002B00111A2000/game.tsv`, `README.md` | 1, 1 | `sb_gw on`; the note's bullet names the key and dev's counts | `PEANUTS` |
+| `dm/games/README.md` | 1 | the key's row | `<!-- PEANUTS -->` |
+| `dm/tools/docs_patches.py`, `docs/agents/game-patches.md` | 1, 2 | the key's binding; regenerated | `# PEANUTS` / generated |
+| `docs/env_switches.tsv`, `docs/advanced_settings.tsv` | 1 row each | `DM_VK_SB_GW`: default the profile (`profile_key` `sb_gw`) | generated tables, rows by hand |
+| `peanuts/tests/test_sb_gw.py` | new file | game.py values, every real profile (only Age of Calamity 1), the runtime profile field, the `stage_writes` line over sizes, profile and env | Peanuts-owned file |
+
+Upstream candidate: no (a per-game switch until a Thor A/B shows it costs nothing on the games that read buffer textures).

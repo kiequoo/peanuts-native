@@ -48,6 +48,7 @@ SCALAR = {
     'RENDER_DEFAULT_OUT': ('render_default_out', 'str'), 'NRENDER_CFG': ('nrender_cfg', 'int'), 'NRT_POOL': ('nrt_pool', 'int'),
     'TEX_POOL_RANGE': ('tex_pool_range', 'int'),   # PEANUTS: hle_nvn.c texpool_range
     'AVC_LOW_LATENCY': ('avc_low_latency', 'int'),   # PEANUTS: movie_avc_android.c (game.tsv avc_low_latency)
+    'SB_GW': ('sb_gw', 'int'),   # PEANUTS: vka_draw.c stage_writes (game.tsv sb_gw)
 }
 # PRESENCE: macros header() emits only when the game.tsv key is set (optional; absent means "the host decides some other way", e.g. by SDK version).
 PRESENCE = {'SHARED_FONT_TTF': 'shared_font_ttf', 'NVN_API_MAJOR': 'nvn_api_major', 'NVN_API_MINOR': 'nvn_api_minor'}
@@ -85,6 +86,7 @@ LAYOUT = [
     ('nrt_pool', 'u32'), ('rt_pool', 'row[4]:char[48]+char[16]+u64+u32x3+u32[4]x3+u32'),
     ('tex_pool_range', 'u64'),   # PEANUTS
     ('avc_low_latency', 'u32'),   # PEANUTS
+    ('sb_gw', 'u32'),   # PEANUTS
 ]
 
 
@@ -461,6 +463,7 @@ def build_profile_bytes(g, modules_override=None):
     b, a = pack_rows([row_rt_pool(*r) for r in rt], CAPS['rt_pool'], zrt); p.sub(b, a)
     p.u64(as_int(val('TEX_POOL_RANGE')))   # PEANUTS
     p.u32(as_int(val('AVC_LOW_LATENCY')))   # PEANUTS
+    p.u32(as_int(val('SB_GW')))   # PEANUTS
 
     out, _ = p.finish()
     return out

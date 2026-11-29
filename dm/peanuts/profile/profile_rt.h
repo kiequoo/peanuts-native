@@ -84,6 +84,7 @@ typedef struct {
     uint32_t nrt_pool; dm_pf_rt_pool_t rt_pool[DM_PROFILE_RT_POOL_CAP];
     uint64_t tex_pool_range;   // PEANUTS: game.tsv tex_pool_range (hle_nvn.c texpool_range)
     uint32_t avc_low_latency;   // PEANUTS: game.tsv avc_low_latency (movie_avc_android.c)
+    uint32_t sb_gw;   // PEANUTS: game.tsv sb_gw on (vka_draw.c stage_writes)
 } dm_game_profile_t;
 
 // A few checkpoints along the layout (found in review), so a field inserted or resized in the wrong place fails the build here, at the
