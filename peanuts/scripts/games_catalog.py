@@ -28,7 +28,6 @@ import urllib.parse
 import urllib.request
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / 'peanuts/games.json'
 APP_COPY = 'android/app/src/peanuts/res/raw/peanuts_games.json'
 GAMES = 'peanuts/games.tsv'
 READMES = ('README.md', 'peanuts/docs/README.github.md')
