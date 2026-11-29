@@ -210,6 +210,15 @@ class LauncherDigest(unittest.TestCase):
         for text, want in cases:
             with self.subTest(text=text):
                 self.assertEqual(self.java('failed', self.file(text)).strip(), want)
+        # the tail's 2 KB window starts at a byte offset: a game's FATAL line cut before its "[game] " is not counted, a whole host FATAL line after it is
+        cut = [
+            ('ol/File.hx:91: FATAL : Could not read save file.\n[dm] [nvn] frame 60', '0'),
+            ('ol/File.hx:91: FATAL : Could not read save file.\n[dm] FATAL TSD layout mismatch', '1'),
+            ('ol/File.hx:91: FATAL : Could not read save file.', '0'),
+        ]
+        for text, want in cut:
+            with self.subTest(cut=text):
+                self.assertEqual(self.java('failed-cut', self.file(text)).strip(), want)
     # PEANUTS(upstream-candidate) end
 
 

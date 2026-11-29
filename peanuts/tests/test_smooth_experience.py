@@ -173,7 +173,7 @@ class StartScreen(unittest.TestCase):
         for t in ('"The game stopped while starting"', '"Share log"', '"Close"'):
             self.assertIn(t, s)
         ga = read(UP / 'GameActivity.java')
-        self.assertIn('if (text.contains("CRASH sig=") || text.contains("FATAL")) failed = true;', ga)   # what tail() calls a failure
+        self.assertIn('if (LogDigest.runFailed(text, from > 0)) failed = true;', ga)   # what tail() calls a failure (a host FATAL or a crash report, not a game's own FATAL text)
 
     def test_bottom_screen_in_step(self):
         g = read(UI / 'GameScreen.java')

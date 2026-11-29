@@ -4108,9 +4108,9 @@ second start on. A `FATAL` now counts only on a line that is not the game's; a c
 
 | File | Hunks | Change | Marker |
 |---|---|---|---|
-| `android/app/src/main/java/dev/nxnative/android/LogDigest.java` | 1 | `runFailed(String)` (new): the test, line by line | `PEANUTS(upstream-candidate) begin`/`end` |
-| `android/app/src/main/java/dev/nxnative/android/GameActivity.java` | 1 | `tail` calls `LogDigest.runFailed` | `PEANUTS(upstream-candidate)` |
-| `android/app/src/jvmtest/java/dev/nxnative/android/LogDigestJvmTest.java` | 1 | the `failed` command | `PEANUTS(upstream-candidate)` |
-| `dm/tools/tests/test_android_logdigest.py` | 1 | `test_game_fatal_text_is_not_a_failure`: a game's FATAL line, the host's `[dm] FATAL`, the packer's `FATAL open`, a crash report | `PEANUTS(upstream-candidate) begin`/`end` |
+| `android/app/src/main/java/dev/nxnative/android/LogDigest.java` | 1 | `runFailed(String, boolean)` (new): the test, line by line, skipping the first line when the tail starts inside one | `PEANUTS(upstream-candidate) begin`/`end` |
+| `android/app/src/main/java/dev/nxnative/android/GameActivity.java` | 1 | `tail` calls `LogDigest.runFailed` (cut when its 2 KB window does not start at the log's start) | `PEANUTS(upstream-candidate)` |
+| `android/app/src/jvmtest/java/dev/nxnative/android/LogDigestJvmTest.java` | 1 | the `failed` and `failed-cut` commands | `PEANUTS(upstream-candidate)` |
+| `dm/tools/tests/test_android_logdigest.py` | 1 | `test_game_fatal_text_is_not_a_failure`: a game's FATAL line, the host's `[dm] FATAL`, the packer's `FATAL open`, a crash report, a game's line cut before its `[game] ` | `PEANUTS(upstream-candidate) begin`/`end` |
 
 Upstream candidate: Banana Native's `GameActivity.tail` has the same test.
