@@ -81,7 +81,7 @@ Peanuts Native 0.1.9 includes 87 games, and 39 more are coming in 0.1.10 (marked
 | STORY OF SEASONS: Grand Bazaar | `0100DAE01E4C8000` | v655360 | No | ⭐<br><a href="https://github.com/intermission88"><img src="https://img.shields.io/badge/intermission88-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="intermission88"></a> |
 | Double Dragon Revive | `01006AE02236C000` | 1.0.0, N1.10 | No | ⭐<br><a href="https://github.com/tapionallanaire"><img src="https://img.shields.io/badge/tapionallanaire-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="tapionallanaire"></a> |
 | Trails in the Sky 2nd Chapter | `01007A2027548000` | 1.0.3 | No | ⭐<br><a href="https://github.com/tapionallanaire"><img src="https://img.shields.io/badge/tapionallanaire-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="tapionallanaire"></a> |
-| DRAGON BALL: Sparking! ZERO | `010035F022078000` | 1.0.0 | No | ⭐<br><a href="https://github.com/dnyan007"><img src="https://img.shields.io/badge/dnyan007-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="dnyan007"></a> |
+| DRAGON BALL: Sparking! ZERO | `010035F022078000` | 1.0.0, 2.0.76 | No | ⭐<br><a href="https://github.com/dnyan007"><img src="https://img.shields.io/badge/dnyan007-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="dnyan007"></a> |
 | Pokémon Scarlet | `0100A3D008C5C000` | 4.0.0 | No |  |
 | Pokémon Violet | `01008F6008C5E000` | 4.0.0 | No |  |
 | DRAGON BALL Z: KAKAROT + A NEW POWER AWAKENS SET | `010051C0134F8000` | 1.70 | No |  |

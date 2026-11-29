@@ -705,13 +705,18 @@
       "profile_name": "DRAGON BALL: Sparking! ZERO",
       "builds": [
         {
+          "version": "v327680",
+          "number": 327680,
+          "display": "2.0.76"
+        },
+        {
           "version": "v0",
           "number": 0,
           "display": "1.0.0"
         }
       ],
-      "readme_update": "1.0.0",
-      "package": "v0",
+      "readme_update": "1.0.0, 2.0.76",
+      "package": "v327680",
       "companion": false,
       "since": "0.1.6",
       "contributors": [
