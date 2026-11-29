@@ -278,20 +278,22 @@ static void scan_poll(void) {
 }
 
 // ---- snapshot ----
+// The next write position after snprintf returned n at p: a line that did not fit leaves p on the buffer's last byte (its terminator), so later lines are dropped
+static char *snap_adv(char *p, char *e, int n) { return n < 0 ? p : (size_t)n >= (size_t)(e - p) ? e - 1 : p + n; }
 static void refresh(void) {
     load_chains();
     for (int i = 0; i < g_nchains; i++) read_chain(&g_chains[i]);
     scan_poll();
     module_t *main_mod = module_named("main");
     char *p = g_snapshot, *e = g_snapshot + sizeof g_snapshot;
-    p += snprintf(p, e - p, "frames=%" PRIu64 "\nbuild=%s\nmain=%#" PRIx64 "\nchains=%s\n", g_frames, dm_main_build(), main_mod ? (uint64_t)(uintptr_t)main_mod->base : 0, g_file_state);
-    for (int i = 0; i < g_nchains && p < e; i++) p += snprintf(p, e - p, "%s=%s\n", g_chains[i].name, g_chains[i].value);
-    if (g_rt) { char st[256]; pn_rt_status(g_rt, st, sizeof st); p += snprintf(p, e - p, "rt=%s\n", st); }   // also in logcat on each page change via the runtime's own log
+    p = snap_adv(p, e, snprintf(p, (size_t)(e - p), "frames=%" PRIu64 "\nbuild=%s\nmain=%#" PRIx64 "\nchains=%s\n", g_frames, dm_main_build(), main_mod ? (uint64_t)(uintptr_t)main_mod->base : 0, g_file_state));
+    for (int i = 0; i < g_nchains && p < e - 1; i++) p = snap_adv(p, e, snprintf(p, (size_t)(e - p), "%s=%s\n", g_chains[i].name, g_chains[i].value));
+    if (g_rt) { char st[256]; pn_rt_status(g_rt, st, sizeof st); if (p < e - 1) p = snap_adv(p, e, snprintf(p, (size_t)(e - p), "rt=%s\n", st)); }   // also in logcat on each page change via the runtime's own log
     if (pthread_mutex_trylock(&g_scan_mu) == 0) {   // a running scan keeps its lines until it is done
-        p += snprintf(p, e - p, "scan=%s\n", g_scan_state);
-        for (int i = 0; i < g_scan_nlines && p < e; i++) p += snprintf(p, e - p, "cand%d=%s\n", i, g_scan_lines[i]);
+        if (p < e - 1) p = snap_adv(p, e, snprintf(p, (size_t)(e - p), "scan=%s\n", g_scan_state));
+        for (int i = 0; i < g_scan_nlines && p < e - 1; i++) p = snap_adv(p, e, snprintf(p, (size_t)(e - p), "cand%d=%s\n", i, g_scan_lines[i]));
         pthread_mutex_unlock(&g_scan_mu);
-    } else p += snprintf(p, e - p, "scan=%s\n", g_scan_state);
+    } else if (p < e - 1) p = snap_adv(p, e, snprintf(p, (size_t)(e - p), "scan=%s\n", g_scan_state));
 }
 
 void peanuts_tick(void) {
