@@ -156,6 +156,7 @@ int main(void) {
         }
     }
 
+    // PEANUTS: deferred uniform updates keep several shadows (vka_ub_defer.h)
     // 6. Shadow memo: a slot stays current until an update touches its range or another write is recorded
     vka_ub_reset(&q);
     uint8_t w4[4] = {1, 2, 3, 4};

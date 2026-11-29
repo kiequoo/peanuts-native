@@ -15,6 +15,7 @@ static _Atomic int g_watch_pregame = 1;
 static _Atomic int g_watch_stage_idx;
 static char g_watch_stage[2][256] = {"startup", "startup"};
 static unsigned g_watch_stall;
+// PEANUTS: DM_STALL_DUMP
 static unsigned g_watch_dump_s;   // DM_STALL_DUMP=<s>: dump the threads (no exit) when no frame was presented for this long
 static void (*g_dump_hook)(void);
 static void (*g_wait_dump)(void);
@@ -53,6 +54,7 @@ static void *watchdog_main(void *arg) {
         { static int dumps; static uint64_t last_dump, dumped_for;
           if (g_watch_stall && !atomic_load(&g_watch_pregame) && atomic_load(&g_watch_tick) > 0 && now - last >= 1000000000ull && now - last < (uint64_t)g_watch_stall * 1000000000ull
               && dumps < 3 && dumped_for != last && (!last_dump || now - last_dump >= 10000000000ull)) { dumps++; last_dump = now; dumped_for = last; crash_dump_now("progress stalled for over 1 second"); } }
+        // PEANUTS: DM_STALL_DUMP
         // DM_STALL_DUMP=<s>: the game's presents stopped for s seconds while the app is in the foreground (sound and the overlay usually go on). Dump what every guest thread waits on and the host's
         // graphics wait points, without ending the game; again 10 s and 40 s into the same stall, so two dumps can be compared (a thread that spins shows its SVC count and CPU rising, a thread
         // that waits for a signal nobody sends stays the same). A new stall (a frame in between) starts over. Needs a first frame (the loading before it is not a stall).
@@ -320,6 +322,7 @@ void crash_install(void) {
     // Found by reading the code: iOS main.m did setenv DM_WATCH=30 by default → the player's launch was killed by SIGALRM at 30 s; the no-progress watchdog defaulted to 15 s → the pause menu (ticks stopped) was killed at 15 s
     const char *watch = getenv("DM_WATCH"), *stall = getenv("DM_WATCH_STALL");
     if (watch) alarm(atoi(watch));
+    // PEANUTS: DM_STALL_DUMP
     const char *sdump = getenv("DM_STALL_DUMP");
     if (sdump && atoi(sdump) > 0) g_watch_dump_s = (unsigned)atoi(sdump);
     if (watch || stall || g_watch_dump_s) {

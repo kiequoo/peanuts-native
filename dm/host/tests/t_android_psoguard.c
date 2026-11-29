@@ -1,3 +1,4 @@
+// PEANUTS: the preparing step guard (vka_psoguard.h)
 // The preparing step's guard (dm/gfx/vk_android/vka_psoguard.h): programs a killed run was in, and the MemAvailable floor
 #include <stdio.h>
 #include "../../gfx/vk_android/vka_psoguard.h"

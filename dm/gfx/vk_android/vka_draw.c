@@ -226,6 +226,7 @@ static int ub_overlaps(uint64_t addr, uint64_t size) { return vka_ub_overlaps(&U
 static void ub_apply(uint64_t addr, void *out, size_t size) { vka_ub_apply(&UB.q, addr, out, size); }   // PEANUTS
 static void ub_flush(void) {
     if (!UB.q.n) return;
+    // PEANUTS: deferred uniform updates keep several shadows (vka_ub_defer.h)
     int n = UB.q.n; vka_ub_reset(&UB.q);
     uint64_t last_d = 0, last_n = 0;
     // PEANUTS begin: stage-scoped barriers and batched staging for inline uniform buffer copies

@@ -12,12 +12,14 @@ typedef struct {
     uint8_t *data;
 } vka_ub_ent;
 
+// PEANUTS: deferred uniform updates keep several shadows (vka_ub_defer.h)
 // Shadows already built for a uniform buffer binding (vka_draw.c ubo_desc keeps the scratch span of memo slot i in its own array): a slot stays good while no changed update
 // since it was made touched its range (the update log) and no other write to guest memory was recorded (the caller's `other` count)
 enum { VKA_UBM_N = 8, VKA_UBL_N = 128 };
 typedef struct {
     int n;
     uint64_t lo, hi;
+    // PEANUTS: deferred uniform updates keep several shadows (vka_ub_defer.h)
     uint64_t seq;                                         // changed updates so far (never reset): the update log's clock
     struct { uint64_t lo, hi; } log[VKA_UBL_N];           // update number s (1 based) is log[s % VKA_UBL_N]
     struct { uint64_t addr, size, seq, other; int valid; } m[VKA_UBM_N];
@@ -25,6 +27,7 @@ typedef struct {
     vka_ub_ent e[VKA_UB_MAX];
 } vka_ub_q;
 
+// PEANUTS: deferred uniform updates keep several shadows (vka_ub_defer.h)
 static inline void vka_ub_memo_clear(vka_ub_q *q) {
     for (int i = 0; i < VKA_UBM_N; i++) q->m[i].valid = 0;
 }
@@ -33,6 +36,7 @@ static inline void vka_ub_reset(vka_ub_q *q) {
     q->n = 0;
     q->lo = 0;
     q->hi = 0;
+    // PEANUTS: deferred uniform updates keep several shadows (vka_ub_defer.h)
     vka_ub_memo_clear(q);
 }
 
@@ -145,6 +149,7 @@ static inline int vka_ub_defer(vka_ub_q *q, uint64_t dst, uint64_t n, const void
         }
         q->n++;
     }
+    // PEANUTS: deferred uniform updates keep several shadows (vka_ub_defer.h)
     q->seq++;
     q->log[q->seq % VKA_UBL_N].lo = dst;
     q->log[q->seq % VKA_UBL_N].hi = end;
