@@ -839,8 +839,8 @@ static int nacp_strings(NxNca *ctl, char name[256], char publisher[256]) {
             }
             if (tb == b) { nx_err("control.nacp: its deflated titles could not be read"); free(tl); free(b); nx_node_free(root); return -1; }
         }
-        for (int i = 0; i < nt; i++) { const uint8_t *e = tb + 0x300 * i; if (e[0]) { snprintf(name, 256, "%.255s", (const char *)e); snprintf(publisher, 256, "%.255s", (const char *)e + 0x200); rc = 0; break; } }   // entry 0 is AmericanEnglish
-        if (rc) rc = 0;
+        for (int i = 0; i < nt; i++) { const uint8_t *e = tb + 0x300 * i; if (e[0]) { snprintf(name, 256, "%.255s", (const char *)e); snprintf(publisher, 256, "%.255s", (const char *)e + 0x200); break; } }   // entry 0 is AmericanEnglish
+        rc = 0;   // read: a control.nacp with no title entry leaves name and publisher as they were
         free(tl);
     }
     free(b); nx_node_free(root); return rc;
