@@ -19,9 +19,10 @@ echo
 # not a rebase risk. This intentionally covers more than dev/nxnative/android and dm/host (the
 # original draft's scope): a review found PEANUTS-relevant hunks scattered across
 # dm/gfx/vk_android, dm/gfx/tools and dm/games too.
-grep -rln 'PEANUTS' -- . \
+# git grep, not grep -r: only git applies the ':!' pathspec excludes, and only tracked files count.
+git grep -ln 'PEANUTS' -- . \
     ':!peanuts' ':!dm/peanuts' ':!android/app/src/main/java/dev/peanuts' ':!android/app/src/peanuts' ':!PEANUTS.md' \
-    2>/dev/null | while read -r file; do
+    | while read -r file; do
     # does this file change upstream at all since our marker?
     if ! git diff --quiet "$since" "$target" -- "$file" 2>/dev/null; then
         echo "-- $file (upstream touched this file since $since) --"
