@@ -402,7 +402,9 @@ DM_RUMBLE_LOG	developer	Diagnostics			text			both
 DM_RUMBLE_MIN	developer	Input			text			both						
 DM_SAVE	internal	Diagnostics			text			both						Mac or iOS only
 DM_SAVED_CHOICES	internal	Game			text			both						Mac or iOS only
+DM_SAVE_DUMP_AFTER	developer	Diagnostics			text			both						
 DM_SAVE_SYNC	internal	Game			text			both						Mac or iOS only
+DM_SAVE_WATCH	developer	Diagnostics			text			both						
 DM_SCHEME_NAME	developer	Game			text			both						
 DM_SCREEN_MATCH	internal	Game			text			both						Mac or iOS only
 DM_SF_TRACE	developer	Diagnostics			text			both						
