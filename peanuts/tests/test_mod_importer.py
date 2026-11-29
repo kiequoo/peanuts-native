@@ -125,6 +125,11 @@ public final class ModImporterTest {
         self.assertTrue((self.mod_dir('Outfits') / 'aoc' / '2' / 'romfs' / 'Data' / 'outfit.bin').is_file())
         self.assertFalse((self.mod_dir('Outfits') / 'romfs').exists())   # never over the game's own files
 
+    def test_an_add_on_named_folder_without_romfs_is_still_a_mod_folder(self):
+        self.title = '010055D009F78000'
+        self.write('010055D009F79002/exefs/main.pchtxt', b'@nsobid-00\n')   # named like an add-on, but holds code, not add-on files
+        self.assertEqual(self.run_import(), 'ok: 010055D009F79002 code')
+
     def test_atmosphere_game_and_add_on_folders_both_go_in(self):
         self.title = '010055D009F78000'
         self.write('atmosphere/contents/010055D009F78000/romfs/a.bin')
