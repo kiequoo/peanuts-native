@@ -3816,3 +3816,16 @@ comes in a pull request of its own.
 Allows game profiles (such as UE4 titles affected by skipped-draw exposure washout on cold start or Qualcomm drivers before `512.800` where `DM_VK_PREWARM=0` is forced) to recommend `pso_async=off` (`DM_VK_PSO_ASYNC=0`) per game or per driver while still letting players override it in Game settings.
 
 Upstream candidate: yes, general launcher `recommend` support with no Peanuts dependency.
+
+### `.nup` reads of 2 GiB or more on macOS (2026-11-29)
+
+macOS's `pread` refuses one read of 2 GiB or more (`EINVAL`), and Python's `os.pread` passes the size on as it is. A whole-file read of a `.nup` entry that
+large (`romfs.py`'s `readinto` asks for what is left of the entry) failed on a Mac: the shader split's scan of TRIANGLE STRATEGY's 6.3 GB pak gave
+`[RED] Newera/Content/Paks/Newera-Switch.pak: OSError: [Errno 22] Invalid argument (its shaders are left out)`. On macOS `nup.pread` now reads in pieces of
+1 GiB, as the Windows fallback beside it does; Linux and Android keep `os.pread` itself.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/tools/nup.py` | 1 | `pread` on macOS: `os.pread` in pieces of 1 GiB above 1 GiB | `# PEANUTS(upstream-candidate):` |
+
+Upstream candidate: yes.
