@@ -70,6 +70,7 @@ public final class GameSheet {
     private AlertDialog dialog;
     private LinearLayout box;
     private LibraryScanner.Source chosenUpdate;
+    private File probing;   // an update file picked outside the scanned folders, read off the main thread (picked); Build waits for it
     private final List<File> extraDlc = new ArrayList<>();
     private boolean installCompanion;
 
@@ -148,13 +149,14 @@ public final class GameSheet {
         // Update
         LibraryScanner.Source newest = title.updates.isEmpty() ? null : title.updates.get(0);
         boolean updateGone = chosenUpdate != null && !chosenUpdate.file.exists();
-        CharSequence up = updateGone ? chosenUpdate.file.getName() + ": this file is no longer where the app found it. Pick it again."
+        CharSequence up = probing != null ? PUi.joined(probing.getName(), "Reading the update…")
+                : updateGone ? chosenUpdate.file.getName() + ": this file is no longer where the app found it. Pick it again."
                 : chosenUpdate == null ? PUi.joined(title.updates.isEmpty() ? "None found" : "None", "Choose…")
                 : PUi.joined(chosenUpdate.file.getName(), versionText(chosenUpdate.version) + (chosenUpdate == newest ? ", the newest found" : ""), "Choose another…");
         PUi.add(box, new PUi.Setting(a, "⬆️", "Update", v -> { if (!building) { Haptics.play(v, Haptics.Word.TICK); LibrarySettings.pickFile(a, REQ_UPDATE, "Pick the update (.nsp, .nsz, .xci or .xcz)"); } }).value(up).chevron(a).view, 0);
         // Version (P1): the version the player has vs. what this build's profile supports, read before Build rather than discovered deep into a run
         boolean fileGone = baseGone || updateGone;
-        if (!fileGone) renderVersionRow();
+        if (!fileGone && probing == null) renderVersionRow();
         // DLC
         List<String> names = new ArrayList<>();
         for (LibraryScanner.Source d : title.dlcs) names.add(d.name.isEmpty() ? d.file.getName() : d.name);
@@ -233,7 +235,7 @@ public final class GameSheet {
         // while another game builds or waits, Build puts this one into the build queue (issue #348), and says so
         boolean toQueue = !building && dev.peanuts.build.BuildPipeline.queueing();
         PUi.Action build = PUi.action(a, R.drawable.ic_build, toQueue ? "Add to queue" : ready ? "Rebuild" : unsupported ? "Build anyway" : "Build", PUi.Kind.PRIMARY, v -> startBuild());
-        build.setEnabled(!building && title.base != null && !missingSetup && title.home != null && !fileGone);
+        build.setEnabled(!building && title.base != null && !missingSetup && title.home != null && !fileGone && probing == null);
         actions.addView(build, PUi.weight());
         if (needKeys) {
             LinearLayout.LayoutParams lp = PUi.wrap();
@@ -255,7 +257,7 @@ public final class GameSheet {
         // (PackImportUi). A built game has it on its page's Storage tab (upstream's PackUi)
         if (PackImportUi.offered(title)) {
             View imp = PUi.button(a, "Import pack…", PUi.Kind.QUIET, Haptics.on(Haptics.Word.TICK, v -> PackImportUi.offer(a, lib, title, chosenUpdate)));
-            imp.setEnabled(!building);
+            imp.setEnabled(!building && probing == null);
             PUi.add(box, imp, 4, PUi.wrap());
         }
     }
@@ -556,6 +558,7 @@ public final class GameSheet {
      * own any more, so without this confirm the build would just stop and ask again from the failed card instead of going on
      */
     private void startBuild() {
+        if (probing != null) return;   // the picked update is still being read: its version decides the request
         if (chosenVersionState() == LibraryScanner.VersionState.UNSUPPORTED) {
             PUi.confirmDanger(a, "Build anyway?", "Version " + versionText(chosenUpdate != null ? chosenUpdate.version : title.base != null ? title.base.version : 0)
                             + " is untested. This app version supports " + supportedShortText() + ". The build goes on without that check, so the game may not start, "
@@ -582,12 +585,26 @@ public final class GameSheet {
             LibraryScanner.Source hit = null;
             for (LibraryScanner.Source u : title.updates) if (u.file.equals(f)) hit = u;
             if (hit == null) {
-                List<LibraryScanner.Source> probed = new LibraryScanner(a).probe(f);
-                for (LibraryScanner.Source s : probed) if (s.kind == LibraryScanner.UPDATE) hit = s;
-                if (hit == null) hit = new LibraryScanner.Source(f, LibraryScanner.UPDATE, title.titleId, title.titleId, 0, "", "");
-                title.updates.add(hit);
+                // a file the scan did not see: the native importer reads its headers (and may load the keys first), seconds on an SD card, so off the main thread
+                probing = f;
+                new Thread(() -> {
+                    LibraryScanner.Source h = null;
+                    for (LibraryScanner.Source s : new LibraryScanner(a).probe(f)) if (s.kind == LibraryScanner.UPDATE) h = s;
+                    LibraryScanner.Source found = h != null ? h : new LibraryScanner.Source(f, LibraryScanner.UPDATE, title.titleId, title.titleId, 0, "", "");
+                    a.runOnUiThread(() -> {
+                        LibraryScanner.Source known = null;   // the same file picked twice while it was read: one entry
+                        for (LibraryScanner.Source u : title.updates) if (u.file.equals(f)) known = u;
+                        if (known == null) title.updates.add(found);
+                        if (!f.equals(probing)) return;   // another file was picked meanwhile
+                        probing = null;
+                        chosenUpdate = known != null ? known : found;
+                        if (current == this && dialog != null && dialog.isShowing()) render();
+                    });
+                }, "peanuts-probe").start();
+            } else {
+                probing = null;
+                chosenUpdate = hit;
             }
-            chosenUpdate = hit;
         } else if (request == REQ_DLC) {
             if (!dev.peanuts.build.BuildRequest.isDlcFile(f)) {
                 Toast.makeText(a, "Choose a DLC file (.nsp, .nsz, .xci or .xcz). Unsupported file: " + f.getName(), Toast.LENGTH_LONG).show();
