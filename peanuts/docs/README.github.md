@@ -262,6 +262,12 @@ Contributors:
 - [bryan-era24](https://github.com/bryan-era24): a memory setting and Android notes for two games (pull requests #718 and #719).
 - [marojiro](https://github.com/marojiro): a new game's profile (pull request #747).
 - [codetz7](https://github.com/codetz7): a new game's profile (pull request #714).
+- [aldotms89](https://github.com/aldotms89): the Resident Evil 6 profile (pull request #655), the rewriter's scheduled offset jump tables through x18 (pull request #654), and both MT Framework ARC v7 entry sizes in the shader split (pull requests #653 and #1031).
+- [Sed-El](https://github.com/Sed-El): the THE HOUSE OF THE DEAD: Remake, THE HOUSE OF THE DEAD 2: Remake and Crash Bandicoot N. Sane Trilogy profiles (pull request #623 for Crash), igArchive version 12 in the shader split (pull request #973), the rewriter's table base between the check and the load (pull request #863), and FlushAudioOutBuffers for stopped streams (pull request #974).
+- [ridhanwara](https://github.com/ridhanwara): the MotoGP 25 profile (pull requests #841 and #1060), and BC alias writes copied only when a read needs them (pull request #824).
+- [darth0n3](https://github.com/darth0n3): the ŌKAMI HD profile (pull request #986).
+- [Filip722](https://github.com/Filip722): the Bluey: The Videogame profile (pull request #1046), descriptor invalidation scoped to removed texture mappings (pull request #1059), and attachment checks reused within a draw (pull request #1054).
+- [ddagent](https://github.com/ddagent): the Mega Man Star Force Legacy Collection profile (pull request #884), NVN virtual-pool buffers across the GPU and CPU paths (pull request #883), and the two-argument InitializeGesture (pull request #912).
 - [ArchOwlen](https://github.com/ArchOwlen): the first issue and discussion forms (pull request #5).
 
 The project as a whole is licensed GPL-3.0-or-later. Frame generation (ported from Eden and lsfg-vk) and other
