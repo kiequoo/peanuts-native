@@ -5201,3 +5201,15 @@ With `sparse_plain_all on` (off by default; `DM_VK_SPARSE_PLAIN_ALL` overrides),
 | `dm/games/README.md`, `docs/reference/rendering.md`, `docs/agents/symptoms.md`, `docs/env_switches.tsv`, `docs/advanced_settings.tsv` | 1 each | key row, rendering reference entry, symptom line, `DM_VK_SPARSE_PLAIN_ALL` rows | `<!-- PEANUTS -->` / `[PEANUTS]` / generated |
 
 Upstream candidate: yes, off by default (the profile mechanism is Peanuts' runtime profile; the rule itself is host-only).
+
+### Unreal PAK v6 compact entries, UE 4.20 inline Oodle LSLG shaders, and targeted pak member scan (2026-11-30)
+
+Adds PAK version 6 compact 18-byte entry parsing (no SHA-1, fixed 64 KiB Oodle blocks) and `.ushaderbytecode` index detection in `uepak.py`, plus UE 4.20 inline `{u64 raw_size, u32 comp_size, Oodle}` `LSLG` scanning, ooz guard-page worker recovery (`oodle_close`), non-shader extension filtering (`UE_LEGACY_SKIP_EXTS`), and targeted legacy pak member filtering (`ue_map_entries`) in `shader_split.py`.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/gfx/tools/uepak.py` | 3 | PAK v6 compact entry reader, serialized entry header size, `.ushaderbytecode` check in `inline_shaders` | `PEANUTS(upstream-candidate)` |
+| `dm/gfx/tools/shader_split.py` | 5 | `oodle_close` worker recovery, `UE_LEGACY_SKIP_EXTS`, `ue_map_entries`, `ue_inline_shaders`, targeted `ue_legacy_jobs` | `PEANUTS(upstream-candidate)` |
+| `dm/tools/tests/test_uepak_v7.py` | 1 | `test_pak_v6_compact_entries` | `PEANUTS` |
+
+Upstream candidate: yes (general UE 4.20 / PAK v6 shader split support).
