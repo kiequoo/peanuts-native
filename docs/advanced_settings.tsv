@@ -411,6 +411,7 @@ DM_SHARED_FONT	developer	Diagnostics			text			both
 DM_SHARED_FONT_EXT	developer	Diagnostics			text			both						
 DM_SHOW_FPS	internal	Performance			text			both						Mac or iOS only
 DM_SLOWFRAME	developer	Diagnostics			text			both						
+DM_SPARSE3D_STD	developer	Graphics			text			both						
 DM_SPIN	developer	Performance			text			both						
 DM_SPIN_LIST	developer	Diagnostics			text			both						
 DM_SPIN_POLL	developer	Performance			text			both						
