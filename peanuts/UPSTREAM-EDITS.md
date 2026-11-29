@@ -5163,3 +5163,14 @@ Eliminates multi-second scratch-memory freezes and cuts CPU/GPU overhead in dens
 | `dm/tools/docs_patches.py`, `dm/games/README.md`, `docs/reference/rendering.md`, `docs/agents/symptoms.md`, `docs/env_switches.tsv`, `docs/advanced_settings.tsv` | 1 each | `tbuf_copy` docs, rendering entry, symptom index, `DM_VK_TBUF_COPY` rows | `# PEANUTS` / `<!-- PEANUTS -->` / `[PEANUTS]` / generated |
 
 Upstream candidate: yes (all four Vulkan replay optimizations are general; `tbuf_copy` is opt-in per profile and defaults to `on`).
+
+### Hogwarts Legacy (`0100F7E00C70E000`): set `tbuf_copy off` and note Hogsmeade 60 fps fix (2026-11-30)
+
+Sets `tbuf_copy off` for Hogwarts Legacy (`0100F7E00C70E000`, update `1.0.5` / `v327680`) and records the ROG Phone 9 FE Hogsmeade 60 fps before/after measurements. Depends on the `vka_*` / `tbuf_copy` PR.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/games/0100F7E00C70E000/game.tsv` | 1 | `tbuf_copy off` | `# PEANUTS:` |
+| `dm/games/0100F7E00C70E000/README.md` | 1 | Hogsmeade 60 fps performance fix and measurements | `<!-- PEANUTS -->` |
+
+Upstream candidate: yes (per-game profile opt-in).
