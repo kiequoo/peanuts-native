@@ -98,7 +98,7 @@ class MtFramework(unittest.TestCase):
                     (f'{label}@{len(head) + len(vcode) + len(vctl):#x}', 'ps', pctl, pcode),
                 ])
 
-    def test_arc_v7_short_entry_with_zero_padding(self):
+    def test_arc_v7_short_entry_with_zero_padding(self):   # PEANUTS(upstream-candidate): #1031, a 0x50 table whose 0x90 reading is all zero
         payload = b'shader package'
         offset = 0x8000
         header = bytearray(self.arc(64, [(b'sc/root', payload, True)])[:88])
