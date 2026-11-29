@@ -36,8 +36,8 @@ static void check(int high, int vui, int sig, int full, int desc, int prim, int 
 }
 int main(void) {
     for (int high = 0; high < 2; high++) {
-        check(high, 0, 0, 0, 0, 0, 0, 0, 0, 0);       // no VUI: BT.601 limited, whatever the size (the SDK's decoder; MediaCodec says BT.709 for HD)
-        check(high, 1, 1, 1, 0, 0, 0, 0, 0, 1);       // full range, no colour description: BT.601 full (Devil May Cry 3's case, #975)
+        check(high, 0, 0, 0, 0, 0, 0, 0, 0, 0);       // no VUI: BT.601 limited, whatever the size (the SDK's decoder; MediaCodec says BT.709 for HD; Devil May Cry 3's movies, #975)
+        check(high, 1, 1, 1, 0, 0, 0, 0, 0, 1);       // full range, no colour description: BT.601 full
         check(high, 1, 1, 0, 1, 1, 1, 1, 1, 0);       // BT.709 declared: 709 limited
         check(high, 1, 1, 1, 1, 1, 13, 1, 1, 1);      // sRGB transfer counts as 709 too
         check(high, 1, 1, 0, 1, 1, 6, 1, 0, 0);       // matrix 709 with transfer 601: BT.601 (all three must say 709)

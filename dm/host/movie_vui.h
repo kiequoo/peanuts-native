@@ -3,7 +3,7 @@
 // (+0x62f80): BT.709 only when the stream declares matrix_coefficients 1, colour_primaries 1 and transfer_characteristics 1 or 13, BT.2020 for matrix 9, else BT.601;
 // full range from video_full_range_flag; no rule by picture size. ACodec::sendFormatChange passes it on as hw-buf-ColorSpace and movie::convertMessageToMediaData
 // (+0x2d8c48) sets nv12-colorspace = hw-buf-ColorSpace / 32 + 1: 1 BT.601 limited, 2 BT.601 full, 3 BT.709 limited, 4 BT.709 full, 5 BT.2020.
-// Android's MediaCodec reports a default by resolution instead (BT.709 for HD) when the stream declares nothing: Devil May Cry 3's HD movies need 2 (#975).
+// Android's MediaCodec reports a default by resolution instead (BT.709 for HD) when the stream declares nothing: Devil May Cry 3's HD movies drew red with 3 (#975); their SPSs have no VUI, so they get 1.
 #pragma once
 #include <stddef.h>
 #include <stdint.h>
