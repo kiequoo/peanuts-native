@@ -93,6 +93,7 @@ run: $(B)/t_language $(B)/t_motion $(B)/t_heap_size $(B)/t_touch $(B)/t_gesture 
 	$(B)/t_nvn_dpool
 # PEANUTS: #807, empty-pool command memory grants
 	$(B)/t_nvn_cmdarena
+# PEANUTS(upstream-candidate): program keys by serial
 	$(B)/t_nvn_progkeys
 	$(B)/t_android_t2tpath
 	$(B)/t_android_wbfollow
@@ -493,7 +494,7 @@ run: $(B)/t_nvn_dpool
 $(B)/t_nvn_cmdarena: t_nvn_cmdarena.c ../../gfx/nvn/nvn_cmdarena.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_nvn_cmdarena.c
 run: $(B)/t_nvn_cmdarena
-# A program's stage keys found by its serial, so a copy of the program object finds them (nvn_progkeys.h; hle_nvn.c "Programs")
+# PEANUTS(upstream-candidate): a program's stage keys found by its serial, so a copy of the program object finds them (nvn_progkeys.h; hle_nvn.c "Programs")
 $(B)/t_nvn_progkeys: t_nvn_progkeys.c ../../gfx/nvn/nvn_progkeys.h | $(B)
 	$(CLANG) -O1 -g -Wall -Werror -fsanitize=address,undefined -I.. -o $@ t_nvn_progkeys.c
 run: $(B)/t_nvn_progkeys

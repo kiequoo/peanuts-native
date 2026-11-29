@@ -197,6 +197,7 @@ The game may also write into an NVN object directly, without an NVN call, throug
 - **Check:** `make -C dm/host/tests GAME=<id> run` (`t_android_texown`: a copy finalized before and after its original, a re-Initialize of a copy, a moved original, many owners).
 - **Found on:** [The Legend of Zelda: Ocarina of Time](../../dm/games/0400486024DEC000/README.md#found-on-this-game) (upstream on the Mac: about 15,000 first uploads a frame in Kokiri Forest); on the phone pending a check.
 
+<!-- PEANUTS(upstream-candidate) -->
 ### Drawing with a copy of a program object
 
 - **Symptom:** Android: a black picture with the game's frame loop running; `[RED] vk: shader … (program stage 0) is not in the shader library` for the same keys every run, none of them in the profile's `shader_map.tsv`, and `[RED] vk: 51 % of draws skipped … (causes: shaders refused …)`. With `DM_NVN_SHDUMP` set no shader is missing and nothing is dumped. `DM_NVN_PROGTRACE` with the missing keys logs none of them at `nvnProgramSetShaders`.

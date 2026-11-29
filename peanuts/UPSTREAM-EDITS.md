@@ -4114,3 +4114,18 @@ second start on. A `FATAL` now counts only on a line that is not the game's; a c
 | `dm/tools/tests/test_android_logdigest.py` | 1 | `test_game_fatal_text_is_not_a_failure`: a game's FATAL line, the host's `[dm] FATAL`, the packer's `FATAL open`, a crash report, a game's line cut before its `[game] ` | `PEANUTS(upstream-candidate) begin`/`end` |
 
 Upstream candidate: Banana Native's `GameActivity.tail` has the same test.
+
+### A program's shader keys kept by its serial (2026-11-29, #914, skirnefta)
+
+A program's per-stage shader keys are kept by the program's serial, which a copy of the `NVNprogram` carries, instead of by the object's address, so a game that copies
+its program objects after `nvnProgramSetShaders` and draws with the copies finds the keys made at `SetShaders`. The record's owner (the object `SetShaders` ran on) alone
+drops it at `Finalize` or a new `SetShaders`.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/gfx/nvn/hle_nvn.c` | 5 | `pk_get` / `pk_drop` by serial (`nvn_pk_id`), the record's owner, the old serial's record dropped at `SetShaders` | `PEANUTS(upstream-candidate)` |
+| `dm/gfx/nvn/nvn_progkeys.h`, `dm/host/tests/t_nvn_progkeys.c` (new) | 1, 1 | the table's rules and their test | `PEANUTS(upstream-candidate)` |
+| `dm/host/tests/Makefile` | 2 | the `t_nvn_progkeys` rule and its `run` line | `PEANUTS(upstream-candidate)` |
+| `docs/reference/nvn-objects.md`, `docs/agents/symptoms.md` | 1 each | the entry and its symptom line | `PEANUTS(upstream-candidate)` |
+
+Upstream candidate: yes (the side table is upstream's; every game).
