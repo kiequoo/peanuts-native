@@ -23,7 +23,8 @@ shader_versions	v393216
 # every module main imports from
 modules	main subsdk0 sdk
 romfs_marker	mov/Product/Opening.mp4
-zip_store	.bfsar:.bfstm:.mp4:.metallib
+# PEANUTS: no .metallib: Android reads none (peanuts/docs/CONTRIBUTING.md, "The profile")
+zip_store	.bfsar:.bfstm:.mp4
 
 # ---- Memory ----
 # main sets a heap of at most the pool − 64 MB: a 3328 MB heap region
