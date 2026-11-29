@@ -3960,3 +3960,21 @@ Hooks the two-argument SDK 20.5.15 `nn::hid::InitializeGesture(int width, int he
 | `dm/host/hle_fs.c` | 1 | log per-user `IsSaveDataExisting` result | `// PEANUTS begin` / `end` |
 
 Upstream candidate: yes (`hle_hid.c`, `hle_fs.c`).
+
+### OCTOPATH TRAVELER: 30/40/45/60 fps through FPSLocker Warehouse's `t.MaxFPS` row (2026-11-29, #886, Alliance-Sky)
+
+The rewriter's search (`dm/tools/ue_cvar.py`) does not find 1.0.5's `t.MaxFPS`, so the game ran its own 30 fps on Android. FPSLocker Warehouse's entry for
+this build (`67DACC049CEEE858`) has it at `[MAIN, 0x50B5698, 0]`: a `target_f32` row with present pacing and the frame limit list, default 60 (owner's
+decision, 2026-11-29), 30 at the lowest (20 was not measured). Landed on the contributor's OnePlus 13R results (Turnip and Qualcomm `512.762.41`, medians
+only) without an AYN Thor run; game speed per cap was not measured and is in the note's Open.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/games/010057D006492000/game.tsv` | 1 | `present_interval display`, `fps_limit 60`, `fps_limit_min 30`, `fps_limit_max 60`, `fpslocker 67dacc049ceee8585b1583336c565b43 target_f32 0x50b5698 2 0` | `# PEANUTS begin/end` |
+| `dm/games/010057D006492000/README.md` | 3 | the intro's frame rate (30 on the Switch, the Android caps); the Android bullet with the contributor's results (game speed looked normal, not measured); Open: the Warehouse row instead of `ue_cvar.py`, game speed not measured, 40/45 on a 60 Hz panel, no 20, no Qualcomm 30 fps line | `<!-- PEANUTS -->` |
+| `dm/tools/tests/test_android_frame_rate_games.py` | 1 | the pin row: `limit`, `own,60,45,40,30` at 60, 90 and 120 Hz, no fps_target default | `# PEANUTS:` |
+| `docs/agents/game-patches.md` | generated | `dm/tools/docs_patches.py` | (generated) |
+
+No host, rewriter or shader change. Only this build's `main` takes the row. A player with no pick goes from the game's 30 to 60; a saved pick moves to the
+frame limit list once (`Prefs.migrateFpsCap`), and a saved 20 or 15 becomes 30. The main screen's frame rate cap no longer applies to this game, as for
+every `fps_limit` game (the profile's limit comes first in `Prefs.paceCap`): a player with 30 on the main screen and no pick of the game's own also goes to 60.
