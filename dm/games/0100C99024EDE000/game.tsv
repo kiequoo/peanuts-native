@@ -23,7 +23,7 @@ shader_versions	v65536
 # every module main imports from
 modules	main subsdk0 sdk
 romfs_marker	re_chunk_000.pak
-zip_store	.pak:.metallib
+zip_store	.pak
 
 # ---- Memory ----
 # the NPDM declares 20 MB of system resource (virtual address memory) and RE Engine allocates a 16 GB alias region

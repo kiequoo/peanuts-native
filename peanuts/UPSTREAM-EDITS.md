@@ -4034,3 +4034,5 @@ Adds the Android game profile and generated shader tables for Mega Man Star Forc
 | `dm/games/0100C99024EDE000/` (new: `game.tsv`, `README.md`, shader tables) + its row in `dm/games/README.md` | 1 | Peanuts-only profile for Mega Man Star Force Legacy Collection (`1.0.1`) | marked (`game.tsv`, `README.md`, row); generated tables allow-listed in `peanuts/upstream-unmarked.txt` |
 
 Upstream candidate: yes (the game profile).
+
+Landing fix-up (2026-11-29), Peanuts-only files: the note's save paragraph gives the NACP finding (`StartupUserAccount` Required, no host change), the note gains Status, Tested on and Open and its Qualcomm driver line says what that run showed, and `zip_store` drops `.metallib` (Android does not read it).

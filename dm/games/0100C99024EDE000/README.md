@@ -4,6 +4,10 @@
 
 Capcom's *Mega Man Star Force Legacy Collection* (RE Engine, Havok, Wwise, SDK `20.5.15`, NVN).
 
+## Status
+
+On Turnip T30, played the collection launcher (3D Mega Man), and Star Force 1, 2 and 3: overworld, encounter transitions and 3D battles at 60 fps, GPU busy p50/p90 2.3/4.5 ms in menus and 3.7–3.9 ms in gameplay and encounters. A fresh save is created on first boot, and saving and loading work. It needs the NVN virtual-pool buffers (#883) to draw 3D and the two-argument `InitializeGesture` (#912) to boot.
+
 ## Builds
 
 | Version | Display | `main` | `subsdk0` (`NintendoSDK_movie`) | `sdk` |
@@ -28,11 +32,23 @@ The NPDM declares 20 MB of system resource (`sys_resource 0x1400000`) and RE Eng
 
 ## Host fixes found on this game
 
-- **`nn::fs::IsSaveDataExisting` (`dm/host/hle_fs.c`):** RE Engine checks `IsSaveDataExisting` on first boot; returning true for an empty save directory caused the game to skip creating save data and stall on "Creating new save data". Answering truthfully (first user's save exists once the directory has entries) and letting `EnsureSaveData` create the first user's directory fixes first-boot save creation.
+- **Save data at first boot:** no host change needed. The game's NACP sets `StartupUserAccount` (0x3025) to `1` (Required), so its save exists at launch as on a Switch. On an empty save folder the game asks `IsSaveDataExisting` once, hears yes, mounts, and creates and commits its save with the host's default answer.
 - **`nn::hid::InitializeGesture(int, int)` (`dm/host/hle_hid.c`):** SDK `20.5.15` imports the two-argument overload (`_ZN2nn3hid17InitializeGestureEii`); without an HLE hook the SDK version calls `sm::Initialize` and aborts with Result `0xe15`.
 
 ## Frame rate
 
 - **Turnip T30 (AYN Thor, Adreno 740, Android 13):** 60 fps across the collection launcher (3D Mega Man), Star Force 1, 2, and 3 overworld, encounter transitions, and 3D battles (GPU busy p50/p90 `2.3 / 4.5 ms` in menus, `3.7–3.9 ms` in gameplay/encounters). Audio (Wwise + Opus voice lines) plays cleanly in sync.
-- **System driver (AYN Thor, Android 13):** blocked at the readiness check (stock Adreno 740 Android 13 driver lacks `VK_EXT_map_memory_placed`).
+- **Qualcomm's driver (AYN Thor, Android 13, `0x802a4035`):** passes the readiness check (no placed memory: `placed maps no`; the virtual-pool joins go through exported aliases) and runs at 59.1–60.0 fps, but two compute pipelines fail (see Open), so the 3D background stays black behind the 2D menus.
+
+## Tested on
+
+AYN Thor (Snapdragon 8 Gen 2, Adreno 740, 16 GB RAM, Android 13), build `peanuts-native-0.1.9-dev` with #883 and #912.
+
+- **Turnip T30** `26.3.0-T30-1.4.359` (PurpleVK 26.3.0-devel `git-62ac221a33`, Vulkan 1.4.359, driver ID 18, version `0x6802063`): 106 graphics and 22 compute pipelines, none failed.
+- **Qualcomm's driver** `0x802a4035` (Vulkan 1.3.128).
+
+## Open
+
+- No memory peak measured and no game-speed check.
 - Not run on the Mac.
+- Qualcomm's driver: the readiness check passes, but two compute pipelines (`03666f958384d4ac`, `9064c18f6af0d72a`) fail with `VK_ERROR_UNKNOWN`, and the 3D background is black.
