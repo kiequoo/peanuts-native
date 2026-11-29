@@ -297,6 +297,11 @@ EXPECTED = {
     '01008C2019598000': ('Bluey: The Videogame', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
     '0100A250097F0000': ('DRAGON BALL FIGHTERZ', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
     '0100D1B006744000': ('Crash Bandicoot N. Sane Trilogy', 'limit', '-', 'own,60,30', 'own,60,30', 'own,60,30', '-', '-'),
+    # PEANUTS: NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (EU and US releases), Mega Man Star Force Legacy Collection and Untitled Goose Game on the 0.1.10 release list (2026-11-29)
+    '01005A20190A6000': ('NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
+    '0100D2D0190A4000': ('NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (US release)', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
+    '0100C99024EDE000': ('Mega Man Star Force Legacy Collection', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
+    '010082400BCC6000': ('Untitled Goose Game', 'limit', '-', 'own,60,45,40,30', 'own,90,60,45,40,30', 'own,120,90,60,45,40,30', '-', 'high'),
 }
 
 if __name__ == '__main__':

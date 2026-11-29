@@ -3415,6 +3415,23 @@ copied before the check. `check_before_copy`, tried only after every other form 
 Rewrite key: `patch_nso.py` changes, and the file before it is kept as `rewriter_equiv/patch_nso.py.aa0f78aee5ab` after a rewrite census (11 games, 13
 builds, 39 modules byte-identical; the commit lists them), so existing packs stay up to date. Upstream candidate: yes.
 
+### 0.1.10 release list: NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (EU and US releases), Mega Man Star Force Legacy Collection and Untitled Goose Game (2026-11-29)
+
+The owner put four profiles that landed for 0.1.10 on the release list ("add all four to release list too"): NARUTO X BORUTO Ultimate Ninja STORM
+CONNECTIONS, its European release (#853, tapionallanaire) and its US release (Peanuts' own copy of that profile, in #853's landing), Mega Man Star Force
+Legacy Collection (#884, ddagent) and Untitled Goose Game (#908, Alliance-Sky). The US release's `games.tsv` name is "... (US release)", as the Asian NieR
+row is, so the catalog, the README and the issue forms do not show one name twice; its profile name is unchanged. No readiness row is added; Untitled Goose
+Game keeps the `readiness.tsv` it came with (`status playable`, `ram_gib` and the shader feature rows).
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `android/app/gradle.properties` | 1 | `nxGames` = the release titles (105) | `# PEANUTS:` comment line above the row |
+| `dm/tools/tests/test_android_frame_rate_games.py` | 1 | the four games' pinned caps, from their `game.tsv` frame rows | `# PEANUTS:` comment line above the rows |
+| `dm/games/01005A20190A6000/README.md` | 1 | on the release list, with the US release (was "Not on the release list") | `<!-- PEANUTS: ... -->` |
+| `dm/games/0100D2D0190A4000/README.md` | 1 | on the release list; booted unattended only | `<!-- PEANUTS: ... -->` |
+| `dm/games/0100C99024EDE000/README.md` | 1 | on the release list | `<!-- PEANUTS: ... -->` |
+| `dm/games/010082400BCC6000/README.md` | 1 | on the release list, the readiness rows kept | `<!-- PEANUTS: ... -->` |
+
 ### 0.1.10 release list: Resident Evil 6, Ōkami HD, MotoGP 25, Bluey: The Videogame, DRAGON BALL FIGHTERZ and Crash Bandicoot N. Sane Trilogy (2026-11-29)
 
 The owner put six profiles that landed for 0.1.10 on the release list without a further device run ("release list ok no need check"): Resident Evil 6
