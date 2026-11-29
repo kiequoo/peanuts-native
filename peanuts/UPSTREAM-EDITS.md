@@ -3978,3 +3978,22 @@ only) without an AYN Thor run; game speed per cap was not measured and is in the
 No host, rewriter or shader change. Only this build's `main` takes the row. A player with no pick goes from the game's 30 to 60; a saved pick moves to the
 frame limit list once (`Prefs.migrateFpsCap`), and a saved 20 or 15 becomes 30. The main screen's frame rate cap no longer applies to this game, as for
 every `fps_limit` game (the profile's limit comes first in `Prefs.paceCap`): a player with 30 on the main screen and no pick of the game's own also goes to 60.
+
+### Sea of Stars: 30/40/45/60 fps, 90 and 120 on displays that show them (2026-11-29, #937, Alliance-Sky)
+
+Present pacing and the frame limit list for a game that should step by elapsed time (Unity 2021.3.25f1): `present_interval display`, `fps_limit 60` (the
+default, the game's own rate; owner's decision, 2026-11-29), `fps_limit_min 30`, `fps_limit_max 120`. Landed on the contributor's OnePlus 13R results
+(Turnip and Qualcomm `512.762.41` with `DM_VK_PUSH_DESC=0`, medians and p95) without an AYN Thor run. Game speed per cap, 90, and the launcher's own 120 pick
+were not measured: the note's Open names them. The note no longer says the game needs no frame-rate key, and its Open no longer says Qualcomm `512.762.41`
+breaks from boot without naming `push_desc_qcom_old off`.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/games/01008C0016544000/game.tsv` | 1 | `present_interval display`, `fps_limit 60`, `fps_limit_min 30`, `fps_limit_max 120` | `# PEANUTS begin/end` |
+| `dm/games/01008C0016544000/README.md` | 6 | the keys' row; the `recommend` row's Qualcomm `512.762.41` failure dated to the 11-25 runs; "needs no frame-rate key" for the game's own 60 only; the Android frame rate bullet and the test runs (game speed not measured); Open: Qualcomm `512.762.41` with `push_desc_qcom_old off`, the frame rate items | `<!-- PEANUTS -->` |
+| `dm/tools/tests/test_android_frame_rate_games.py` | 1 | the pin row: `limit`, `own,60,45,40,30` / `own,90,60,45,40,30` / `own,120,90,60,45,40,30`, no fps_target default, `high` | `# PEANUTS:` |
+| `docs/agents/game-patches.md` | generated | `dm/tools/docs_patches.py` | (generated) |
+
+No host, rewriter or shader change. A player with no pick keeps 60; a saved pick moves to the frame limit list once (`Prefs.migrateFpsCap`), and a saved 20
+or 15 becomes 30. The main screen's frame rate cap no longer applies: on the fps_target list Sea of Stars honoured it (`FrameRateCaps.targetDefault`), on
+the frame limit list the profile's `fps_limit` comes first (`Prefs.paceCap`), so a player with 30 on the main screen and no pick of the game's own now gets 60.
