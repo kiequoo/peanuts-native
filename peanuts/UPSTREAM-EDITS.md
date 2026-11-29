@@ -4047,3 +4047,5 @@ Radial anti-deadzone (`DM_PAD_ANTI_DEADZONE=<r>` or `<l>,<r>`, default `0`, clam
 | `dm/host/android/input_map.c`, `dm/host/android/input_map.h` | 1, 1 | `nxin_stick_ex` and `nxin_pad_out_ex`; `nxin_stick` and `nxin_pad_out` call them with `0` | `PEANUTS(upstream-candidate)` |
 | `dm/host/tests/t_android_input.c` | 2 | `t_anti_dz` test cases (inside `dz`, just past `dz`, full tilt) | `PEANUTS(upstream-candidate)` |
 | `docs/env_switches.tsv`, `docs/advanced_settings.tsv` | 1, 1 | `DM_PAD_ANTI_DEADZONE` rows | `[PEANUTS]` / Peanuts' row |
+
+Upstream candidate: yes (default off: `nxin_stick` and `nxin_pad_out` give the same output as before, and the switch is read once like `DM_PAD_DEADZONE`).
