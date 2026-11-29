@@ -148,6 +148,23 @@ public final class ModImporterTest {
         out = self.run_import()
         self.assertTrue(out.startswith('error: ') and '0100000000000099' in out, out)
 
+    def test_ryujinx_layout_add_on_folder_is_that_add_ons_files(self):
+        self.title = '010055D009F78000'
+        self.write('mods/contents/010055D009F78000/Outfits/romfs/a.bin')
+        self.write('mods/contents/010055d009f79002/Outfits/romfs/Data/outfit.bin')   # an add-on's title ID: game's + 0x1000, index 2
+        self.write('mods/contents/0100AAAA00001001/Other/romfs/c.bin')                 # another game's add-on: left out
+        self.assertEqual(self.run_import(), 'ok: Outfits files')
+        self.assertTrue((self.mod_dir('Outfits') / 'romfs' / 'a.bin').is_file())
+        self.assertTrue((self.mod_dir('Outfits') / 'aoc' / '2' / 'romfs' / 'Data' / 'outfit.bin').is_file())
+        self.assertEqual(sorted(p.name for p in (self.mod_dir('Outfits') / 'aoc').iterdir()), ['2'])
+
+    def test_ryujinx_layout_add_on_alone_is_not_another_games_mod(self):
+        self.title = '010055D009F78000'
+        self.write('mods/contents/010055D009F79001/Costumes/romfs/x.bin')
+        self.assertEqual(self.run_import('zip name'), 'ok: Costumes files')
+        self.assertTrue((self.mod_dir('Costumes') / 'aoc' / '1' / 'romfs' / 'x.bin').is_file())
+        self.assertFalse((self.mod_dir('Costumes') / 'romfs').exists())
+
     # ---- nothing recognizable ----
     def test_nothing_recognizable_is_an_error_not_an_empty_mod(self):
         self.write('readme.txt', b'just docs')

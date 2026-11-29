@@ -186,8 +186,14 @@ public final class ModImporter {
         File[] ryuTids = ryujinx.listFiles(File::isDirectory);
         if (ryuTids != null && ryuTids.length > 0) {
             File match = null; String other = null;
+            Layout ad = new Layout();   // mods/contents/<an add-on's title ID>/<mod>/romfs: that mod's files for the add-on, as in the Atmosphère layout (#633)
             for (File t : ryuTids) {
-                if (t.getName().equalsIgnoreCase(titleId)) match = t;
+                int ai = addOnIndex(t.getName(), titleId);
+                if (ai > 0) {
+                    File[] mods = t.listFiles(File::isDirectory);
+                    if (mods != null && mods.length == 1 && new File(mods[0], "romfs").isDirectory()) { ad.addOns.put(ai, new File(mods[0], "romfs")); ad.suggestedName = mods[0].getName(); }
+                }
+                else if (t.getName().equalsIgnoreCase(titleId)) match = t;
                 else if (other == null && t.getName().matches("[0-9A-Fa-f]{16}")) other = t.getName().toUpperCase(Locale.ROOT);
             }
             File[] named = match == null ? null : match.listFiles(File::isDirectory);
@@ -196,8 +202,10 @@ public final class ModImporter {
                 File m = named[0];
                 l.romfs = new File(m, "romfs"); l.exefs = new File(m, "exefs"); l.cheats = new File(m, "cheats"); l.exefsPatches = new File(m, "exefs_patches");
                 l.suggestedName = m.getName();
+                l.addOns.putAll(ad.addOns);
                 return l;
             }
+            if (match == null && !ad.addOns.isEmpty()) return ad;   // add-on files alone
             if (match == null && other != null) { Layout l = new Layout(); l.mismatchedTitleId = other; return l; }
         }
         // Bare: romfs/ and/or exefs/ directly at the staging root (or exefs_patches/ alone, as above)
