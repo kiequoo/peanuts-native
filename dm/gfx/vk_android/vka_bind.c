@@ -89,9 +89,13 @@ int vka_walk(const vka_bstate *s, int st, const dmsh_vk_entry *e, const dmsh_vk_
                 // holds only the sampler bits (texture 0: the binding was dropped and read zeros) and the sampler word only the texture bits. Read both, OR them, split the result.
                 // PEANUTS(upstream-candidate): Of Ryujinx's ReadPackedId (TextureHandle.cs) cases: SeparateSamplerHandle is this raw OR; SeparateSamplerId is DMSH_VK_BF_SAMP_RAW (its << 20 marks the sampler word in either order, BindlessElimination.cs), left to samp_of;
                 // the constant sampler is DMSH_VK_KIND_SAMP_ID, which never reaches here.
+                // PEANUTS(upstream-candidate): only where the texture word has no texture field (the reversed order, which read texture 0 and dropped the binding). Ryujinx gives the
+                // same handle type to the masked form (tex & 0xFFFFF) | (samp & 0xFFF00000), where the GPU sees the texture word's field and the sampler word's: with two full
+                // handles that form reads as before (texture from the texture word, sampler from the sampler word), not as the OR of both
                 int orh = b->kind == DMSH_VK_KIND_TEX_UBO && b->skind == DMSH_VK_KIND_SAMP_UBO && !(b->flags & DMSH_VK_BF_SAMP_RAW) && !noslot;
-                uint32_t oh = 0;
-                if (orh) oh = (uint32_t)ubo_word(s, st, reg, b->off + ubo_elem(b, k), 4, rd, ctx) | (uint32_t)ubo_word(s, st, b->sreg, b->soff + ubo_elem(b, k), 4, rd, ctx);
+                uint32_t tw = orh ? (uint32_t)ubo_word(s, st, reg, b->off + ubo_elem(b, k), 4, rd, ctx) : 0, oh = 0;
+                if (orh && (tw & 0xfffff)) orh = 0;   // PEANUTS(upstream-candidate): a texture field: read as before
+                if (orh) oh = tw | (uint32_t)ubo_word(s, st, b->sreg, b->soff + ubo_elem(b, k), 4, rd, ctx);
                 int tid = orh ? ubo_tex_id(s, oh)
                         : b->kind == DMSH_VK_KIND_TEX_UBO ? (noslot ? 0 : ubo_tex_id(s, (uint32_t)ubo_word(s, st, reg, b->off + ubo_elem(b, k), 4, rd, ctx)))
                         : b->kind == DMSH_VK_KIND_TEX_C2A ? ubo_tex_id(s, (uint32_t)vka_c2_handle(s, st, b->off + 8u * k))   // PEANUTS(upstream-candidate)

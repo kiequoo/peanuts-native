@@ -4172,6 +4172,13 @@ it needs upstream's mod manager first.
 
 ## A texture handle split over two uniform words (2026-11-27, #950)
 
+A shader that reads a texture's handle as the OR of a texture word and a sampler word in two uniform buffers, with the words the other way round from the order the
+translator names them, read texture 0 and dropped the binding (FINAL FANTASY XII THE ZODIAC AGE: dark scenes, missing party health bars). `vka_walk` ORs the two words
+only when the texture word has no texture field, the case dev drops; any other pair, two full handles of the masked form included, is read as before (landing fix-up 2026-11-29).
+
 | File | Hunks | Change | Marker |
 |---|---|---|---|
-| `dm/gfx/vk_android/vka_bind.c` (`vka_walk`), `dm/host/tests/t_android_shlib.c` | 1 each | a TEX_UBO texture with a SAMP_UBO sampler is the OR of both words (texture word and sampler word in two uniform buffers), so a reversed word order no longer reads texture 0 | `// PEANUTS(upstream-candidate)` |
+| `dm/gfx/vk_android/vka_bind.c` (`vka_walk`), `dm/host/tests/t_android_shlib.c` | 1, 5 | a TEX_UBO texture with a SAMP_UBO sampler whose texture word has no texture field is the OR of both words; the test's reversed, standard, both-sampler-fields, two-full-handles, SAMP_RAW and NOSLOT cases | `// PEANUTS(upstream-candidate)` |
+| `docs/reference/shaders.md`, `docs/agents/symptoms.md` | 1 each | the entry and its symptom line | inside `<!-- PEANUTS begin -->` / generated |
+
+Upstream candidate: yes (host only; a pair dev reads already is read the same).

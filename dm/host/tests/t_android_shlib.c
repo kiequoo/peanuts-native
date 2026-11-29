@@ -149,9 +149,11 @@ static void test_walk(void) {
     // PEANUTS(upstream-candidate): a handle split over two uniform buffers (slot 0 and slot 2: slot 2 starts at byte 0x100 of g_mem) is the OR of both words. Reversed: the translator's
     // texture word (slot 0, 0x50) holds only the sampler bits and its sampler word (slot 2, 8) only the texture bits; standard: the other way round.   // PEANUTS(upstream-candidate)
     { uint32_t sw = 6u << 20, tw = 5; memcpy(g_mem + 0x50, &sw, 4); memcpy(g_mem + 0x108, &tw, 4); memcpy(g_mem + 0x58, &tw, 4); memcpy(g_mem + 0x110, &sw, 4); }   // PEANUTS(upstream-candidate)
-    // PEANUTS(upstream-candidate): both words carry sampler bits (texture word: texture 5, sampler 1; sampler word: sampler 2): the sampler is the OR of both fields, as the GPU does (the intended change: before, only the sampler word's 2 was read).
+    // PEANUTS(upstream-candidate): both words carry sampler bits (texture word: texture 5, sampler 1; sampler word: sampler 2): the texture word has a texture field, so it reads as before (the sampler word's 2).
     // Guards: SAMP_RAW (the sampler word is an ID, not a handle: no OR, the texture from its own word) and NOSLOT (no texture).
     { uint32_t tw = 5 | 1u << 20, sw = 2u << 20, raw = 9; memcpy(g_mem + 0x60, &tw, 4); memcpy(g_mem + 0x118, &sw, 4); memcpy(g_mem + 0x68, &tw, 4); memcpy(g_mem + 0x120, &raw, 4); memcpy(g_mem + 0x70, &tw, 4); memcpy(g_mem + 0x128, &sw, 4); }   // PEANUTS(upstream-candidate)
+    // PEANUTS(upstream-candidate): two full handles (texture word: texture 5, sampler 1; sampler word: texture 7, sampler 2), the masked form's words: read as before, texture 5 and sampler 2 (the OR would give 7 and 3)
+    { uint32_t tw = 5 | 1u << 20, sw = 7 | 2u << 20; memcpy(g_mem + 0x78, &tw, 4); memcpy(g_mem + 0x130, &sw, 4); }   // PEANUTS(upstream-candidate)
     dmsh_vk_bind b[] = {
         {.kind = DMSH_VK_KIND_CBUF, .desc = 6, .binding = 256, .count = 1, .reg = 2, .soff = 0xFFFF},
         {.kind = DMSH_VK_KIND_CBUF, .desc = 6, .binding = 257, .count = 1, .reg = 9, .soff = 0xFFFF},   // not bound
@@ -170,12 +172,13 @@ static void test_walk(void) {
         {.kind = DMSH_VK_KIND_TEX_UBO, .desc = 1, .binding = 269, .count = 1, .reg = 0, .off = 0x60, .skind = DMSH_VK_KIND_SAMP_UBO, .sreg = 2, .soff = 0x18, .dim = 1},   // sampler bits in both words   // PEANUTS(upstream-candidate)
         {.kind = DMSH_VK_KIND_TEX_UBO, .desc = 1, .binding = 270, .count = 1, .reg = 0, .off = 0x68, .skind = DMSH_VK_KIND_SAMP_UBO, .sreg = 2, .soff = 0x20, .dim = 1, .flags = DMSH_VK_BF_SAMP_RAW},   // PEANUTS(upstream-candidate)
         {.kind = DMSH_VK_KIND_TEX_UBO, .desc = 1, .binding = 271, .count = 1, .reg = 0, .off = 0x70, .skind = DMSH_VK_KIND_SAMP_UBO, .sreg = 2, .soff = 0x28, .dim = 1, .flags = DMSH_VK_BF_NOSLOT},   // PEANUTS(upstream-candidate)
+        {.kind = DMSH_VK_KIND_TEX_UBO, .desc = 1, .binding = 272, .count = 1, .reg = 0, .off = 0x78, .skind = DMSH_VK_KIND_SAMP_UBO, .sreg = 2, .soff = 0x30, .dim = 1},   // two full handles   // PEANUTS(upstream-candidate)
     };
     dmsh_vk_entry e = {.stage = DMSH_VK_STAGE_FS, .bind_count = sizeof b / sizeof *b};
     vka_res r[32]; char why[200] = ""; int pool = 0;
     int n = vka_walk(&s, 1, &e, b, 0, 64, rd, NULL, r, 32, &pool, why, sizeof why);
-    CHECK(n == 18, "walk: %d results (%s)", n, why);   // PEANUTS(upstream-candidate)
-    if (n == 18) {   // PEANUTS(upstream-candidate)
+    CHECK(n == 19, "walk: %d results (%s)", n, why);   // PEANUTS(upstream-candidate)
+    if (n == 19) {   // PEANUTS(upstream-candidate)
         CHECK(r[0].what == VKA_R_BUF && r[0].addr == 0x10100 && r[0].size == 64 && r[0].binding == 256, "cbuf 2");
         CHECK(r[1].what == VKA_R_NULL, "unbound cbuf reads null");
         CHECK(r[2].what == VKA_R_TEX && r[2].tid == 107 && r[2].sid == 203, "combined slot 1: %d/%d", r[2].tid, r[2].sid);   // PEANUTS(upstream-candidate)
@@ -190,9 +193,10 @@ static void test_walk(void) {
         CHECK(r[12].what == VKA_R_SUPPORT, "support");
         CHECK(r[13].what == VKA_R_TEX && r[13].tid == 105 && r[13].sid == 206, "handle split over two buffers, reversed words, is ORed (texture 0 and sampler 0 without the OR): %d/%d", r[13].tid, r[13].sid);   // PEANUTS(upstream-candidate)
         CHECK(r[14].what == VKA_R_TEX && r[14].tid == 105 && r[14].sid == 206, "handle split over two buffers, standard words: %d/%d", r[14].tid, r[14].sid);   // PEANUTS(upstream-candidate)
-        CHECK(r[15].what == VKA_R_TEX && r[15].tid == 105 && r[15].sid == 203, "sampler bits in both words are ORed: %d/%d", r[15].tid, r[15].sid);   // PEANUTS(upstream-candidate)
+        CHECK(r[15].what == VKA_R_TEX && r[15].tid == 105 && r[15].sid == 202, "sampler bits in both words: read as before: %d/%d", r[15].tid, r[15].sid);   // PEANUTS(upstream-candidate)
         CHECK(r[16].what == VKA_R_TEX && r[16].tid == 105 && r[16].sid == 209, "SAMP_RAW: texture from its own word, sampler the ID plus the base: %d/%d", r[16].tid, r[16].sid);   // PEANUTS(upstream-candidate)
         CHECK(r[17].what == VKA_R_NULL, "NOSLOT binds no texture: %d", r[17].what);   // PEANUTS(upstream-candidate)
+        CHECK(r[18].what == VKA_R_TEX && r[18].tid == 105 && r[18].sid == 202, "two full handles read as before (texture word's texture, sampler word's sampler): %d/%d", r[18].tid, r[18].sid);   // PEANUTS(upstream-candidate)
         CHECK(pool, "a pool record marks the draw as using set 1");
     }
     // Daybreak II rotates three full 20-bit texture pools. A pool switch must
@@ -205,7 +209,7 @@ static void test_walk(void) {
     for (int bank = 0; bank < 3; bank++) {
         s.tex_base = bank << 20;
         int count = vka_walk(&s, 1, &e, b, 0, 64, rd, NULL, r, 32, &pool, why, sizeof why);
-        CHECK(count == 18 && r[2].tid == s.tex_base + 7 && *treg_lookup(r[2].tid) == 900u + bank &&   // PEANUTS(upstream-candidate)
+        CHECK(count == 19 && r[2].tid == s.tex_base + 7 && *treg_lookup(r[2].tid) == 900u + bank &&   // PEANUTS(upstream-candidate)
               r[2].sid == 203 && r[3].tid == s.tex_base + 9 && r[3].sid == 211 &&
               r[7].tid == s.tex_base + 13, "pool %d: direct texture/image or sampler crossed pools", bank);
         int i = (2 - bank) * TREG_PAGE + 7;
