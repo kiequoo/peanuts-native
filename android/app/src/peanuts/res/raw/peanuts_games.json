@@ -96,7 +96,13 @@
     "0100A3501946E000",
     "010088401495E000",
     "01007A3024D10000",
-    "0100F6701FED4000"
+    "0100F6701FED4000",
+    "01002A000CD48000",
+    "0100276009872000",
+    "01006C7021024000",
+    "01008C2019598000",
+    "0100A250097F0000",
+    "0100D1B006744000"
   ],
   "games": [
     {
@@ -222,6 +228,27 @@
       "note": "dm/games/0100C5000F294000/README.md"
     },
     {
+      "title_id": "01008C2019598000",
+      "name": "Bluey: The Videogame",
+      "profile_name": "Bluey: The Videogame",
+      "builds": [
+        {
+          "version": "v851968",
+          "number": 851968,
+          "display": "1.0.13"
+        }
+      ],
+      "readme_update": "1.0.13",
+      "package": "v851968",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [
+        "Filip722"
+      ],
+      "profile": "dm/games/01008C2019598000/game.tsv",
+      "note": "dm/games/01008C2019598000/README.md"
+    },
+    {
       "title_id": "01009BF0072D4000",
       "name": "Captain Toad: Treasure Tracker",
       "profile_name": "Captain Toad: Treasure Tracker",
@@ -298,6 +325,27 @@
       "contributors": [],
       "profile": "dm/games/0100C510166F0000/game.tsv",
       "note": "dm/games/0100C510166F0000/README.md"
+    },
+    {
+      "title_id": "0100D1B006744000",
+      "name": "Crash Bandicoot N. Sane Trilogy",
+      "profile_name": "Crash Bandicoot N. Sane Trilogy",
+      "builds": [
+        {
+          "version": "v0",
+          "number": 0,
+          "display": "1.0.0"
+        }
+      ],
+      "readme_update": "1.0.0",
+      "package": "v0",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [
+        "Sed-El"
+      ],
+      "profile": "dm/games/0100D1B006744000/game.tsv",
+      "note": "dm/games/0100D1B006744000/README.md"
     },
     {
       "title_id": "0100F9F00C696000",
@@ -463,6 +511,27 @@
       ],
       "profile": "dm/games/01006AE02236C000/game.tsv",
       "note": "dm/games/01006AE02236C000/README.md"
+    },
+    {
+      "title_id": "0100A250097F0000",
+      "name": "DRAGON BALL FIGHTERZ",
+      "profile_name": "DRAGON BALL FIGHTERZ",
+      "builds": [
+        {
+          "version": "v0",
+          "number": 0,
+          "display": "1.0.0"
+        }
+      ],
+      "readme_update": "1.0.0",
+      "package": "v0",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [
+        "dnyan007"
+      ],
+      "profile": "dm/games/0100A250097F0000/game.tsv",
+      "note": "dm/games/0100A250097F0000/README.md"
     },
     {
       "title_id": "010051C0134F8000",
@@ -981,6 +1050,27 @@
       "note": "dm/games/0100A0F00DA68000/README.md"
     },
     {
+      "title_id": "01006C7021024000",
+      "name": "MotoGP 25",
+      "profile_name": "MotoGP 25",
+      "builds": [
+        {
+          "version": "v262144",
+          "number": 262144,
+          "display": "1.0.4"
+        }
+      ],
+      "readme_update": "1.0.4",
+      "package": "v262144",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [
+        "ridhanwara"
+      ],
+      "profile": "dm/games/01006C7021024000/game.tsv",
+      "note": "dm/games/01006C7021024000/README.md"
+    },
+    {
       "title_id": "0100B63016916000",
       "name": "My Time at Sandrock",
       "profile_name": "My Time at Sandrock",
@@ -1378,6 +1468,27 @@
       "contributors": [],
       "profile": "dm/games/010099A00BC1E000/game.tsv",
       "note": "dm/games/010099A00BC1E000/README.md"
+    },
+    {
+      "title_id": "01002A000CD48000",
+      "name": "Resident Evil 6",
+      "profile_name": "Resident Evil 6",
+      "builds": [
+        {
+          "version": "v131072",
+          "number": 131072,
+          "display": "2.0.0"
+        }
+      ],
+      "readme_update": "2.0.0",
+      "package": "v131072",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [
+        "aldotms89"
+      ],
+      "profile": "dm/games/01002A000CD48000/game.tsv",
+      "note": "dm/games/01002A000CD48000/README.md"
     },
     {
       "title_id": "01008C0016544000",
@@ -2083,6 +2194,27 @@
       ],
       "profile": "dm/games/01006000040C2000/game.tsv",
       "note": "dm/games/01006000040C2000/README.md"
+    },
+    {
+      "title_id": "0100276009872000",
+      "name": "Ōkami HD",
+      "profile_name": "ŌKAMI HD",
+      "builds": [
+        {
+          "version": "v0",
+          "number": 0,
+          "display": "1.0.0"
+        }
+      ],
+      "readme_update": "1.0.0",
+      "package": "v0",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [
+        "darth0n3"
+      ],
+      "profile": "dm/games/0100276009872000/game.tsv",
+      "note": "dm/games/0100276009872000/README.md"
     }
   ]
 }

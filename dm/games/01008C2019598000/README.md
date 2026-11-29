@@ -4,6 +4,8 @@
 
 ## Status
 
+On the release list from 0.1.10 (`peanuts/release-titles.txt`, so in the default APK), with no readiness row. <!-- PEANUTS: on the 0.1.10 release list -->
+
 On Turnip, continued in the Heeler house and played for at least 13 minutes through the rest of Episode 1, including the monkey, spider and shelf pickups, both indoor and outdoor Keepy Uppy, and the nursery puzzle. The episode completed and unlocked Keepy Uppy in free play. On stock Qualcomm, Continue restored the completed episode. Free roam and the unlocked minigame ran for about 2 minutes 45 seconds through the results screen.
 
 The profile keeps the game's own frame pacing. Frame times come from the host's frame captures. Memory is the peak sampled game-process PSS.

@@ -28,7 +28,7 @@ too.
 
 <!-- PEANUTS begin: the Supported games table, written by peanuts/scripts/games_catalog.py from peanuts/games.tsv, peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->
 
-Peanuts Native 0.1.9 includes 87 games, and 8 more are coming in 0.1.10 (marked in the table). The Companion column shows whether a game appears in the Eden Duo Companions catalog, and the Contributor column the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
+Peanuts Native 0.1.9 includes 87 games, and 14 more are coming in 0.1.10 (marked in the table). The Companion column shows whether a game appears in the Eden Duo Companions catalog, and the Contributor column the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
 
 | Game | Title ID | Game update | Companion | Contributor |
 |---|---|---|---|---|
@@ -127,6 +127,12 @@ Peanuts Native 0.1.9 includes 87 games, and 8 more are coming in 0.1.10 (marked 
 | THE HOUSE OF THE DEAD: Remake (coming in 0.1.10) | `010088401495E000` | 1.0.0, 1.1.0 | No | ⭐<br><a href="https://github.com/Sed-El"><img src="https://img.shields.io/badge/Sed--El-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Sed-El"></a> |
 | THE HOUSE OF THE DEAD 2: Remake (coming in 0.1.10) | `01007A3024D10000` | 1.0.0, 1.0.2 | No | ⭐<br><a href="https://github.com/Sed-El"><img src="https://img.shields.io/badge/Sed--El-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Sed-El"></a> |
 | The Legend of Heroes: Trails through Daybreak II (coming in 0.1.10) | `0100F6701FED4000` | 1.0.0 | No | ⭐<br><a href="https://github.com/tapionallanaire"><img src="https://img.shields.io/badge/tapionallanaire-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="tapionallanaire"></a> |
+| Resident Evil 6 (coming in 0.1.10) | `01002A000CD48000` | 2.0.0 | No | ⭐<br><a href="https://github.com/aldotms89"><img src="https://img.shields.io/badge/aldotms89-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="aldotms89"></a> |
+| Ōkami HD (coming in 0.1.10) | `0100276009872000` | 1.0.0 | No | ⭐<br><a href="https://github.com/darth0n3"><img src="https://img.shields.io/badge/darth0n3-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="darth0n3"></a> |
+| MotoGP 25 (coming in 0.1.10) | `01006C7021024000` | 1.0.4 | No | ⭐<br><a href="https://github.com/ridhanwara"><img src="https://img.shields.io/badge/ridhanwara-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="ridhanwara"></a> |
+| Bluey: The Videogame (coming in 0.1.10) | `01008C2019598000` | 1.0.13 | No | ⭐<br><a href="https://github.com/Filip722"><img src="https://img.shields.io/badge/Filip722-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Filip722"></a> |
+| DRAGON BALL FIGHTERZ (coming in 0.1.10) | `0100A250097F0000` | 1.0.0 | No | ⭐<br><a href="https://github.com/dnyan007"><img src="https://img.shields.io/badge/dnyan007-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="dnyan007"></a> |
+| Crash Bandicoot N. Sane Trilogy (coming in 0.1.10) | `0100D1B006744000` | 1.0.0 | No | ⭐<br><a href="https://github.com/Sed-El"><img src="https://img.shields.io/badge/Sed--El-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Sed-El"></a> |
 
 <!-- PEANUTS end: the Supported games table -->
 

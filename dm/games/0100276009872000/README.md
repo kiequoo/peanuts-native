@@ -5,6 +5,8 @@ Base game 1.0.0 (v0), SDK 4.5.0, NVN, CRIWARE audio and the SDK movie module. Th
 
 ## Status
 
+On the release list from 0.1.10 (`peanuts/release-titles.txt`, so in the default APK), with no readiness row. <!-- PEANUTS: on the 0.1.10 release list -->
+
 **Playable on Turnip T30 on the current `dev` host.** The initial device run progressed through the introduction, met Yomigami, used the Celestial Brush to restore the bridge at the River of the Heavens, and tackled the chest on the far side to obtain the Astral Pouch. Save and reload were verified. A subsequent cold-cache run on `dev` reached Kamiki Village with its residents petrified, with more than 18 minutes of play reported. The log records 45,000 frames and 268 five-second active windows (22 min 20 s); 218 windows report exactly 30 FPS, the minimum is 29.8 FPS, and some windows reach 60.1 FPS under the game's own pacing. All 126 shaders (129 modules) loaded; by frame 45,000, 140 graphics and 8 compute pipelines had been created with zero failures. The audio callback counters recorded no underruns. No crash occurred and the session was stopped by the user. The 13 Metal-only diagnostic stubs did not prevent play. Frame generation was off.
 
 **Game owned pacing.** The launcher cap of 60 FPS was not applied in the initial run: the host log says that this build has neither a frame step nor an engine frame limit that the host writes. The later run used Game owned. The stats screenshot at 20:57 reports 30 FPS, 33.3 ms, 30 FPS 1% low and 100% on pace. The slowest logged whole-frame sample in the latest run was 66.8 ms; a continuous per-frame median/maximum and a timed game-speed check are not yet measured. No custom native cap is offered by this profile.

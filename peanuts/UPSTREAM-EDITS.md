@@ -3415,6 +3415,23 @@ copied before the check. `check_before_copy`, tried only after every other form 
 Rewrite key: `patch_nso.py` changes, and the file before it is kept as `rewriter_equiv/patch_nso.py.aa0f78aee5ab` after a rewrite census (11 games, 13
 builds, 39 modules byte-identical; the commit lists them), so existing packs stay up to date. Upstream candidate: yes.
 
+### 0.1.10 release list: Resident Evil 6, Ōkami HD, MotoGP 25, Bluey: The Videogame, DRAGON BALL FIGHTERZ and Crash Bandicoot N. Sane Trilogy (2026-11-29)
+
+The owner put six profiles that landed for 0.1.10 on the release list without a further device run ("release list ok no need check"): Resident Evil 6
+(#655, aldotms89), Ōkami HD (#986, darth0n3), MotoGP 25 (#841 and #1060, ridhanwara), Bluey: The Videogame (#1046, Filip722), DRAGON BALL FIGHTERZ (#530,
+dnyan007) and Crash Bandicoot N. Sane Trilogy (#623, Sed-El). No readiness row is added; none of the six has a `readiness.tsv`.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `android/app/gradle.properties` | 1 | `nxGames` = the release titles (101) | `# PEANUTS:` comment line above the row |
+| `dm/tools/tests/test_android_frame_rate_games.py` | 1 | the six games' pinned caps, from their `game.tsv` frame rows | `# PEANUTS:` comment line above the rows |
+| `dm/games/01002A000CD48000/README.md` | 1 | on the release list | `<!-- PEANUTS: ... -->` |
+| `dm/games/0100276009872000/README.md` | 1 | on the release list | `<!-- PEANUTS: ... -->` |
+| `dm/games/01006C7021024000/README.md` | 2 | on the release list; the 12 GB run its Open asks for is still welcome (Open bullet reworded) | `<!-- PEANUTS: ... -->` |
+| `dm/games/01008C2019598000/README.md` | 1 | on the release list | `<!-- PEANUTS: ... -->` |
+| `dm/games/0100A250097F0000/README.md` | 1 | on the release list | `<!-- PEANUTS: ... -->` |
+| `dm/games/0100D1B006744000/README.md` | 2 | on the release list; the 12 GB run its Open asks for is still welcome (Open bullet reworded) | `<!-- PEANUTS: ... -->` |
+
 ### 0.1.10 release list: THE HOUSE OF THE DEAD: Remake and 2: Remake, and Trails through Daybreak II (2026-11-28)
 
 The owner put three profiles that landed for 0.1.10 on the release list: THE HOUSE OF THE DEAD: Remake (#790) and THE HOUSE OF THE DEAD 2: Remake (#792),

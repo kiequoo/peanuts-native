@@ -6,6 +6,8 @@ Base game 1.0.0 (`v0`). SDK 3.5.3 (`NintendoSdk_nnSdk-3_5_3-Release`, SdkAddon 3
 
 ## Status
 
+On the release list from 0.1.10 (`peanuts/release-titles.txt`, so in the default APK), with no readiness row. The 12 GB run that Open asks for is still welcome. <!-- PEANUTS: on the 0.1.10 release list -->
+
 **Plays on Android (Turnip).** Continuous `14.9 min` (`892.65 s`, `34,365` frames) fresh-cache session on `SM-X800` (Handheld mode, `DM_RES_SCALE=0.75`, LSFG off) with `0` crashes, `0` failed pipelines, and `0` audio underruns (`236,000` callbacks); memory footprint `1,414 / 1,591 / 1,799 MiB` peak (`1,096 MiB` peak GPU memory):
 
 - **`30 fps` cap (default):** median **`29.9 fps`** (`33.5 ms` frame time; min `24.7`, max `30.4`), slowest **`284.0 ms`** (cold-cache boot/scene load, frame 1 at `5.6 s`; `35.6 ms` median longframe), **`1.0x` game speed**.
@@ -59,4 +61,4 @@ Base game 1.0.0 (`v0`). SDK 3.5.3 (`NintendoSdk_nnSdk-3_5_3-Release`, SdkAddon 3
 
 - Qualcomm system driver not tested (requires a Vulkan 1.2+ device).
 - macOS/iOS not tested.
-- 10-minute run on a 12 GB+ Adreno phone with memory peak needed for release list.
+- 10-minute run on a 12 GB+ Adreno phone with memory peak is still welcome (the game is on the release list from 0.1.10). <!-- PEANUTS: on the 0.1.10 release list -->

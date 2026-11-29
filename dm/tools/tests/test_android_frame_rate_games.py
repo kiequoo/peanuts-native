@@ -290,6 +290,13 @@ EXPECTED = {
     '010088401495E000': ('THE HOUSE OF THE DEAD: Remake', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
     '01007A3024D10000': ('THE HOUSE OF THE DEAD 2: Remake', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
     '0100F6701FED4000': ('The Legend of Heroes: Trails through Daybreak II', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
+    # PEANUTS: Resident Evil 6, Ōkami HD, MotoGP 25, Bluey: The Videogame, DRAGON BALL FIGHTERZ and Crash Bandicoot N. Sane Trilogy on the 0.1.10 release list (2026-11-29)
+    '01002A000CD48000': ('Resident Evil 6', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
+    '0100276009872000': ('Ōkami HD', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
+    '01006C7021024000': ('MotoGP 25', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
+    '01008C2019598000': ('Bluey: The Videogame', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
+    '0100A250097F0000': ('DRAGON BALL FIGHTERZ', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
+    '0100D1B006744000': ('Crash Bandicoot N. Sane Trilogy', 'limit', '-', 'own,60,30', 'own,60,30', 'own,60,30', '-', '-'),
 }
 
 if __name__ == '__main__':
