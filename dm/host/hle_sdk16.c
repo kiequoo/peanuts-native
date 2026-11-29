@@ -457,6 +457,18 @@ static char g_diag_last[512];
 static size_t g_diag_last_n;
 static uint64_t g_diag_rep;
 static uint64_t g_diag_last_flush_ns;
+// Only the game's own lines are compared: host [dm] lines printed between two identical game lines do not break a run.
+static void diag_flush_locked(void) {
+    if (g_diag_rep) LOG("[game] (last message repeated %llu times)", (unsigned long long)g_diag_rep);
+    g_diag_rep = 0;
+}
+// The pending count is printed before the log ends: at an nn::diag abort, a crash (crash.c on_crash, try_only: the handler never blocks), the graceful exit and exit()
+void diag_flush_repeats(int try_only) {
+    if (try_only ? pthread_mutex_trylock(&g_diag_mu) != 0 : pthread_mutex_lock(&g_diag_mu) != 0) return;
+    diag_flush_locked();
+    pthread_mutex_unlock(&g_diag_mu);
+}
+static void diag_flush_atexit(void) { diag_flush_repeats(1); }   // exit() with other threads still running: never wait for the lock
 
 HLE_FORCE("_ZN2nn4diag6detail7PutImplERKNS0_11LogMetaDataEPKcm", "game log → host log", void, h_diag_Put, const void *meta, const char *s, size_t n) {
     (void)meta;
@@ -466,17 +478,15 @@ HLE_FORCE("_ZN2nn4diag6detail7PutImplERKNS0_11LogMetaDataEPKcm", "game log → h
     pthread_mutex_lock(&g_diag_mu);
     uint64_t now = now_ns();
     if (n <= sizeof(g_diag_last) && n == g_diag_last_n && memcmp(g_diag_last, s, n) == 0) {
+        static int at_exit;
+        if (!at_exit) { at_exit = 1; atexit(diag_flush_atexit); }   // the first repeat: a count can now be pending when the process exits
         g_diag_rep++;
         if (now >= g_diag_last_flush_ns && now - g_diag_last_flush_ns >= 10000000000ULL) {
-            LOG("[game] (last message repeated %llu times)", (unsigned long long)g_diag_rep);
-            g_diag_rep = 0;
+            diag_flush_locked();
             g_diag_last_flush_ns = now;
         }
     } else {
-        if (g_diag_rep) {
-            LOG("[game] (last message repeated %llu times)", (unsigned long long)g_diag_rep);
-            g_diag_rep = 0;
-        }
+        diag_flush_locked();
         if (n <= sizeof(g_diag_last)) {
             memcpy(g_diag_last, s, n);
             g_diag_last_n = n;
@@ -492,6 +502,7 @@ HLE_FORCE("_ZN2nn4diag6detail7PutImplERKNS0_11LogMetaDataEPKcm", "game log → h
 // Abort: report the call site (module + offset) and the guest backtrace, then exit
 static void diag_abort(uint32_t res, void *lr) {
     module_t *m = module_of(lr);
+    diag_flush_repeats(0);   // PEANUTS: #976, the repeated line's count before the abort's lines
     LOG("game called nn::diag abort: Result %#x, call site %s+%#llx", res, m ? m->name : "?", m ? (unsigned long long)((uint8_t *)lr - m->base) : (unsigned long long)(uintptr_t)lr);
     dm_backtrace((uint64_t)__builtin_frame_address(1));
     die("game aborted");

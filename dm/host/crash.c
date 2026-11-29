@@ -177,6 +177,8 @@ static void crash_fault_where(int sig, const siginfo_t *si, int is_write) {
 #endif
     for (int i = 0; i < g_nfault_explain; i++) g_fault_explain[i](si->si_addr);
 }
+// PEANUTS: #976, the default when hle_sdk16.c is not linked (host tests); hle_sdk16.c's definition prints the game log's pending repeat count
+__attribute__((weak)) void diag_flush_repeats(int try_only) { (void)try_only; }
 static void on_crash(int sig, siginfo_t *si, void *uc_) {
     ucontext_t *uc = uc_;
     if (sig == SIGTRAP && g_trap_hook && g_trap_hook(uc)) return;
@@ -239,6 +241,7 @@ static void on_crash(int sig, siginfo_t *si, void *uc_) {
         _exit(128 + sig);
     }
     funlockfile(stderr);
+    diag_flush_repeats(1);   // PEANUTS: #976, the game log's pending repeat count; trylock, never blocks here
     fprintf(stderr, "[dm] CRASH sig=%d", sig);
     off("addr", (uint64_t)si->si_addr); off("pc", PLAT_UC_PC(uc)); off("lr", PLAT_UC_LR(uc));
     fprintf(stderr, " sp=%#llx\n", (unsigned long long)PLAT_UC_SP(uc));
