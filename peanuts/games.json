@@ -106,7 +106,10 @@
     "01005A20190A6000",
     "0100D2D0190A4000",
     "0100C99024EDE000",
-    "010082400BCC6000"
+    "010082400BCC6000",
+    "01007E3006DDA000",
+    "01004A4010FEA000",
+    "0100FF500E34A000"
   ],
   "games": [
     {
@@ -230,6 +233,27 @@
       ],
       "profile": "dm/games/0100C5000F294000/game.tsv",
       "note": "dm/games/0100C5000F294000/README.md"
+    },
+    {
+      "title_id": "01004A4010FEA000",
+      "name": "Bayonetta 3",
+      "profile_name": "Bayonetta 3",
+      "builds": [
+        {
+          "version": "v131072",
+          "number": 131072,
+          "display": "1.2.0"
+        }
+      ],
+      "readme_update": "1.2.0",
+      "package": "v131072",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [
+        "codetz7"
+      ],
+      "profile": "dm/games/01004A4010FEA000/game.tsv",
+      "note": "dm/games/01004A4010FEA000/README.md"
     },
     {
       "title_id": "01008C2019598000",
@@ -864,6 +888,27 @@
       ],
       "profile": "dm/games/01004D300C5AE000/game.tsv",
       "note": "dm/games/01004D300C5AE000/README.md"
+    },
+    {
+      "title_id": "01007E3006DDA000",
+      "name": "Kirby Star Allies",
+      "profile_name": "Kirby Star Allies",
+      "builds": [
+        {
+          "version": "v393216",
+          "number": 393216,
+          "display": "4.0.0a"
+        }
+      ],
+      "readme_update": "4.0.0a",
+      "package": "v393216",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [
+        "intermission88"
+      ],
+      "profile": "dm/games/01007E3006DDA000/game.tsv",
+      "note": "dm/games/01007E3006DDA000/README.md"
     },
     {
       "title_id": "01006B601380E000",
@@ -2242,6 +2287,27 @@
       "contributors": [],
       "profile": "dm/games/0100453019AA8000/game.tsv",
       "note": "dm/games/0100453019AA8000/README.md"
+    },
+    {
+      "title_id": "0100FF500E34A000",
+      "name": "Xenoblade Chronicles: Definitive Edition",
+      "profile_name": "Xenoblade Chronicles: Definitive Edition",
+      "builds": [
+        {
+          "version": "v196608",
+          "number": 196608,
+          "display": "1.1.2"
+        }
+      ],
+      "readme_update": "1.1.2",
+      "package": "v196608",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [
+        "tapionallanaire"
+      ],
+      "profile": "dm/games/0100FF500E34A000/game.tsv",
+      "note": "dm/games/0100FF500E34A000/README.md"
     },
     {
       "title_id": "0100C2901153C000",

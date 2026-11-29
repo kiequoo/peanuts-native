@@ -302,6 +302,10 @@ EXPECTED = {
     '0100D2D0190A4000': ('NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (US release)', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
     '0100C99024EDE000': ('Mega Man Star Force Legacy Collection', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
     '010082400BCC6000': ('Untitled Goose Game', 'limit', '-', 'own,60,45,40,30', 'own,90,60,45,40,30', 'own,120,90,60,45,40,30', '-', 'high'),
+    # PEANUTS: Kirby Star Allies, Bayonetta 3 and Xenoblade Chronicles: Definitive Edition on the 0.1.10 release list (2026-11-29)
+    '01007E3006DDA000': ('Kirby Star Allies', 'limit', '-', 'own,60,30,20', 'own,60,30,20', 'own,60,30,20', '-', '-'),
+    '01004A4010FEA000': ('Bayonetta 3', 'limit', '-', 'own,60,30', 'own,60,30', 'own,60,30', '-', '-'),
+    '0100FF500E34A000': ('Xenoblade Chronicles: Definitive Edition', 'limit', '-', 'own,60,45,40,30,20', 'own,60,45,40,30,20', 'own,60,45,40,30,20', '-', '-'),
 }
 
 if __name__ == '__main__':
