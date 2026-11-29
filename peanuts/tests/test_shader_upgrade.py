@@ -2,7 +2,6 @@
 (the decision and the tool's calls, ShaderUpgradeJvmTest on the JVM), ShaderUpgradeUi.java (before a game starts), PackService MSG_UPGRADE (the packer's
 process runs dm/gfx/tools/vk_android_upgrade.py) and the unchecked marker a dropped full check leaves (CheckDue, critique B1). Android is needed to run the
 wiring, so these tests read it; the APK's tools.zip must carry the tool. No game files. The JVM part is skipped without a JDK."""
-import fnmatch
 import re
 import shutil
 import subprocess

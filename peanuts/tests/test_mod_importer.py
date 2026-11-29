@@ -137,9 +137,5 @@ public final class ModImporterTest {
         self.assertEqual(r.stdout.strip(), 'ok: Dupe (2) files')
 
 
-def displayNameNotUsed():
-    return 'ignored'
-
-
 if __name__ == '__main__':
     unittest.main()

@@ -5,7 +5,6 @@ or a window resize, and the activity made again (dark mode, a fold, Android endi
 first row. dev.peanuts.ui.PagePlace takes the scroll position and the focused row before such a rebuild and puts them back once the new page is laid out;
 the row is found again by its words (dev.peanuts.ui.PlacePick, on the JVM with android/app/src/jvmtest's PagePlaceJvmTest; skipped without a JDK).
 The rest reads the hooks in MainActivity."""
-import re
 import shutil
 import subprocess
 import tempfile

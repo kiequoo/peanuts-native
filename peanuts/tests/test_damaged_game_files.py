@@ -26,8 +26,6 @@ for k, v in _SAVED.items():
     if v is None: os.environ.pop(k, None)
     else: os.environ[k] = v
 
-JAVA = REPO / 'android/app/src/main/java'
-
 
 class FB:
     """A FlatBuffers writer just big enough for the Trinity files: tables of 8-byte slots (an inline u64, or a uoffset filled by link), u64 vectors, offset
