@@ -10,6 +10,7 @@ import java.io.File;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -25,13 +26,19 @@ final class Upstream {
     private Upstream() {}
 
     /** Title ID → name of every game this APK runs (NX_PROFILES: one line per game, title ID then name, tab-separated; Profile.java) */
-    static Map<String, String> profiles() {
-        Map<String, String> out = new LinkedHashMap<>();
-        for (String line : BuildConfig.NX_PROFILES.split("\n")) {
-            String[] c = line.split("\t");
-            if (c.length >= 1 && c[0].matches("[0-9A-F]{16}")) out.put(c[0], c.length > 1 && !c[1].isEmpty() ? c[1] : c[0]);
+    static Map<String, String> profiles() { return Profiles.MAP; }
+
+    // NX_PROFILES is a compile-time constant: parse it once (Library asks hasProfile several times per row on every render)
+    private static final class Profiles {
+        static final Map<String, String> MAP;
+        static {
+            Map<String, String> out = new LinkedHashMap<>();
+            for (String line : BuildConfig.NX_PROFILES.split("\n")) {
+                String[] c = line.split("\t");
+                if (c.length >= 1 && c[0].matches("[0-9A-F]{16}")) out.put(c[0], c.length > 1 && !c[1].isEmpty() ? c[1] : c[0]);
+            }
+            MAP = Collections.unmodifiableMap(out);
         }
-        return out;
     }
 
     /** Profile.missing's sentence for a game this APK has no profile for (null when it has one) */
