@@ -248,8 +248,9 @@ int pn_rt_set_page(PnRt* rt, const char* page_id);
 
 /// One line: "<package name> page=<id> tick=<n> frames=<n> module=<m> err=<last error or ->"
 /// where <m> is the native module's ABI name while its instance runs, "none" for a package
-/// without one, or "error: <why>" (R5). Returns the length written (truncated to n-1). Any thread: it is the line as of the
-/// last pn_rt_tick (or pn_rt_set_page), kept under a lock; the frames count is as of that tick.
+/// without one, or "error: <why>" (R5), and frames is the number of pages published (through the UI sink or for pn_rt_frame;
+/// the frames pn_rt_frame took when that is more). Returns the length written (truncated to n-1). Any thread: it is the line as
+/// of the last pn_rt_tick (or pn_rt_set_page), kept under a lock; the frames count is as of that tick.
 size_t pn_rt_status(PnRt* rt, char* buf, size_t n);
 
 #ifdef __cplusplus

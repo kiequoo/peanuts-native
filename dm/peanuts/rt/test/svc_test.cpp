@@ -842,6 +842,14 @@ void TestPatternPoints(const std::filesystem::path& tmp) {
     CHECK(rt != nullptr);
     if (rt != nullptr) {
         Ticks(rt, 3, 2);
+        // The page was published (no UI sink and no pn_rt_frame call here): the status line counts it
+        char status[256];
+        for (int i = 0; i < 50; ++i) {
+            pn_rt_status(rt, status, sizeof status);
+            if (std::strstr(status, " frames=0 ") == nullptr) break;
+            Ticks(rt, 1, 10);
+        }
+        CHECK(std::strstr(status, " frames=0 ") == nullptr && std::strstr(status, " frames=") != nullptr);
         pn_rt_destroy(rt);
     }
     const auto found = [](const char* what) { return g_rt_log.find(what) != std::string::npos; };

@@ -119,9 +119,12 @@ void RefreshStatus(PnRt& rt) {
         std::snprintf(line, sizeof(line), "no runtime");
     } else {
         const auto& r = *rt.runtime;
+        // A host with a UI sink never calls pn_rt_frame (the pages reach it as they are published), so count the published
+        // pages too; a host that polls pn_rt_frame takes at most one per published page, so the larger count serves both.
+        const u64 frames = std::max<u64>(rt.frames_taken, rt.system.gpu.DSModAux().UiSerial());
         std::snprintf(line, sizeof(line), "%s page=%s tick=%llu frames=%llu module=%s err=%s", Core::Mods::PnRtAccess::Name(r).c_str(),
                       Core::Mods::PnRtAccess::PageId(r).c_str(), static_cast<unsigned long long>(Core::Mods::PnRtAccess::Ticks(r)),
-                      static_cast<unsigned long long>(rt.frames_taken), Core::Mods::PnRtAccess::Module(r).c_str(),
+                      static_cast<unsigned long long>(frames), Core::Mods::PnRtAccess::Module(r).c_str(),
                       rt.last_error.empty() ? "-" : rt.last_error.c_str());
     }
     std::scoped_lock lock{rt.status_mutex};
