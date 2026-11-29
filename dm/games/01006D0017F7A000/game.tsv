@@ -31,6 +31,9 @@ zip_store	.bk2:.pak:.ucas:.utoc
 depth_mode	zero
 # With frame generation (30 fps x2 on a 60 Hz panel), generated frames and the game frame after them on the panel's refresh grid (fg_grid, PR #961; README.md, Frame rate)
 fg_grid	on
+# With frame generation the compositor turns the picture to the panel (fg_compositor_rotate, PR #961; README.md, Frame rate): drawn pre-rotated, a black bar flashed
+# along the picture's left edge on an AYN Thor
+fg_compositor_rotate	on
 
 # ---- Memory ----
 # Unreal Engine 4.27: as OCTOPATH TRAVELER II (0100A3501946E000/game.tsv), nninitStartup needs virtual address memory and reserves a 62 GB region for the engine. The rewriter's engine-wide rules cut the

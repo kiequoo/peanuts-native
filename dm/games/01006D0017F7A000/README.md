@@ -62,6 +62,12 @@ Measured on an AYN Thor (Adreno 740, 60 Hz panel) with Turnip (Mr Purple T30, Me
 
 Off, 8.5 % of game frames were held for 1 or 3 refreshes; on, 0.4 % (A1) and 1.5 % (A2, its first window holding the switch). The game's own frame times and the presented rate do not change.
 
+`dumpsys SurfaceFlinger --latency` on the game's layer, same setup at motion estimation 50 %, about 2 s each: with `fg_grid` off the compositor showed 47.4 of 60 frames a second (33 of 125 refreshes held an image twice, mostly dropped generated frames); on, 59.9 (125 of 125 refreshes a new image).
+
+### Frame generation on Android (`fg_compositor_rotate`)
+
+`fg_compositor_rotate on` (PR #961): while frame generation is on, the swapchain is made in the window's orientation and the compositor turns the picture to the panel, instead of the present drawing it pre-rotated into a swapchain in the panel's portrait orientation. On the AYN Thor above, pre-rotated, a black bar flashed along the picture's left edge (the portrait panel's first scanned rows), most where water filled the left of the picture, with frame generation on only and with `fg_grid` on or off. The frames themselves were clean: the generated frames (`DM_LSFG_DUMP`), a 60 fps screen recording (361 frames) and screenshots showed no dark left edge; the panel stayed at 60 Hz. With the compositor rotating (`DM_VK_PRETRANSFORM=0` live, then the profile switch; the layer still composed by the display hardware, transform 90), the bar was gone, and 59.4 and 59.9 of 60 frames a second reached the screen in two 2 s windows. Without frame generation the game is drawn pre-rotated as before.
+
 ## Memory
 
 On the Mac, on the small layout, through the first battle: 4.2 GB resident with 1.6 GB of Metal allocations at 60 fps (3.1 GB resident at 30 fps at the same stage of an earlier run), the alias region mapped up to +1.25 GB of 3.12 GB, the Unreal heap up to 1.00 GB. Not measured over a long run or on an iPhone.
