@@ -4335,8 +4335,8 @@ attributes; save sync's pull copies the local save to its backup first and stage
 |---|---|---|---|
 | `dm/host/plat/plat_android.c` | 4 | no `RENAME_EXCHANGE`; `swap_dir_meta`; stage 2 sets folders' mode and attributes; `plat_rename_swap` returns -2 after its marker | `PEANUTS`, `PEANUTS begin`/`end` |
 | `dm/host/plat/plat.h` | 1 | the `plat_rename_swap` / `plat_swap_recover` contract on Apple and Android | `PEANUTS begin`/`end` |
-| `dm/host/hle_fs.c` | 4 | a commit finishes a pending journal first and refuses while one stays; -2 keeps `.new` / `.re`; a mount drops a stopped reclone's journal | `PEANUTS` |
-| `dm/host/save_sync.c` | 1 | `pull` on Android: backup copy, `<id>.new` staging, -2 kept | `PEANUTS begin`/`end` |
+| `dm/host/hle_fs.c` | 5 | a commit finishes a pending journal first and refuses while one stays; -2 keeps `.new` / `.re`; a mount drops a stopped reclone's journal; a mount whose recovery leaves a marker keeps `.new` and mounts the save read-only (landing fix-up 2026-11-29) | `PEANUTS` |
+| `dm/host/save_sync.c` | 1 | `pull` on Android: backup copy, `<id>.new` staging, -2 kept; refused while a marker stays after recovery (landing fix-up 2026-11-29) | `PEANUTS begin`/`end` |
 | `dm/tools/tests/test_android_saves.py` | 3 | `swap_code` keeps `plat_rename_swap`; the harness stubs `swap_dir_meta` and exits 2 on -2; `HostSwap`'s three tests | `PEANUTS`, `PEANUTS begin`/`end` |
 | `docs/reference/services.md`, `docs/agents/symptoms.md` (generated) | 1 each | the entry "Commits keep the Android save folder itself" | `PEANUTS begin`/`end`, `(PEANUTS, Android)` |
 | `android/PORTING.md`, `dm/games/01006BB00C6F0000/README.md` | 1 each | the `plat_rename_swap` row; the game note's line | `<!-- PEANUTS -->` |

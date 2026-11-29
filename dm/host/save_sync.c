@@ -403,6 +403,8 @@ static int pull(const char *save, const char *bundle, ss_meta *r, char *kept, si
             // (here.new), so that a stopped update's marker names a folder plat_swap_recover takes
             char neu[PATH_MAX]; snprintf(neu, sizeof neu, "%s.new", here);
             plat_swap_recover(here);
+            char pj[PATH_MAX + 8]; snprintf(pj, sizeof pj, "%s.pend1", here); if (!access(pj, F_OK)) return -1;   // a journal left unfinished keeps here.new for the next mount
+            snprintf(pj, sizeof pj, "%s.pend2", here); if (!access(pj, F_OK)) return -1;
             if ((had && plat_clone_tree(here, old)) || (!access(neu, F_OK) && rm_tree(neu)) || rename(incoming, neu)) return -1;
             int sr = plat_rename_swap(neu, here);
             if (sr) { if (sr != -2) rm_tree(neu); return -1; }
