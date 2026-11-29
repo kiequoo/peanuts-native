@@ -440,6 +440,30 @@ class HostDelta(unittest.TestCase):
         self.assertEqual(sorted(n for n in os.listdir(s.parent) if n.endswith(('.new', '.pend1', '.pend2'))), [], 'no copy or journal left')
 # PEANUTS end
 
+    # PEANUTS begin
+    def test_case_folding_volume_gets_a_full_copy(self):
+        """plat_android.c fs_case_insensitive decides whether the delta copy may run: on a volume that folds case, "SAVE.DAT" matches an old "save.dat", is listed as kept and
+        stage 1 then deletes it, so plat_clone_changed makes a full copy there. A case-folding volume is simulated by lower-casing the last name of every path lstat sees"""
+        src = PLAT.read_text()
+        a = src.index('static int fs_case_insensitive'); fn = src[a:src.index('\n}\n', a) + 3]
+        b = src.index('int plat_clone_changed'); self.assertIn('fs_case_insensitive(to)', src[b:b + 900], 'plat_clone_changed asks before it copies a delta')
+        main = 'int main(int c, char **v) { return fs_case_insensitive(v[1]); }\n'
+        head = '#include <stdio.h>\n#include <fcntl.h>\n#include <unistd.h>\n#include <ctype.h>\n#include <string.h>\n#include <sys/stat.h>\n'
+        fold = ('static int fold_lstat(const char *p, struct stat *st) { char q[4200]; snprintf(q, sizeof q, "%s", p); char *n = strrchr(q, 0x2f); *n++ = 0; DIR *d = opendir(q); struct dirent *e;\n'
+                'while (d && (e = readdir(d))) if (!strcasecmp(e->d_name, n)) { char r[4400]; snprintf(r, sizeof r, "%s/%s", q, e->d_name); closedir(d); return lstat(r, st); }\n'
+                'if (d) closedir(d); errno = ENOENT; return -1; }\n#define lstat(p, s) fold_lstat(p, s)\n')
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / 'cs.c').write_text(head + fn + main)
+            (d / 'ci.c').write_text(head + '#include <dirent.h>\n#include <errno.h>\n#include <strings.h>\n' + fold + fn + main)
+            for n in ('cs', 'ci'): subprocess.run(['cc', '-std=gnu11', '-w', '-o', str(d / n), str(d / (n + '.c'))], check=True, capture_output=True, text=True)
+            (d / 'dir').mkdir()
+            self.assertEqual(subprocess.run([str(d / 'cs'), str(d / 'dir')]).returncode, 0, 'a case-sensitive volume keeps the delta copy')
+            self.assertEqual(subprocess.run([str(d / 'ci'), str(d / 'dir')]).returncode, 1, 'a case-folding volume gets a full copy')
+            self.assertEqual(list((d / 'dir').iterdir()), [], 'the probe file is removed')
+            self.assertEqual(subprocess.run([str(d / 'cs'), str(d / 'nope')]).returncode, 1, 'a folder that cannot be probed gets a full copy')
+    # PEANUTS end
+
 
 if __name__ == '__main__':
     unittest.main()

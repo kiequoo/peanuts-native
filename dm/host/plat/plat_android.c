@@ -583,11 +583,21 @@ static int clone_changed(const char *from, const char *base, const char *to, con
     }
     int er = errno; closedir(d); errno = er; return r;
 }
+// Whether the folder's volume folds case (shared storage, SD cards, picked folders): create .DmCase, look it up as .dmcase. Such a volume gets a full copy, since the delta
+// compares names exactly (lstat of the old copy's path) but a case-folding volume finds "save.dat" for "SAVE.DAT", so the entry would be kept in .dm-keep and deleted by stage 1
+static int fs_case_insensitive(const char *dir) {
+    char p[4200], q[4200]; struct stat st;
+    snprintf(p, sizeof p, "%s/.DmCase", dir); snprintf(q, sizeof q, "%s/.dmcase", dir);
+    int fd = open(p, O_WRONLY | O_CREAT | O_EXCL | O_CLOEXEC, 0600); if (fd < 0) return 1;   // cannot probe: the safe answer is a full copy
+    close(fd);
+    int r = !lstat(q, &st); unlink(p); return r;
+}
 int plat_clone_changed(const char *from, const char *base, const char *to) {
     struct stat st, sb; char m[4200];
     snprintf(m, sizeof m, "%s/.dm-keep", from);
     if (lstat(base, &sb) || !S_ISDIR(sb.st_mode) || !lstat(m, &st)) return plat_clone_tree(from, to);
     if (lstat(from, &st) || mkdir(to, st.st_mode & 07777)) return -1;
+    if (fs_case_insensitive(to)) { if (rmdir(to)) return -1; return plat_clone_tree(from, to); }   // PEANUTS: a name differing only in case would match the old copy's file, be kept, and stage 1 would delete it
     keep_buf k = {0};
     int r = clone_changed(from, base, to, "", &k);
     if (!r) {
@@ -701,7 +711,7 @@ static int swap_stage2(const char *a, const char *b, int top) {   // move a's fi
             else if (mkdir(pb, sa.st_mode & 07777) && errno != EEXIST) r = -1;
             else { chmod(pb, sa.st_mode & 07777); swap_dir_meta(pa, pb); if (!(r = swap_stage2(pa, pb, 0))) rmdir(pa); }   // PEANUTS: the folder's mode and guest name (xattrs) too
         }
-        else if (!lstat(pb, &sb) && (S_ISDIR(sb.st_mode) ? swap_rm_tree(pb) : unlink(pb))) r = -1;
+        else if (!lstat(pb, &sb) && S_ISDIR(sb.st_mode) && swap_rm_tree(pb)) r = -1;   // PEANUTS: a file over a file is one atomic rename (a folder watcher never sees it missing)
         else r = rename(pa, pb);
     }
     int er = errno; closedir(d); errno = er; return r;

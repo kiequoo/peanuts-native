@@ -677,7 +677,6 @@ final class SaveStore {
                 pa.delete();
             } else {
                 if (db) deleteTree(pb);
-                else if (Files.exists(pb.toPath(), LinkOption.NOFOLLOW_LINKS) && !pb.delete()) throw new IOException("cannot remove " + pb);
                 if (!pa.renameTo(pb)) throw new IOException("cannot move " + pa + " to " + pb);
             }
         }
