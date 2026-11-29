@@ -644,7 +644,6 @@ The replay on Metal (`dm/gfx/nvn/nvn_mtl.m`) and the Vulkan and OpenGL layers. E
 - **Measured (AYN Odin 3, Adreno 830, 2026-11-28):**
   - **Turnip (`v27.0.0-20261119-r3-A8xx`):** DOOM (`0100416004C00000`) *The UAC* indoor frame (`uac.nvncap`, `924` draws): `nxreplay` render passes `305 → 89`, GPU `12.85 → 11.31 ms` (`323–325 px` differ vs. live, matching baseline `324–326`). Live *The UAC* indoors (`dev.nxnative.android.peanutsdev`): `306 → 89` passes, barriers `326 → 108`, GPU p50/p90 `13.1/14.1 → 11.5/12.5 ms`, CPU replay recording `3.4–3.5 → 2.3–2.5 ms`, max 300-frame time `16.85 → 16.53 ms`; Mars outdoors: `62` passes (`1,098` draws), `60.7 fps`, GPU p50/p90 `13.2/13.4 ms`.
   - **Qualcomm system driver (`driverID` 8, `V@0800.72`):** lacks `VK_EXT_attachment_feedback_loop_layout` + `_dynamic_state` (`V.fb_loop = 0`), so with the `V.fb_loop` gate it keeps the `R.dread` pass split (`nxreplay` `uac.nvncap`: `328` passes, `17.29 ms` GPU; an earlier un-gated build without the `V.fb_loop` check merged Mars outdoors `467 → 63` passes, `40.4 → 60.7 fps`).
-- **Found on:** DOOM (`0100416004C00000`, bring-up in progress).
 
 ### Lower-left window origin
 
