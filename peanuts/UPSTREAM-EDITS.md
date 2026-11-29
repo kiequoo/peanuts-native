@@ -111,6 +111,7 @@ not edited (see table above).
 | `dm/games/01002E7016C46000/game.tsv` + `README.md` | marked (Cult of the Lamb `mem_map_limit off`) | no |
 | `dm/games/0100A9D01C446000/game.tsv` + `README.md` | marked (DRAGON QUEST VII Reimagined: the 1.0.0 and 1.1.0 code builds, #575) | no (per-game data rows) |
 | `dm/games/01006A800016E000/README.md` | marked (Super Smash Bros. Ultimate, Android notes) | no |
+| `dm/games/010055D009F78000/game.tsv` + `README.md` + the `docs/reference/rendering.md` entry "Buffer textures over a storage buffer the GPU writes (Android)" | marked (Fire Emblem: Three Houses `sb_gw on`, issue #281, from #833) | no (per-game data row; the mechanism is `sb_gw`) |
 | `dm/games/010035F022078000/` (new: `game.tsv`, `README.md`, the shader tables) + its row in `dm/games/README.md` | marked (`game.tsv`, the note, the row); tables allow-listed in `peanuts/upstream-unmarked.txt` | could be: Banana Native has no profile for DRAGON BALL: Sparking! ZERO |
 | `dm/games/01006B601380E000/` (new: `game.tsv`, `README.md`, the shader tables) + its row in `dm/games/README.md` | marked (`game.tsv`, the note, the row); tables allow-listed in `peanuts/upstream-unmarked.txt` | could be: Banana Native has no profile for Kirby's Return to Dream Land Deluxe |
 | `dm/games/0100C5000F294000/` (new: `game.tsv`, `README.md`, the shader tables) + its row in `dm/games/README.md` | marked (`game.tsv`, the note, the row); tables allow-listed in `peanuts/upstream-unmarked.txt` | could be: Banana Native has no profile for Battle Brothers |

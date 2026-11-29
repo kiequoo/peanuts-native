@@ -20,7 +20,7 @@ GAME = ROOT / 'dm/games/game.py'
 GEN = ROOT / 'dm/peanuts/profile/gen_runtime_profile.py'
 DRAW = ROOT / 'dm/gfx/vk_android/vka_draw.c'
 TBUF = ROOT / 'dm/gfx/vk_android/vka_tbuf.h'
-SET = ('01002B00111A2000',)   # Hyrule Warriors: Age of Calamity
+SET = ('01002B00111A2000', '010055D009F78000')   # Hyrule Warriors: Age of Calamity, Fire Emblem: Three Houses (#281)
 ID = '0100000000F0F000'
 TSV = ('title_id\t' + ID + '\nname\tTest\nprogram_id\t' + ID + '\nmodules\tmain\nromfs_marker\tromfs.img\n'
        'mem_reserve\t0x100000\nmem_alias\t0x100000\nmem_stack\t0x100000\napp_pool\t0x100000\n')
