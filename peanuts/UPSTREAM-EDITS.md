@@ -1615,7 +1615,6 @@ A texture in a shader-code pool placed its parts and queued a join like a buffer
 | `dm/host/tests/t_android_place.c` | 2 | the model of Kirby's pool: joined for textures a segment grows past 256 MiB, placed only it stays one part; the record's cases | `PEANUTS(upstream-candidate)` |
 | `docs/reference/memory.md`, `dm/games/01004D300C5AE000/README.md` | 1 each | the entry and the game's line | `PEANUTS(upstream-candidate)` |
 
-
 ### Android build retries and shader completion reports
 
 `Job.java` saves the PID of the running pack service. `PackService.java` and the game exit notice share
@@ -3023,7 +3022,6 @@ Qualcomm's driver 512.676.53 (Adreno 740) loses the depth / stencil dynamic stat
 Upstream candidate: yes, a general fix with no Peanuts dependency.
 
 
-
 ## Qualcomm driver before 512.800: auto-disable DM_VK_DYN_FILTER (2026-11-26)
 
 | File | Hunks | Change | Marker |
@@ -3844,7 +3842,6 @@ comes in a pull request of its own.
 | `dm/games/README.md` | 1 | the kind in the `fpslocker` key's text | `PEANUTS` |
 | `dm/tools/tests/test_fpslocker_rows.py` | 1 | the kind's values and refused parameters | `PEANUTS` |
 
-
 ## Recommend `pso_async` (Background pipelines) per game or driver (2026-11-28)
 
 | File | Hunks | Change | Marker |
@@ -4182,3 +4179,17 @@ only when the texture word has no texture field, the case dev drops; any other p
 | `docs/reference/shaders.md`, `docs/agents/symptoms.md` | 1 each | the entry and its symptom line | inside `<!-- PEANUTS begin -->` / generated |
 
 Upstream candidate: yes (host only; a pair dev reads already is read the same).
+
+### A type-2 handle's texture from its c2 word alone (2026-11-29, #772, Eduard-Golub)
+
+For handle type 2 (SeparateSamplerId) the texture half of a binding is taken from the first word (in c2) alone; the second word, the sampler ID's word in the game's own
+uniform buffer, landed on a combined texture row whenever its byte offset was 0x20 + 8 r. A Vulkan chain change (`DMSH_VK_CHAIN` 64c452c06378, ABI unchanged).
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/gfx/tools/vk_android_build.py` | 2 | `type2_texture`; `classify` takes it for type-2 bindings | `PEANUTS(upstream-candidate)` |
+| `dm/gfx/nvn/dmsh_chain_vk.h` | 1 | regenerated (`vk_android_build.py --header`) | allow-listed (`peanuts/upstream-unmarked.txt`) |
+| `dm/tools/tests/test_vk_android_type2_sampler.py` | 2 | `test_texture_half` | `PEANUTS(upstream-candidate)` |
+| `docs/reference/shaders.md` | 1 | the type-2 entry's "Also" line | `PEANUTS(upstream-candidate)` |
+
+Upstream candidate: yes (the reflection is upstream's).
