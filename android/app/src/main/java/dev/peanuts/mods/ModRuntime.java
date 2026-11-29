@@ -92,7 +92,7 @@ public final class ModRuntime {
         if (dirs.isEmpty()) return null;
         File stage = new File(new File(c.getFilesDir(), "mods_stage"), titleId.toUpperCase(java.util.Locale.ROOT) + "/cheats");
         try {
-            deleteTree(stage);
+            ModImporter.deleteTree(stage);
             stage.mkdirs();
             for (File dir : dirs) {
                 File[] files = dir.listFiles();
@@ -108,12 +108,5 @@ public final class ModRuntime {
             return null;   // staging failed: play with the host's own default cheats folder rather than fail the launch over cosmetic cheats
         }
         return "DM_CHEATS=" + stage.getPath();
-    }
-
-    private static void deleteTree(File f) {
-        if (f == null || !f.exists()) return;
-        File[] kids = f.listFiles();
-        if (kids != null) for (File k : kids) deleteTree(k);
-        f.delete();
     }
 }
