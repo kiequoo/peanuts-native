@@ -3829,3 +3829,18 @@ large (`romfs.py`'s `readinto` asks for what is left of the entry) failed on a M
 | `dm/tools/nup.py` | 1 | `pread` on macOS: `os.pread` in pieces of 1 GiB above 1 GiB | `# PEANUTS(upstream-candidate):` |
 
 Upstream candidate: yes.
+
+### The frame rate cap read only once the game is loaded (2026-11-29)
+
+The launcher's screens ask the host for the frame rate cap (`Native.fpsCapStatus`) from the moment the game's activity opens, before `nxhost_main` has
+loaded the title's runtime profile or seen `DM_FPS_TARGET`. `dm_fps_target` keeps the first answer it gives, so that first call kept 0 (Game owned): a
+game whose profile sets `fps_target` started at its own rate instead (TRIANGLE STRATEGY at 30 fps, its profile's 60 only after picking 60 in the panel), and the
+host's line still named the profile as the source. Found with a one-off log in `dm_fps_target`: the first read was on the activity's main thread, 72 ms before
+`nxhost_main` started, with an empty profile ID. The status now reads the cap only once `main` is loaded, as it already does for the rates; before that it
+answers 0 as it did, without keeping it.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/host/android/input_android.c` | 1 | `nxhost_fps_cap_status`: `dm_fps_target` only once `main` is loaded | `// PEANUTS:` |
+
+Upstream candidate: yes (a launcher cap passed in `DM_FPS_TARGET` is lost the same way when the status is asked before the host starts).
