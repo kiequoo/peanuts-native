@@ -80,6 +80,9 @@ public final class GamePage {
     private static boolean entering;   // another area (or the tiles) shows: it enters, and the focus starts at its top
     private static Activity owner;
     private static Facts facts;
+
+    /** The page's own "make it again", for a result that comes back after a picker (GamePictures); null while no game page shows */
+    static Runnable again() { Facts f = facts; return f == null ? null : f.again; }
     private static LinearLayout pane;  // the right side (the page's column)
     private static View play, paneLast, panelView, modsBody, buildBody;
     private static String playLabel = "Play";   // what Y does on the page: Play, or a game without a build's Build / Add to queue / Add keys
@@ -750,6 +753,9 @@ public final class GamePage {
                 break;
             case GameAreas.HELP:
                 if (f.scanned && f.sheet != null) { f.sheet.helpArea(body); return; }
+                break;
+            case GameAreas.OPTIONS:
+                GamePictures.rows(a, body, f.titleId, f.again);   // Cover and Banner, at the top
                 break;
             default:
                 break;
