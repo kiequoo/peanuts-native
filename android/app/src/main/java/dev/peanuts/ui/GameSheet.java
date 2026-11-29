@@ -75,9 +75,7 @@ public final class GameSheet {
 
     private GameSheet(Activity a, LibraryScanner.Title t, CompanionPort.Item companion, Library lib) {
         this.a = a; this.title = t; this.companion = companion; this.lib = lib;
-        String picked = PeanutsPrefs.chosenUpdate(a, t.titleId);
-        for (LibraryScanner.Source u : t.updates) if (picked != null && u.file.getPath().equals(picked)) chosenUpdate = u;
-        if (chosenUpdate == null && !t.updates.isEmpty()) chosenUpdate = t.updates.get(0);   // sorted newest first
+        chosenUpdate = chosenOf(a, t);
         for (String d : PeanutsPrefs.chosenDlc(a, t.titleId)) extraDlc.add(new File(d));
         installCompanion = companion != null && PeanutsPrefs.installCompanion(a, t.titleId);
     }
@@ -495,18 +493,30 @@ public final class GameSheet {
     }
 
     /** The state the pipeline gets, from the sheet as it is now */
-    State state() {
+    State state() { return stateOf(title, chosenUpdate, extraDlc, companion, installCompanion); }
+
+    /** The state of a title with these choices: the sheet's (state) or the stored ones (resumeState) */
+    private static State stateOf(LibraryScanner.Title t, LibraryScanner.Source chosenUpdate, Iterable<File> extraDlc, CompanionPort.Item companion, boolean installCompanion) {
         State s = new State();
-        s.titleId = title.titleId; s.name = title.name;
-        s.base = title.base == null ? null : title.base.file; s.needsImport = title.base != null && title.base.needsImport(); s.baseVersion = title.base == null ? 0 : title.base.version;
+        s.titleId = t.titleId; s.name = t.name;
+        s.base = t.base == null ? null : t.base.file; s.needsImport = t.base != null && t.base.needsImport(); s.baseVersion = t.base == null ? 0 : t.base.version;
         if (chosenUpdate != null && chosenUpdate.needsImport()) { s.update = chosenUpdate.file; s.updateVersion = chosenUpdate.version; }
-        for (LibraryScanner.Source d : title.dlcs) if (d.needsImport() && !s.dlcs.contains(d.file)) s.dlcs.add(d.file);
+        for (LibraryScanner.Source d : t.dlcs) if (d.needsImport() && !s.dlcs.contains(d.file)) s.dlcs.add(d.file);
         for (File f : extraDlc) if (f.isFile() && !s.dlcs.contains(f)) s.dlcs.add(f);
-        s.home = title.home; s.launch = title.launch;
+        s.home = t.home; s.launch = t.launch;
         if (s.home != null) s.nup = s.needsImport ? new File(s.home, s.home.getName() + ".nup") : s.launch;
-        s.companionRoot = title.companionRoot();
+        s.companionRoot = t.companionRoot();
         if (companion != null && installCompanion) { s.companionPackage = companion.packageName; s.companionVersion = companion.version; s.installCompanion = true; s.companionItem = companion; }
         return s;
+    }
+
+    /** The update the sheet starts with: the stored choice (the last entry with its path), else the newest found; null when the title has none */
+    private static LibraryScanner.Source chosenOf(Activity a, LibraryScanner.Title t) {
+        String picked = PeanutsPrefs.chosenUpdate(a, t.titleId);
+        LibraryScanner.Source chosen = null;
+        for (LibraryScanner.Source u : t.updates) if (picked != null && u.file.getPath().equals(picked)) chosen = u;
+        if (chosen == null && !t.updates.isEmpty()) chosen = t.updates.get(0);   // sorted newest first
+        return chosen;
     }
 
     /**
@@ -515,21 +525,9 @@ public final class GameSheet {
      * (Prepare.java's existing job.json path); this only has to reconstruct the same request the sheet would have sent
      */
     static State resumeState(Activity a, LibraryScanner.Title t, CompanionPort.Item companion) {
-        State s = new State();
-        s.titleId = t.titleId; s.name = t.name;
-        s.base = t.base == null ? null : t.base.file; s.needsImport = t.base != null && t.base.needsImport(); s.baseVersion = t.base == null ? 0 : t.base.version;
-        String picked = PeanutsPrefs.chosenUpdate(a, t.titleId);
-        LibraryScanner.Source chosen = null;
-        for (LibraryScanner.Source u : t.updates) if (picked != null && u.file.getPath().equals(picked)) chosen = u;
-        if (chosen == null && !t.updates.isEmpty()) chosen = t.updates.get(0);
-        if (chosen != null && chosen.needsImport()) { s.update = chosen.file; s.updateVersion = chosen.version; }
-        for (LibraryScanner.Source d : t.dlcs) if (d.needsImport() && !s.dlcs.contains(d.file)) s.dlcs.add(d.file);
-        for (String p : PeanutsPrefs.chosenDlc(a, t.titleId)) { File f = new File(p); if (f.isFile() && !s.dlcs.contains(f)) s.dlcs.add(f); }
-        s.home = t.home; s.launch = t.launch;
-        if (s.home != null) s.nup = s.needsImport ? new File(s.home, s.home.getName() + ".nup") : s.launch;
-        s.companionRoot = t.companionRoot();
-        boolean installCompanion = companion != null && PeanutsPrefs.installCompanion(a, t.titleId);
-        if (companion != null && installCompanion) { s.companionPackage = companion.packageName; s.companionVersion = companion.version; s.installCompanion = true; s.companionItem = companion; }
+        List<File> dlc = new ArrayList<>();
+        for (String p : PeanutsPrefs.chosenDlc(a, t.titleId)) dlc.add(new File(p));
+        State s = stateOf(t, chosenOf(a, t), dlc, companion, companion != null && PeanutsPrefs.installCompanion(a, t.titleId));
         // buildAnyway stays false: a job that already needed it is already marked tryAnyway in its own job.json (Prepare.run0 reads that, not this request's
         // consent, once a job exists), and a job that never needed it does not care
         return s;
