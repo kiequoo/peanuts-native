@@ -9,7 +9,8 @@ base=$(git merge-base HEAD "${1:?usage: pr_checks.sh <base ref>}") || { echo "no
 out=${RUNNER_TEMP:-${TMPDIR:-/tmp}}/pr-checks.$$
 mkdir -p "$out"
 git worktree add -q --detach "$out/base" "$base" || exit 2
-trap 'git worktree remove --force "$out/base" >/dev/null 2>&1; rm -rf "$out"' EXIT INT TERM
+trap 'git worktree remove --force "$out/base" >/dev/null 2>&1; rm -rf "$out"' EXIT
+trap 'exit 130' INT TERM   # stop here (the EXIT trap cleans up) rather than run the rest against a removed worktree
 head=$(pwd)
 new=0
 echo "pull request checks: HEAD $(git rev-parse --short HEAD) against the merge-base $(git rev-parse --short "$base")"
