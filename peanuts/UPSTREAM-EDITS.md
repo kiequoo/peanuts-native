@@ -4726,3 +4726,13 @@ A new profile, `dm/games/010060A00B53C000/` (1.1.3167, v327680), made from the N
 | `dm/games/README.md` | 1 | the game's row | `<!-- PEANUTS -->` in its last cell |
 
 Upstream candidate: could be (Banana Native has no profile for Broforce; it was not run on the Mac).
+### Shader images viewed in the format the shader declares (2026-11-29)
+
+Kirby Star Allies' fire, ice and freeze marks drew black: the decal shaders load the G-buffer through images declared `r32ui` / `rg32ui`, and the replay viewed them in the texture's own channels. `vka_imgdecl.h` reads each set-0 shader image's declared format; such a binding is viewed in it when the texel size matches. Off on Qualcomm's driver (`VK_DRIVER_ID_QUALCOMM_PROPRIETARY`, `DM_VK_IMG_DECL`): without UBWC its G-buffer draws in vertical strips (cause open, docs/reference/rendering.md).
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/gfx/vk_android/vka_imgdecl.h` | new | the declared-format reader | `PEANUTS(upstream-candidate)` |
+| `dm/gfx/vk_android/vka.h`, `vka_draw.c`, `vka_shader.c`, `vka_tex.c` | several | the view in the declared format, the Qualcomm gate | `PEANUTS(upstream-candidate)` |
+
+Upstream candidate: yes.
