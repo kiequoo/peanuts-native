@@ -58,6 +58,18 @@ The US release (`0100D2D0190A4000`) has a profile of its own, [0100D2D0190A4000]
 - The split decodes every CRI CPK entry it can: 19,116 `xfbin` entries in the CPKs are stored in a form that is not CRILAYLA and are not scanned (`[RED] ...: not CRILAYLA; not scanned`). By their names they hold models, effects and UI, not shader code, and the `DM_NVN_SHDUMP` runs above found no program missing from the map.
 - `data/scaleform_cache/GFxShaders.cache` holds no GLSLC output and `main` calls no `glProgramBinary`.
 
+<!-- PEANUTS begin: frame rate -->
+## Frame rate (Android)
+
+Caps 20, 30, 40, 45 and 60, and Game owned. The game always runs its logic at 60 fixed steps a second (its own setting picks 30 or 60 frames a second). The profile ports FPSLocker-Warehouse's frame-skip plan for update 1.7.1 (`SaltySD/plugins/FPSLocker/patches/<title ID>/1DB3976BC6F11C20.yaml`) to 1.70's main `48ece454b61412b9fb46fab2be3f5ef7`. The game is held in its 60 mode, and at each frame start the elapsed time decides how many logic steps run (one to four) before the frame is drawn. Button edges are held back until the last step, the layer-job wait runs only in the first step, the deferred particle task runs only in the last, the particle delete queue takes each effect once, and Scaleform movies get at least 1/30 s in a frame with a button press. While a movie plays, the game goes back to its own 30 mode for one step a frame, because its movie playback flickers in the 60 mode.
+
+The 1.7.1 plan's ten hook sites and twelve game functions and globals were found in 1.70 by code shape: code sits 0x300 below 1.7.1 and data 0x1010 below. The rows are `fpslocker_plan` rows: 264 helper instructions in the auxiliary code page, one data default and 15 hooks, each checked against its 1.70 word before anything is written. Game owned writes none of them. The plan needs more than the old 128-row limit (`FPW_PLAN_ROWS` in `dm/host/fpslocker_plan.h` is 512).
+
+Caps above 60 are not offered. The logic is fixed at 60 steps a second, so a higher cap would either run the game too fast or repeat frames. Frame generation (LSFG) is the way to show more than 60.
+
+Tested on an AYN Thor (Turnip 27.0.0-R2) with the US release: the plan applied (`main: reviewed FPS code plan: 280 words; selected`), the game ran at 59.6 to 59.8 fps at the 60 cap with no crash in a short session, and the owner found it fine. Not yet measured: the game speed at each cap (10 game seconds in 10 s), the 20 to 45 caps, and a movie.
+<!-- PEANUTS end -->
+
 ## Found on this game
 
 - [A material's body invisible or black: NVN_FORMAT_BGR5A1 had no Vulkan format](../../../docs/reference/rendering.md#a-materials-body-invisible-or-black-nvn_format_bgr5a1-had-no-vulkan-format)
