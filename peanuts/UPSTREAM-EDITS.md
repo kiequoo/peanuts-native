@@ -4148,3 +4148,23 @@ its default matrix, all zeros. `md_format` now sets the key as the SDK's own dec
 | `dm/host/movie_vui.h`, `dm/host/tests/t_movie_vui.c` | new | the SPS VUI reader and its test | `PEANUTS(upstream-candidate)` |
 | `dm/host/tests/Makefile` | 1 | `t_movie_vui` | `PEANUTS(upstream-candidate)` |
 | `docs/reference/movies.md`, `docs/agents/symptoms.md` | 1 each | the entry and its symptom line | `PEANUTS begin(upstream-candidate)`/`end`, generated |
+
+## A mod's copy of a frame rate variant's file merged into the variant's (2026-11-25, PR #685)
+
+A files mod that ships one of a frame rate variant's game files did nothing at that rate: the variant's overlay goes first in `DM_ROMFS_OVERLAY` and hid the
+mod's whole file (Animal Crossing: New Horizons at 60 fps, ACNH Combined's River Hopping in `Pack/StaticParam.pack`). The pack step now keeps the originals the
+variant was made from in `<pack>/<variant>/romfs-orig`, and at a start `dev.peanuts.mods.VariantMerge` (Peanuts' own, new) merges each enabled mod's copy into a
+copy of the variant's file, three ways against the original; the merged files go first in the overlay. Reference: `docs/reference/packing.md`, "A frame rate
+variant's game data hides a mod's copy of the same file (Android)".
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `scripts/pack_android.py` | 2 | `variant_overlays`: the originals into `<variant>/romfs-orig`, removed with the overlay when a variant is not offered | inside the variants' `PEANUTS` block |
+| `dm/tools/romfs_rows.py` | 1 | `make(..., orig_out)`: each original written beside the results | `# PEANUTS:` |
+| `android/app/src/main/java/dev/nxnative/android/Pack.java` | 1 | `variantOriginals` | inside `// PEANUTS begin`/`end` |
+| `android/app/src/main/java/dev/nxnative/android/GameActivity.java` | 1 | the variant's start: `VariantMerge.merge`, its notes, the merged folder first | `// PEANUTS:` |
+| `android/app/src/jvmtest/java/dev/nxnative/android/FpsVariantJvmTest.java`, `dm/tools/tests/test_pack_android_variants.py` | 1, 4 | `variantOriginals`; the originals, the wiring, `VariantMergeJvm` | `PEANUTS` |
+| `docs/reference/packing.md`, `docs/agents/symptoms.md`, `dm/games/01006F8002326000/README.md` | 1, generated, 2 | the entry, its symptom line, the note's Mods line and General host changes line | `PEANUTS` / generated |
+
+Peanuts' own: `dev/peanuts/mods/VariantMerge.java` (new), `ModRuntime.romfsDirs`, `VariantMergeJvmTest.java`. Upstream candidate: the mechanism could be;
+it needs upstream's mod manager first.
