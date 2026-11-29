@@ -219,14 +219,14 @@ static struct {
 // recorded in g_gw at once (vka_tex_gw_update) and coalesced here: draws in the pass whose uniform buffers overlap UB bind a scratch shadow reconstructed by vka_tex_gw_read, a
 // draw whose non-UBO buffers overlap UB (or whose UBO has an uncompleted opaque GPU write) ends the pass first (ub_hazard), and vka_rp_end flushes UB to placed guest RAM
 static struct {
-    int m_valid; uint64_t seq, m_seq, m_addr, m_size; vka_span m_span;
+    vka_span m_span[VKA_UBM_N];   // PEANUTS: the scratch shadow of each memo slot of q.m (vka_ub_defer.h)
     vka_ub_q q;   // PEANUTS: coalesced inline uniform buffer updates (vka_ub_defer.h)
 } UB;
 static int ub_overlaps(uint64_t addr, uint64_t size) { return vka_ub_overlaps(&UB.q, addr, size); }   // PEANUTS
 static void ub_apply(uint64_t addr, void *out, size_t size) { vka_ub_apply(&UB.q, addr, out, size); }   // PEANUTS
 static void ub_flush(void) {
     if (!UB.q.n) return;
-    int n = UB.q.n; vka_ub_reset(&UB.q); UB.m_valid = 0;
+    int n = UB.q.n; vka_ub_reset(&UB.q);
     uint64_t last_d = 0, last_n = 0;
     // PEANUTS begin: stage-scoped barriers and batched staging for inline uniform buffer copies
     vka_barrier_stages(g_cb, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, VK_ACCESS_MEMORY_READ_BIT | VK_ACCESS_MEMORY_WRITE_BIT,
@@ -274,7 +274,6 @@ int vka_rp_ub_defer(uint64_t dst, uint64_t n, const void *data) {
     int changed = 0;
     if (!vka_ub_defer(&UB.q, dst, n, data, &changed)) return 0;   // PEANUTS: coalesced inline uniform buffer updates
     if (!changed) return 1;
-    UB.seq++; UB.m_valid = 0;
     vka_tex_gw_update(dst, n, data);
     { void inst_reset_on_ub(void); inst_reset_on_ub(); }
     return 1;
@@ -997,10 +996,13 @@ static int ubo_desc(uint64_t addr, uint64_t size, VkDescriptorBufferInfo *bi) {
     uint64_t run = vka_gpu_addr_run(addr, size, &b, &o);   // PEANUTS: resolve virtual pool UBOs
     if (UB.q.n && ub_overlaps(addr, run ? run : size)) {   // PEANUTS
         uint64_t sz = run && run < size ? run : size;
-        if (UB.m_valid && UB.m_seq == UB.seq && UB.m_addr == addr && UB.m_size == sz) { *bi = (VkDescriptorBufferInfo){UB.m_span.buf, UB.m_span.off, sz}; return 1; }
+        // PEANUTS: a shadow made earlier in this pass is reused while no update since touched its range and no other write was recorded (vka_ub_defer.h memo)
+        uint64_t oth = vka_tex_gw_other();
+        int mi = vka_ub_memo_find(&UB.q, addr, sz, oth);
+        if (mi >= 0) { *bi = (VkDescriptorBufferInfo){UB.m_span[mi].buf, UB.m_span[mi].off, sz}; return 1; }
         vka_span s; if (!vka_scratch(sz, V.ub_align, &s)) return 0;
         if (!vka_tex_gw_read(addr, sz, s.ptr) && !cpu_read(addr, s.ptr, (size_t)sz)) memset(s.ptr, 0, (size_t)sz);
-        UB.m_valid = 1; UB.m_seq = UB.seq; UB.m_addr = addr; UB.m_size = sz; UB.m_span = s;
+        mi = vka_ub_memo_put(&UB.q, addr, sz, oth); UB.m_span[mi] = s;
         *bi = (VkDescriptorBufferInfo){s.buf, s.off, sz}; return 1;
     }
     if (run && !(o % V.ub_align) && !(addr % V.ub_align)) { *bi = (VkDescriptorBufferInfo){b, o, run}; return 1; }
