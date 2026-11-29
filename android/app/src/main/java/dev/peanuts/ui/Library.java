@@ -88,8 +88,9 @@ public final class Library {
     private static boolean catalogFetched, everScanned;
     /** Whether this process scanned the folders once: before that the library has no game that is not in upstream's list (PackImportUi waits for it) */
     static boolean scannedOnce() { return everScanned; }
-    private static final Map<String, Bitmap> icons = new HashMap<>();
-    private static final Set<String> listed = new HashSet<>();   // launch paths handed to upstream's list already (Upstream.addToList), so a failing add is not retried every refresh
+    // icons, listed and canon are shared by the main thread and the scan threads (two scans can overlap after the activity is made anew)
+    private static final Map<String, Bitmap> icons = Collections.synchronizedMap(new HashMap<>());   // synchronized, not concurrent: a get with a null title ID stays a miss
+    private static final Set<String> listed = java.util.concurrent.ConcurrentHashMap.newKeySet();   // launch paths handed to upstream's list already (Upstream.addToList), so a failing add is not retried every refresh
     /**
      * Owner request round 3, hide-only since round 4: upstream's Game list entries this build leaves out of {@link #rows()} — never
      * deleted, never any permission revoked — either because their volume is not mounted right now (removable storage unplugged: hidden at once), or
@@ -667,7 +668,7 @@ public final class Library {
         }
     }
 
-    private static final Map<String, String> canon = new HashMap<>();   // path → canonical path (a render compares every listed game with every scanned one)
+    private static final Map<String, String> canon = new java.util.concurrent.ConcurrentHashMap<>();   // path → canonical path (a render compares every listed game with every scanned one)
 
     private static String canonical(String p) {
         String c = canon.get(p);
