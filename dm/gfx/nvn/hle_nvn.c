@@ -618,7 +618,8 @@ NVN(nvnMemoryPoolGetBufferAddress, NVNbufferAddress, const NVNmemoryPool *p) {
 // textures into fresh IDs of a ring in its large pool (8,729 and up a few seconds in); with the table's capacity taken from the last pool alone, those all read as empty slots and the screen was black
 // The ranges: nvn_dpool.h
 // PEANUTS(upstream-candidate): small pools, table limits and least-recently-used slots (nvn_dpool.h). The tables' limits, which hold for small pools only: the texture IDs
-// the host's texture registry holds (NVN_DPOOL_TEX_IDS = vka_treg.h TREG_PAGES * TREG_PAGE), the sampler IDs the sampler table holds (vka_tex.c mtl_reg_samp)
+// the host's texture registry holds (NVN_DPOOL_TEX_IDS = vka_treg.h TREG_PAGES * TREG_PAGE), 16,384 sampler IDs (the sampler table's size before it held 32,768,
+// vka_tex.c mtl_reg_samp: kept on purpose, so small sampler pools recycle as before; large pools always get a range at the table's end and use up to 32,768)
 static nvn_dpool_tab g_tpt = {.limit = NVN_DPOOL_TEX_IDS}, g_spt = {.limit = 4096 * 4};
 static pthread_mutex_t g_dpool_mu = PTHREAD_MUTEX_INITIALIZER;
 static int pow10_hit(int k) { int p = 1; while (p < k && p < 1000000000 / 10) p *= 10; return k == p; }   // said at 1, 10, 100, ... times: a line per call buries the log
