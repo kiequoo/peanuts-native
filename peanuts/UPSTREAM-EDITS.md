@@ -4252,3 +4252,13 @@ A mod made for an add-on (its files in a folder named after the add-on's title I
 | `docs/env_switches.tsv` | 1 | the `DM_AOC_OVERLAY_<n>` row | `[PEANUTS]` in the row |
 
 Peanuts-owned, no marker needed: `dev.peanuts.mods.ModImporter`, `ModStore`, `ModRuntime`, `dev.peanuts.settings.ModsSection` (the row says "DLC 2 files"), `peanuts/tests/test_mod_importer.py`, `peanuts/docs/FAQ.md`. Not run: the host test (the host builds for Apple platforms and Android arm64 only) and a device run with a real add-on mod.
+
+## Dead Cells on Android: the game note, Fast Prepare and zip_store (2026-11-28)
+
+The profile (`0100646009FBE000`, 1.25.0) from Banana Native, run on a Retroid Pocket Flip 2 (Turnip; its Qualcomm driver fails readiness) and an AYN Odin 2 (Qualcomm and Turnip). No `readiness.tsv` and no release-list rows: the maintainer adds those after their own device runs (`peanuts/docs/CONTRIBUTING.md`, "A new-game pull request").
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/games/0100646009FBE000/README.md` | 1 | "Tested on Android" (with frame rate, memory and Fast Prepare); the Mac's unconfirmed kill marked resolved on Android; two Open items for Android | `PEANUTS begin`/`end`, `<!-- PEANUTS -->` |
+| `dm/games/0100646009FBE000/game.tsv` | 1 | `zip_store .pak` (was `.pak:.metallib`): Android reads no `.metallib` | `# PEANUTS:` on the line above |
+| `dm/games/0100646009FBE000/shader_files.tsv` | new | written by a full `shader_split.py` run with `DM_SPLIT_FILES`: `res1.pak` | `# PEANUTS:` on its second line (build and version) |
