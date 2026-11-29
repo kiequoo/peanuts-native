@@ -4098,3 +4098,19 @@ PICROSS S4 to S9 (SDK 13.3.2, Unity 2019.4) ask at boot how much the earlier PIC
 |---|---|---|---|
 | `dm/host/hle_offline.c` | 1 | `nn::pdm::QueryApplicationPlayStatistics(ApplicationPlayStatistics*, const ApplicationId*, int)`: zeroed entries for each id, returns their count | `PEANUTS` in its comment |
 | `docs/reference/services.md` | 1 | an Also line under Account, friends, play data and Nintendo Account calls: the overload, the PICROSS crash and the hook | `<!-- PEANUTS -->` at the line's end |
+
+## A game's own FATAL text no longer keeps the log over the picture (2026-11-28)
+
+`GameActivity.tail` kept the last log lines over the game for the whole run once the log's tail contained `FATAL` anywhere. Games' own log output reaches
+the log as `[game] <text>` (`hle_sdk16.c`), and Dead Cells (`0100646009FBE000`) prints `FATAL : Could not read save file.` on every first start, before it
+makes its save: on the Retroid Pocket Flip 2 (Turnip T30) and the AYN Odin 2 (its Qualcomm driver) the log stayed over the picture for that whole run, and went away from the
+second start on. A `FATAL` now counts only on a line that is not the game's; a crash report (`CRASH sig=`) always counts.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `android/app/src/main/java/dev/nxnative/android/LogDigest.java` | 1 | `runFailed(String)` (new): the test, line by line | `PEANUTS(upstream-candidate) begin`/`end` |
+| `android/app/src/main/java/dev/nxnative/android/GameActivity.java` | 1 | `tail` calls `LogDigest.runFailed` | `PEANUTS(upstream-candidate)` |
+| `android/app/src/jvmtest/java/dev/nxnative/android/LogDigestJvmTest.java` | 1 | the `failed` command | `PEANUTS(upstream-candidate)` |
+| `dm/tools/tests/test_android_logdigest.py` | 1 | `test_game_fatal_text_is_not_a_failure`: a game's FATAL line, the host's `[dm] FATAL`, the packer's `FATAL open`, a crash report | `PEANUTS(upstream-candidate) begin`/`end` |
+
+Upstream candidate: Banana Native's `GameActivity.tail` has the same test.
