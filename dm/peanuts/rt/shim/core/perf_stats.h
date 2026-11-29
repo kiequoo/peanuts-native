@@ -21,7 +21,6 @@ public:
         const auto t = PnShim::ReadPerfTotals();
         return {t.game_frames, t.system_frames, std::chrono::nanoseconds{t.frametime_ns}};
     }
-    Totals totals{};
 };
 
 } // namespace Core

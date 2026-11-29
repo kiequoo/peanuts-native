@@ -190,7 +190,8 @@ typedef struct PnRtConfig {
 } PnRtConfig;
 
 /// Creates a runtime for `config`. NULL when the package has no usable manifest for the title
-/// (the reason is logged). The returned object owns copies of everything in `config`.
+/// (the reason is logged). `config` need not outlive this call: its callback tables are copied and its strings and files
+/// are read here. The user pointers inside it must stay valid until pn_rt_destroy.
 PnRt* pn_rt_create(const PnRtConfig* config);
 void pn_rt_destroy(PnRt* rt);
 
