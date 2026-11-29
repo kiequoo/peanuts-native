@@ -70,7 +70,6 @@ static void tables_init(void) {
 void nx_aes_test_portable(int on) { tables_init(); backend = on ? 0 : backend_found; }
 #endif
 const char *nx_aes_backend(void) { tables_init(); return backend == 1 ? "aesni" : backend == 2 ? "armv8" : "portable"; }
-const char *nx_sha_backend(void) { tables_init(); return sha_backend == 1 ? "sha-ni" : sha_backend == 2 ? "armv8" : "portable"; }
 
 // ---- portable cipher
 static void add_round_key(uint8_t s[16], const uint8_t k[16]) { for (int i = 0; i < 16; i++) s[i] ^= k[i]; }
