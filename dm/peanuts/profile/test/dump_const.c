@@ -92,6 +92,7 @@ int main(void) {
     printf("place_join_mb=%d\n", (int)DM_GAME_PLACE_JOIN_MB);
     printf("push_desc_qcom_old_off=%d\n", (int)DM_GAME_PUSH_DESC_QCOM_OLD_OFF);
     printf("tex_pool_range=%d\n", (int)DM_GAME_TEX_POOL_RANGE);   // PEANUTS
+    printf("avc_low_latency=%d\n", (int)DM_GAME_AVC_LOW_LATENCY);   // PEANUTS
     { static const int q[4] = DM_GAME_RENDER_QUALITY; printf("render_quality=%d,%d,%d,%d\n", q[0], q[1], q[2], q[3]); }
     printf("nrender_cfg=%d\n", (int)DM_GAME_NRENDER_CFG);
     { static const struct { const char *build; unsigned long long table; unsigned n, stride, out_off, ren_off, sz[8][4], ow, oh, mw, mh, min; } r[] = DM_GAME_RENDER_CFG;

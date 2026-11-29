@@ -4,7 +4,7 @@
 
 - Upstream candidate: Vulkan cubemap view recovery for six-face textures registered with a single cube layer. Opt-in via DM_VK_CUBE_VIEW_FIX; verified in Bayonetta on Qualcomm System Driver and TurnipZ 0.3.0. Its rows: `docs/env_switches.tsv`, `docs/advanced_settings.tsv` (developer).
 
-- Upstream candidate: an Android H.264 movie whose output order is its decode order (pic_order_cnt_type 2 or Baseline) is decoded by MediaCodec in low latency, and each packet waits for its picture, so the last picture reaches a player that sends no end of stream (`avc_sps_in_order`, `dm/host/plat/movie_avc_android.c`). Donkey Kong Country Returns HD only (`LOW_LATENCY_GAME`) until other games' movies are checked.
+- Upstream candidate: an Android H.264 movie whose output order is its decode order (pic_order_cnt_type 2 or Baseline) is decoded by MediaCodec in low latency, and each packet waits for its picture, so the last picture reaches a player that sends no end of stream (`avc_sps_in_order`, `dm/host/plat/movie_avc_android.c`). Only for a profile with `avc_low_latency on` (Donkey Kong Country Returns HD), off for every other game until its movies are checked; the key is wired as `tex_pool_range` is (`dm/games/game.py`, `dm/peanuts/profile/`: `AVC_LOW_LATENCY` scalar, `avc_low_latency` u32 appended to the layout), with its `SWITCH_BINDING` entry in `dm/tools/docs_patches.py` and its row in `dm/games/README.md`.
 
 - Upstream candidate: Vulkan direct texture and sampler bindings resolve against the executing queue’s descriptor pools. The CPU registry retains sparse texture IDs beyond one full pool without enlarging GPU tables. Trails through Daybreak II rotates three such pools.
 
