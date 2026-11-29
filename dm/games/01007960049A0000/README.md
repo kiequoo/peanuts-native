@@ -42,6 +42,8 @@ The work folder's `run/route.sh <run> [secs]` boots on a fresh save and presses 
 - Not checked: 13 Sentinels and Catherine: Full Body's CPKs with the new reader (no files on the drives), and the clear fix in other games beyond the unit tests.
 - AGENTS.md still calls Mario Kart 8 Deluxe's SDK 4.4.0 "the oldest SDK so far"; this game's SDK 3.6.0 is older.
 
+<!-- PEANUTS begin: Bayonetta 2 Android support -->
+
 ## Android
 
 ### Status
@@ -58,7 +60,7 @@ for the tested gameplay.
 - TurnipZ 0.3.0
 - Game-owned frame pacing
 
-Performance from a 100-frame gameplay capture:
+Initial performance sample (100 frames, not a sustained benchmark):
 
 | Metric | Result |
 | --- | ---: |
@@ -67,7 +69,26 @@ Performance from a 100-frame gameplay capture:
 | Slowest frame | 24.26 ms |
 | Median GPU time | 2.06 ms |
 
-Gameplay was reported smooth by the tester.
+Extended validation on Chapter 1, including combat:
+
+| Metric | Existing cache | Fresh cache |
+| --- | ---: | ---: |
+| Runtime duration | 12m 28s | 5m 20s |
+| Median sampled FPS | 59.9 | 59.9 |
+| Mean sampled FPS | 52.68 | 54.35 |
+| Recorded frames | 38,553 | 17,100 |
+| Pipeline creation failures | 0 | 0 |
+
+The tester reported approximately 10 minutes of smooth
+Chapter 1 gameplay without crashes or visible rendering issues.
+
+The fresh-cache run was performed after deleting the title's
+temporary cache directory and verifying its absence.
+Runtime logs and pipeline keys were collected from both runs.
+
+The fresh-cache log records skipped draws while asynchronous
+pipelines were being compiled. Locked 60 fps and stutter-free
+first-run gameplay are not claimed.
 
 ### Builds
 
@@ -78,7 +99,7 @@ Gameplay was reported smooth by the tester.
 
 ### Fast Prepare
 
-Native Termux targeted shader split completed in 5.446 seconds.
+Preliminary native Termux targeted shader split completed in 5.446 seconds.
 
 - RomFS files scanned: 1 of 1,643.
 - CPK entries selected: 3 of 1,580.
@@ -92,6 +113,8 @@ Native Termux targeted shader split completed in 5.446 seconds.
 - The Qualcomm system Vulkan driver encountered a SIGSEGV
   in the vk-enc thread. The root cause remains unconfirmed.
 - Quantitative game-speed measurement is pending.
-- Fresh-cache validation and a new full-versus-targeted
-  timing comparison remain unverified.
-- Extended gameplay and memory measurements are pending.
+- Full-versus-targeted timing comparison and formal Fast Prepare
+  validation remain pending.
+- Extended memory measurements and later chapters remain untested.
+
+<!-- PEANUTS end -->
