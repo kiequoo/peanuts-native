@@ -37,6 +37,7 @@ Nothing new: the CPK reader and the two rendering fixes made for [Bayonetta 2](.
 
 - Nothing known.
 
+<!-- PEANUTS begin: Bayonetta Android support -->
 ## Android
 
 ### Status
@@ -50,6 +51,11 @@ Nothing new: the CPK reader and the two rendering fixes made for [Bayonetta 2](.
   the Android game settings.
 - The game retains its original pacing. No game code or
   FPSLocker patches are added.
+
+- Additional fresh-cache testing covered Chapter 1 combat, approximately five minutes per driver. Both drivers achieved a sampled median of 60 fps, with occasional drops.
+- Qualcomm: 189 pipeline keys, 15442 frames recorded.
+- TurnipZ: 230 pipeline keys, 15403 frames recorded.
+- Separate runtime logs and pipeline keys are attached in the PR evidence archive.
 
 ### Tested on
 
@@ -102,3 +108,4 @@ DM_VK_CUBE_VIEW_FIX=1 through Extra Environment.
   remains outstanding.
 - Source-only contribution; release-list inclusion is
   left to the maintainers.
+<!-- PEANUTS end -->
