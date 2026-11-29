@@ -169,8 +169,6 @@ not edited (see table above).
 | `dm/games/0100276009872000/` (new, from nxnative's profile: `game.tsv`, `README.md`, and the shader tables) + its row in `dm/games/README.md` | marked (`game.tsv`, the note, the row); tables allow-listed in `peanuts/upstream-unmarked.txt` | could be: Banana Native has no profile for ŌKAMI HD |
 | `dm/tools/patch_nso.py` (`check_before_copy` table-base `adrp`/`add`) + `dm/tools/tests/test_jump_copies.py` | marked (`PEANUTS(upstream-candidate)`); `dm/tools/rewriter_equiv/patch_nso.py.aa0f78aee5ab` (the file after #654) allow-listed in `peanuts/upstream-unmarked.txt` | **yes** — fallback-only jump-table recognition fix (Crash Bandicoot N. Sane Trilogy) |
 | `dm/gfx/tools/shader_split.py` (`iga_entries` v12) + `dm/tools/tests/test_split_iga.py` | marked (`PEANUTS(upstream-candidate)`) | **yes** — accept Alchemy `igArchive` version 12 (Crash Bandicoot N. Sane Trilogy), byte-compatible with version 13 |
-
-| \dm/host/hle_audio.c\ (\h_au_Flush\) | marked \PEANUTS(upstream-candidate)\ | **yes** — \FlushAudioOutBuffers\ HLE hook releasing queued buffers only when stopped (SDK 8.2.0, Devil May Cry 3 Special Edition) |
 | `dm/host/hle_audio.c` (`h_au_Flush`) | marked (`PEANUTS(upstream-candidate)`) | **yes** — `FlushAudioOutBuffers` HLE hook releasing queued buffers only when stopped (SDK 8.2.0, Devil May Cry 3 Special Edition) |
 
 ## Generic host runtime-profile sites
