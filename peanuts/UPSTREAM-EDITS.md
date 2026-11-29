@@ -4262,3 +4262,17 @@ The profile (`0100646009FBE000`, 1.25.0) from Banana Native, run on a Retroid Po
 | `dm/games/0100646009FBE000/README.md` | 1 | "Tested on Android" (with frame rate, memory and Fast Prepare); the Mac's unconfirmed kill marked resolved on Android; two Open items for Android | `PEANUTS begin`/`end`, `<!-- PEANUTS -->` |
 | `dm/games/0100646009FBE000/game.tsv` | 1 | `zip_store .pak` (was `.pak:.metallib`): Android reads no `.metallib` | `# PEANUTS:` on the line above |
 | `dm/games/0100646009FBE000/shader_files.tsv` | new | written by a full `shader_split.py` run with `DM_SPLIT_FILES`: `res1.pak` | `# PEANUTS:` on its second line (build and version) |
+
+### EA BIG4 archives in the shader split, and SDK 3.4's longer compute control section (2026-11-29)
+
+`shader_split.py` reads EA's BIG4 archives by their table and only the members named `.big` or `.fxo`, through EASF and chunkzip, down to the GLSLC outputs of NXSHADER effects (FIFA 18: 330 shaders from `datax.big`). The Trails in the Sky rule for a compute output with a longer control section in its section header also takes one whose real code starts with a scheduling word (FIFA 18's `sh_irradiance_prefilter.cs`, SDK 3.4). [Reference](../docs/reference/shaders.md#nxshader-effects-in-ea-big4-archives-behind-easf-and-chunkzip).
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/gfx/tools/eabig.py` | new | BIG4 tables, chunkzip / chunzstd, EASF (the key found in `main`'s code, never stored) | Peanuts' own file (`# PEANUTS:` header) |
+| `dm/gfx/tools/shader_split.py` | 4 | `ea_big_shaders` / `ea_blob` and the `BIG4` case in `scan_file_in`; `DM_SPLIT_MAINS` in `main()`; `sched_word` and the widened Trails rule in `glslc_shaders` | `PEANUTS begin`/`end`, `PEANUTS`, `PEANUTS(upstream-candidate)` |
+| `dm/tools/tests/test_split_eabig.py` (new), `dm/tools/tests/test_unity_text_glslc.py` | new, 1 | the BIG4 / chunkzip test; the compute layout test's scheduling-word case | `PEANUTS` |
+| `docs/reference/shaders.md`, `docs/agents/symptoms.md` | 1 each | the entry and its symptom line | `<!-- PEANUTS -->` / generated |
+| `docs/env_switches.tsv`, `docs/advanced_settings.tsv` | 1, 1 | `DM_SPLIT_MAINS` rows (internal: `shader_split.py` sets it) | `[PEANUTS]` / Peanuts' row |
+
+Upstream candidate: yes (the reader is general; the widened rule changes only outputs whose rule-read code area begins inside the header's control section).
