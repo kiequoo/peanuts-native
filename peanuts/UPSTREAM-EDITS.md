@@ -5175,3 +5175,14 @@ Sets `tbuf_copy off` for Hogwarts Legacy (`0100F7E00C70E000`, update `1.0.5` / `
 | `dm/games/0100F7E00C70E000/README.md` | 1 | Hogsmeade 60 fps performance fix and measurements | `<!-- PEANUTS -->` |
 
 Upstream candidate: yes (per-game profile opt-in).
+
+### UE 4.20 FMallocBinned3 layout and NVN empty-pool command-segment reuse (2026-11-30)
+
+Adds the Unreal Engine 4.20 `FMallocBinned3` vtable layout (`GetDescriptiveName` at slot 17, without `TryMalloc` / `TryRealloc`) in `hle_uemalloc.c` and `ue_malloc.py`, and reuses originless empty-pool NVN command segments (`!org_lo && !org_hi`) once they are more than 8 frames old in `hle_nvn.c` (`hostseg_take`).
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/host/hle_uemalloc.c`, `dm/tools/ue_malloc.py` | 2, 1 | `UE4_20` vtable layout (slot 17) | `PEANUTS(upstream-candidate)` |
+| `dm/gfx/nvn/hle_nvn.c` | 1 | `hostseg_take` reuses originless segments older than 8 frames | `PEANUTS` |
+
+Upstream candidate: yes (general UE 4.20 allocator layout and NVN host-segment reuse).
