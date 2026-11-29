@@ -4388,3 +4388,13 @@ The PC builder decodes the game's Oodle pak shaders with the `unoodle` worker (`
 | `dm/games/010069C01AB82000/README.md` | 1 | section "Android (Peanuts Native)" | `<!-- PEANUTS -->` |
 
 Upstream candidate: no (Peanuts' Android status).
+
+## Hollow Knight on Android: the game note, Fast Prepare and zip_store (2026-11-29)
+
+The profile (`0100633007D48000`, 1.5.12620) from Banana Native, run on a Retroid Pocket Flip 2 (Turnip) and an AYN Odin 2 (Qualcomm and Turnip). No `readiness.tsv` and no release-list rows: the maintainer adds those after their own device runs (`peanuts/docs/CONTRIBUTING.md`, "A new-game pull request").
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/games/0100633007D48000/README.md` | 2 | "Tested on Android" (with frame rate, memory and Fast Prepare); the Mac's sound and input item marked checked on Android; an Open item for Android | `PEANUTS begin`/`end`, `<!-- PEANUTS -->` |
+| `dm/games/0100633007D48000/game.tsv` | 1 | `zip_store .dat:.mp4:.resource:.ress` (was with `:.metallib`): Android reads no `.metallib` | `# PEANUTS:` on the line above |
+| `dm/games/0100633007D48000/shader_files.tsv` | new | written by a full `shader_split.py` run with `DM_SPLIT_FILES`: 12 RomFS files | `# PEANUTS:` on its second line (build and version) |
