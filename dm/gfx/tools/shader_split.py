@@ -583,7 +583,7 @@ def glslc_shaders(d, label, need=True, skip=(), sink=None):
             if not st or check(label, st, ctl, code): continue
         elif st == 'cs' and not code.startswith(CS_MAGIC):
             # PEANUTS(upstream-candidate): Trails has a longer control section in the header; the shorter offset lands in constant data.
-            # FIFA 18 (SDK 3.4's GLSLC, sh_irradiance_prefilter.cs, the compute shader that bakes the spherical-harmonic lighting) too: 0x2408 by the section header, 0x2288 at
+            # PEANUTS: FIFA 18 (SDK 3.4's GLSLC, sh_irradiance_prefilter.cs, the compute shader that bakes the spherical-harmonic lighting) too: 0x2408 by the section header, 0x2288 at
             # +0x20, and the bytes after +0x20's length are float constants (±1.0) that pass as headerless compute code. Its real code is headerless as well (it starts with a
             # scheduling word, not CS_MAGIC), so a header control section that is longer than the rule's and starts with it also wins when the header's code starts with a
             # scheduling word (sched_word): the rule's code area then begins inside the control section. The game binds the header's code (key ad6448a83337e2ef; missing from
@@ -591,7 +591,7 @@ def glslc_shaders(d, label, need=True, skip=(), sink=None):
             sec = glslc_section(d, h, size)
             if sec and len(sec) == 1:
                 sc, sk = sec[0]
-                if (sk.startswith(CS_MAGIC) or len(sc) > len(ctl) and sched_word(sk)) and sc.startswith(ctl) and not check(label, st, sc, sk): ctl, code = sc, sk
+                if (sk.startswith(CS_MAGIC) or len(sc) > len(ctl) and sched_word(sk)) and sc.startswith(ctl) and not check(label, st, sc, sk): ctl, code = sc, sk   # PEANUTS: or a longer control section followed by a scheduling word (sched_word)
         out.append((f'{label}#GLSLC@{h:#x}', st, ctl, code))
     if not out and need: red(f'{label}: no GLSLC output')
     return out
