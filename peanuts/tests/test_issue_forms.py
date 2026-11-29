@@ -228,6 +228,20 @@ class IssueForms(unittest.TestCase):
             self.assertEqual(opts[0], f'{v} (the newest)', name)
             self.assertIn('test or development build', opts[-1], name)
 
+    def test_an_older_release_always_has_an_answer(self):
+        import tempfile
+        want = {'0.1.9': ['0.1.9 (the newest)', '0.1.8', '0.1.7', '0.1.6 or older'],
+                '0.2.0': ['0.2.0 (the newest)', '0.1.x or older'],
+                '0.2.1': ['0.2.1 (the newest)', '0.2.0', '0.1.x or older'],
+                '0.2.2': ['0.2.2 (the newest)', '0.2.1', '0.2.0', '0.1.x or older'],
+                '0.2.3': ['0.2.3 (the newest)', '0.2.2', '0.2.1', '0.2.0 or older'],
+                '1.0.0': ['1.0.0 (the newest)', '0.x or older']}
+        for v, opts in want.items():
+            with tempfile.TemporaryDirectory() as d:
+                (Path(d) / 'peanuts').mkdir()
+                (Path(d) / 'peanuts/VERSION').write_text(v + '\n', encoding='utf-8')
+                self.assertEqual(forms_mod.versions(Path(d))[:-1], opts, v)
+
     def test_the_problem_forms_ask_the_device_alike(self):
         first = self.forms[PROBLEM_FORMS[0]]
         for name in PROBLEM_FORMS[1:]:

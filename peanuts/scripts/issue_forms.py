@@ -48,12 +48,16 @@ def current(root=ROOT):
 
 def versions(root=ROOT):
     """The release options: the newest (peanuts/VERSION) and the two before it, then older ones and test builds"""
-    v = (root / 'peanuts/VERSION').read_text(encoding='utf-8').strip()
+    v = current(root)
     major, minor, patch = (int(x) for x in v.split('.'))
     out = [f'{v} (the newest)']
     out += [f'{major}.{minor}.{p}' for p in range(patch - 1, max(patch - 3, -1), -1)]
     if patch - 3 >= 0:
         out.append(f'{major}.{minor}.{patch - 3} or older')
+    elif minor > 0:   # early in a minor: the previous minor's releases still need an answer
+        out.append(f'{major}.{minor - 1}.x or older')
+    elif major > 0:
+        out.append(f'{major - 1}.x or older')
     out.append('A test or development build (say which in "Anything else")')
     return out
 
