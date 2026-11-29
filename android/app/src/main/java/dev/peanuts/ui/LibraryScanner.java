@@ -511,7 +511,12 @@ final class LibraryScanner {
         try {
             JSONObject o = new JSONObject();
             for (Map.Entry<String, JSONArray> e : cache.entrySet()) if (new File(e.getKey().substring(0, e.getKey().indexOf('|'))).isFile()) o.put(e.getKey(), e.getValue());   // entries of files that are gone fall out
-            Files.write(cacheFile().toPath(), o.toString().getBytes(StandardCharsets.UTF_8));
+            // a temp file of its own, then a rename over the cache: a scanner reading at the same time, another one saving, or a kill mid-write never sees half a file
+            File tmp = File.createTempFile("library-cache", ".tmp", ctx.getFilesDir());
+            try {
+                Files.write(tmp.toPath(), o.toString().getBytes(StandardCharsets.UTF_8));
+                Files.move(tmp.toPath(), cacheFile().toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING, java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+            } finally { tmp.delete(); }
         } catch (Exception e) { Log.w("peanuts", "library cache: " + e); }
         cacheDirty = false;
     }
