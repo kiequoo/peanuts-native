@@ -52,7 +52,6 @@ for dex in sorted(glob.glob(tmp + '/classes*.dex')):
         if cls not in classes:
             hits.setdefault(('?', cls, key), set()).add(cur); continue
         s = since(cls, kind, key)
-        if s is None and kind == 'm' and name == '<init>': s = since(cls, kind, key)
         if s is None: hits.setdefault(('?', cls, key), set()).add(cur)
         elif s > minsdk: hits.setdefault((s, cls, key), set()).add(cur)
 print('%d platform references checked against API %d' % (nref, minsdk))
