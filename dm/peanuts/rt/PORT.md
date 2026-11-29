@@ -322,7 +322,7 @@ marker" stopped being true on 2026-11-14 (made true again in R8).*
 |---|---|
 | common/common_types.h | u8..u64, s8..s64, f32/f64, u128, VAddr |
 | common/logging.h | LOG_* macros -> `Common::Log::FmtLogMessage` over `std::vformat`; one sink function pointer (`SetSink`, default stderr + `__android_log_print` on Android); `Level`/`Class` enums; enum formatter |
-| fmt/format.h, fmt/ranges.h | `fmt::format` = `std::format` (only `fmt::format` is used: 40 sites, literal format strings) |
+| fmt/format.h | `fmt::format` = `std::format` (only `fmt::format` is used: 40 sites, literal format strings) |
 | common/settings.h | `Settings::values.disabled_addons` (empty map), `IsNceEnabled()` = true (so the runtime disables the BRK guest bridge exactly as under Eden NCE) |
 | common/hex_util.h | HexToString / HexStringToVector |
 | common/cityhash.h | `CityHash64` as FNV-1a + finaliser (content hash only; not CityHash-compatible, nothing persisted depends on it) |
