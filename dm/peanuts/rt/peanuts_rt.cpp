@@ -474,12 +474,14 @@ size_t pn_rt_status(PnRt* rt, char* buf, size_t n) {
     if (buf == nullptr || n == 0) {
         return 0;
     }
+    int len;
     if (rt == nullptr) {
-        return static_cast<size_t>(std::snprintf(buf, n, "no runtime"));
+        len = std::snprintf(buf, n, "no runtime");
+    } else {
+        // The line the tick thread left (RefreshStatus): nothing of the runtime is read here
+        std::scoped_lock lock{rt->status_mutex};
+        len = std::snprintf(buf, n, "%s", rt->status.c_str());
     }
-    // The line the tick thread left (RefreshStatus): nothing of the runtime is read here
-    std::scoped_lock lock{rt->status_mutex};
-    const int len = std::snprintf(buf, n, "%s", rt->status.c_str());
     return len < 0 ? 0 : std::min(static_cast<size_t>(len), n - 1);
 }
 

@@ -850,8 +850,12 @@ void TestPatternPoints(const std::filesystem::path& tmp) {
             Ticks(rt, 1, 10);
         }
         CHECK(std::strstr(status, " frames=0 ") == nullptr && std::strstr(status, " frames=") != nullptr);
+        char tiny[8];
+        CHECK(pn_rt_status(rt, tiny, sizeof tiny) == 7 && std::strlen(tiny) == 7); // truncated, and the length says so
         pn_rt_destroy(rt);
     }
+    char tiny[8];
+    CHECK(pn_rt_status(nullptr, tiny, sizeof tiny) == 7 && std::strcmp(tiny, "no runt") == 0); // "no runtime", truncated
     const auto found = [](const char* what) { return g_rt_log.find(what) != std::string::npos; };
     CHECK(found("pattern (8 bytes, index 0) found at main+100000"));  // p0
     CHECK(found("pattern (8 bytes, index 0) found at main+100010"));  // p1: same bytes, its own offset
