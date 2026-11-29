@@ -235,7 +235,7 @@ int main(void) {
     assert(fpw_apply(&r,base,15,read_guest,write_guest)==1);memcpy(&count,mem+0x200,4);assert(count==3);
     assert(fpw_apply(&r,base,30,read_guest,write_guest)==1);memcpy(&count,mem+0x200,4);assert(count==1);
     assert(fpw_apply(&r,base,60,read_guest,write_guest)==1);memcpy(&count,mem+0x200,4);assert(count==0);
-    const char *clock ="9fe60a212cff9b9a3656ab63d4f882e5,time_ratio_f32,%0x0,1,30:2;"
+    const char *clock = "9fe60a212cff9b9a3656ab63d4f882e5,time_ratio_f32,%0x0,1,30:2;"
                         "9fe60a212cff9b9a3656ab63d4f882e5,target_scaled_f32,%0x8,1,30:100;"
                         "9fe60a212cff9b9a3656ab63d4f882e5,flag_cap_u8,%0x10,1,0:30";
     assert(fpw_parse(clock,bid,&r)==3);mem[0x810]=1;
