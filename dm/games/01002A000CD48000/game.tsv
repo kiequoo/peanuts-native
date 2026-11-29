@@ -6,6 +6,8 @@ program_id	01002A000CD48000
 
 # ---- App ----
 name	Resident Evil 6
+ipa	ResidentEvil6.ipa
+app_category	public.app-category.games
 
 # ---- Versions ----
 build	v131072	2.0.0	main=061d2a06cd700785e987c42ce2d72231	subsdk0=b9c00c0216af9b5b7f958ddbd25271c8	sdk=b2872a7bcc589969fb7afb8e372414e4
