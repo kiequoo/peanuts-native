@@ -616,9 +616,7 @@ public final class GameSheet {
         }, "peanuts-shortcut").start();
     }
 
-    /** The keys landed (Add keys…): Build comes on if firmware fonts are there too. NOTE for the owner of LibrarySettings.java (not touched here): only
-     *  copyKeys calls this today; extractFonts does not call it after "Choose firmware…" lands fonts, so a sheet already open needs closing and reopening
-     *  to notice new fonts. Calling this from extractFonts's UI.post the same way keysLanded does would close that gap. */
+    /** Keys or firmware landed (LibrarySettings.keysLanded, fontsLanded): Build comes on once both are there */
     void keysChanged() { render(); }
 
     private void saveDlc() {
