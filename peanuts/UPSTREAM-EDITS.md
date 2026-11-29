@@ -3938,3 +3938,4 @@ Real-time cutscenes ran at twice their speed at the 60 cap: the scene's timeline
 | `dm/games/01002B00111A2000/patches.py` | 3 | `frame_step`: the clock stub's tick count (state +0x18 / +0x1c); the frame task's step flag (+0x14 / +0x15); the frame advance and frames-left stubs at `main+0x857d7c` and `main+0x857da0` | `PEANUTS` |
 | `dm/games/01002B00111A2000/README.md` | 1 | the note's Android section | `PEANUTS` |
 | `dm/tools/tests/test_aoc_fps.py` | 1 | the tick count, the step flag and the frame advance run on ARM64 | `PEANUTS` |
+| `dm/games/01002B00111A2000/game.tsv`, `README.md` | 1, 1 | the stubs' vsync counter (+0x30) now follows wall time, so the 0.99 / 1.00 speed readings predate the measured step and the host's speed line is no check; the note's Open check is a cutscene's subtitle and voice timing and a walk check (landing fix-up) | `PEANUTS` |

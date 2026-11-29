@@ -53,6 +53,7 @@ fps_target	60
 fps_hold	off
 # PEANUTS: Android offers Game owned, 30 and 60 only: the frame step takes DM_FPS_TARGET 0, 30 or 60 (20 and 15 fell back to the game's own 30). Thor, Turnip:
 # the stubs' vsync counter gave game speed 0.99 at the 60 cap (59.5 updates a second while battle presents ran 46-56 fps) and 1.00 at the 30 cap
+# PEANUTS: measured before the clock stub stepped by the measured time (2026-11-25); that counter now follows wall time and reads about 1.00 by construction, so it is no speed check
 fps_limit	60
 fps_modes	30,60
 # KTGL binds whole mesh pools (up to ~590,000 vertices) and its soldiers' Half2 / Short2 attributes feed integer shader inputs, which the replay converts on the CPU:
