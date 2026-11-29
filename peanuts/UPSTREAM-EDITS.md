@@ -4832,3 +4832,20 @@ lists in the Peanuts overlay, so `Ui`, `PUi` and `MainActivity` read them as bef
 | `android/app/src/main/java/dev/nxnative/android/BananaBackgroundView.java` | 3 | `onDraw`'s first line `Backdrop.draw`, `running()`'s `&& Backdrop.moves(this)`, `popAt`'s first line `Backdrop.taps` | `// PEANUTS` at each line's end |
 | `android/app/src/main/AndroidManifest.xml` | 2 | the `ThemePage` activity line; one block of three `ThemeStart` providers (launcher, `:game`, `:readiness`) | `<!-- PEANUTS ... -->` |
 | `android/app/src/main/java/dev/nxnative/android/PadFocus.java` | 1 | `watch()` adds its focus watcher through `dev.peanuts.ui.FocusFrame.watch`, which takes off the one an earlier activity left on the same window. Choosing a theme makes Home again (`Activity.recreate`) and Android keeps the window, so the decor held two watchers; each put back the foreground it found, the second found the first one's frame, and every view the focus passed kept a white frame (found on the Thor). Android's dark mode switch makes Home again too, likely the same way (not checked) | trailing `// PEANUTS: ...` |
+
+## Companions without a second screen: a TV either way, and the in-game menu (2026-11-29, #1013)
+
+A game's companion only loaded on a device with a second screen of its own: elsewhere its Second screen was Off by default and the build did not even install it.
+Now it installs and loads on every device. A second screen shows it as before; while Play on the TV has the game on a TV, the device's own screen shows it instead
+of going black, as #774 asks (its AYN Odin 2 kept Home in front of the companion with Second screen On: not reproduced here); Settings › TV and monitors has a third choice, Companion on the TV, which keeps the game on the device and puts the companion on a TV or
+monitor (#1087); on a device with one screen the in-game menu has a Companion row that opens the page over the game until Back or B. The game runs on behind it:
+the companion runtime only ticks while the game does (`dm/peanuts/peanuts.c` `rt_thread`), so a page over a paused game would stand still.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `android/app/src/main/java/dev/nxnative/android/GameActivity.java` | 0 | the `Companion.env` hook's comment: Off is no longer the default without a second display | trailing `// PEANUTS: ...` |
+| `android/app/src/main/java/dev/nxnative/android/InGamePanel.java` | 3 | `attach`: the Companion row after Pause when `Companion.inMenu`; its field; `reset` clears it | `// PEANUTS` |
+
+Peanuts' own: `dev.peanuts.Companion` (`companionDisplay`, `inMenu`, `notHere`, `openHere`), `CompanionDialog` (new), `PeanutsPrefs` (`tvCompanion`, `installCompanion`'s
+default), `settings.CompanionSection` (the default and the row's text), `ui.LibrarySettings`, `ui.SettingsHelp`.
+Tests: `peanuts/tests/test_tv_screens.py`, `peanuts/tests/test_ingame_menus.py`. Upstream candidate: no (it is Peanuts' companion).
