@@ -599,6 +599,14 @@ static void host_free_span(uint64_t addr, uint64_t *base, uint64_t *size, uint64
 // trampolines through it and unmaps it; its JIT pools keep theirs. The view shares the module's pages (plat_mem_alias_at: in such a run the module arena is a memfd,
 // loader.c), so the game's own mapping stays read + execute. A view of main's text is kept as it was, and the hook guard compares (hle_hooks.c) at unmap and after each
 // module's init (svc_hook_views_check): an older exlaunch keeps one view of all of main's text for the whole run and writes every hook through it
+// A view's destination must not cover the guest heap or a module (and the stand-in rtld): MAP_FIXED replaces whatever is there. The region checks already keep it out of the heap, this is the second line
+static int view_hits_live(uint64_t dst, uint64_t size) {
+    uint64_t e = dst + size;
+    if (g_heap && dst < (uint64_t)(uintptr_t)g_heap + g_heap_cap && (uint64_t)(uintptr_t)g_heap < e) return 1;
+    for (int i = 0; i < g_nmod; i++) if (g_mod[i].base && dst < (uint64_t)(uintptr_t)g_mod[i].base + g_mod[i].size && (uint64_t)(uintptr_t)g_mod[i].base < e) return 1;
+    if (g_rtld && dst < (uint64_t)(uintptr_t)g_rtld + 3 * RTLD_PAGE && (uint64_t)(uintptr_t)g_rtld < e) return 1;
+    return 0;
+}
 static uint32_t process_view(int num, uint64_t *regs) {
     uint64_t dst = regs[0], src = regs[2], size = regs[3], pg = (uint64_t)getpagesize();
     if ((uint32_t)regs[1] != 0xFFFF8001) return 0xE401;   // InvalidHandle: the host is one process (GetInfo 65001 hands out the pseudo handle)
@@ -611,6 +619,7 @@ static uint32_t process_view(int num, uint64_t *regs) {
     if (num == 0x74) {
         if (!memory_contains((uintptr_t)g_as, (uint64_t)(g_alias - g_as), dst, size) && !memory_contains((uintptr_t)g_stack, g_stack_cap, dst, size)) r = 0xDC01;
         else if (map_find(dst, size) || pmap_find(dst, size)) r = 0xD401;
+        else if (view_hits_live(dst, size)) { r = 0xD401; snprintf(why, sizeof why, "the destination overlaps the guest heap, a module or the stand-in rtld"); }   // MAP_FIXED would replace live pages
         else if (g_npmap == MAX_PMAP) { r = 0xCE01; snprintf(why, sizeof why, "%d views already", MAX_PMAP); }
         else if ((dst | src | size) & (pg - 1)) { r = 0xD401; snprintf(why, sizeof why, "host pages are %#llx bytes and exlaunch's 4 KiB views cannot be mapped: hook modules need a 4 KiB-page device", (unsigned long long)pg); }
         else if (plat_mem_alias_at((void *)(uintptr_t)dst, (void *)(uintptr_t)src, size)) {
@@ -658,8 +667,9 @@ void svc_hook_views_check(void) {
     }
     pthread_mutex_unlock(&g_map_lock);
 }
-// svcSetProcessMemoryPermission on this process, in a run with a hook module: a mod's code memory made executable or back, only inside a module the loader mapped and never
-// writable and executable at once
+// svcSetProcessMemoryPermission on this process, in a run with a hook module: the hook module's own code memory (exlaunch's JIT pool lives in its subsdk9) made executable or back,
+// only inside that module (module_t.hook, set by the loader) and never writable and executable at once. Main's and the game's other modules are refused: exlaunch writes main only
+// through a view (process_view), where the hook guard sees it
 static uint32_t process_perm(uint64_t *regs) {
     uint64_t addr = regs[1], size = regs[2], perm = regs[3], pg = (uint64_t)getpagesize();
     if ((uint32_t)regs[0] != 0xFFFF8001) return 0xE401;
@@ -668,6 +678,7 @@ static uint32_t process_perm(uint64_t *regs) {
     if (perm != 1 && perm != 3 && perm != 5) return 0xD801;   // InvalidNewMemoryPermission
     module_t *m = module_of((void *)(uintptr_t)addr);
     if (!m || m->nro || !memory_contains((uintptr_t)m->base, m->size, addr, size) || ((addr | size) & (pg - 1))) return 0xD401;
+    if (!m->hook) { static _Atomic int nr; if (atomic_fetch_add(&nr, 1) < 8) LOG("[RED] SetProcessMemoryPermission %s+%#llx refused: only the hook module's own pages change protection", m->name, (unsigned long long)(addr - (uintptr_t)m->base)); return 0xD401; }   // main's text stays as the loader sealed it
     if (mprotect((void *)(uintptr_t)addr, size, PROT_READ | (perm & 2 ? PROT_WRITE : 0) | (perm & 4 ? PROT_EXEC : 0))) return 0xD401;
     if (perm & 4) plat_icache_invalidate((void *)(uintptr_t)addr, size);
     LOG("SetProcessMemoryPermission %s+%#llx +%#llx %s", m->name, (unsigned long long)(addr - (uintptr_t)m->base), (unsigned long long)size, perm == 5 ? "r-x" : perm == 3 ? "rw-" : "r--");
@@ -919,7 +930,8 @@ uint64_t svc_dispatch(int num, uint64_t *regs, uint64_t orig_addr) {
     }
     // PEANUTS(upstream-candidate): GetSystemTick: the tick in x0, as Horizon and libnx's svcGetSystemTick have it (no Result). x0 used to be 0 (the SDK reads cntpct_el0 instead, a gate):
     // a hook module's libnx seeds its random from this svc, so every pick of free address space was the same one, and its retry loop never ended (exlaunch)
-    case 0x1E: guest_clock_read_wait(); regs[0] = regs[1] = guest_ticks(); return 0;
+    // PEANUTS: gated by g_hook_pack: every other run keeps x0 = 0 (Result) and the tick in x1, as before
+    case 0x1E: guest_clock_read_wait(); regs[1] = guest_ticks(); regs[0] = g_hook_pack ? regs[1] : 0; return 0;
     case 0x27: {  // OutputDebugString(str, len)
         if (g_flag.dbg) fprintf(stderr, "[guest] %.*s\n", (int)regs[1], (char *)regs[0]);
         regs[0] = 0; return 0;
@@ -972,7 +984,8 @@ uint64_t svc_dispatch(int num, uint64_t *regs, uint64_t orig_addr) {
         case I_RemoteAddr: case I_RemoteSize: case I_RemoteUsage0: case I_RemoteUsage1: v = 0; break;
         // PEANUTS: Mesosphere's handle of the current process (65001, InfoType_MesosphereCurrentProcess; 65000 is its meta info): the pseudo handle, as the host is one process.
         // exlaunch passes it to svcMapProcessMemory; answered 0, every view it asked for was refused as an invalid handle
-        case 65001: v = 0xFFFF8001; break;
+        case 65001: if (g_hook_pack) { v = 0xFFFF8001; break; }   // a run without a hook module: unknown, as before
+            __attribute__((fallthrough));
         default: { static uint8_t seen[64]; if (id < 64 && !seen[id]) { seen[id] = 1; LOG("[RED] svc GetInfo: unknown info type %llu (answered 0)", (unsigned long long)id); } v = 0; break; }
         }
         regs[0] = 0; regs[1] = v; return 0;

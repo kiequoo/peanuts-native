@@ -94,6 +94,7 @@ int main(int argc, char **argv) {
         if (load(dir)) return 1;
         if (refuse) CHECK(!g_hook_pack && !g_rtld && shared_asked == 1 && g_arena && !g_arena_shared, "the device refuses shared memory: a plain run with the private arena");
         else CHECK(!!g_hook_pack == added && !!g_rtld == added, "subsdk9 from a mod, the profile %s one: %s", added ? "has none of its own, not" : "has its own", added ? "a hook module" : "not a hook module");
+        if (added) CHECK(!g_mod[0].hook && g_mod[1].hook, "only the hook module may change its own protection (svcSetProcessMemoryPermission), never main");   // PEANUTS
         return failed != 0;
     }
     if (argc > 2 && !strcmp(argv[2], "hook")) {   // PEANUTS: the child: the pack with a hook module
@@ -102,6 +103,7 @@ int main(int argc, char **argv) {
         snprintf(p, sizeof p, "%s/sdk.patched.bin", dir); assert((f = fopen(p, "r+b")) && !fseek(f, 0x500, SEEK_SET) && fwrite("EXLaunch", 8, 1, f) == 1); fclose(f);
         if (load(dir)) return 1;
         CHECK(g_hook_pack && shared_asked == 1, "a module a mod supplied with exlaunch's marker makes a hook run, with a shared arena");
+        CHECK(!g_mod[0].hook && g_mod[1].hook, "the module with the marker is the hook module, main is not");   // PEANUTS
         CHECK(g_rtld && g_rtld + 3 * RTLD_PAGE == g_arena && g_mod[0].base == g_arena, "the stand-in rtld's three pages stand right before main");
         CHECK(!memcmp(g_rtld + 8, "MOD0", 4) && !memcmp(g_rtld + RTLD_PAGE + 8, "rtld", 4), "it has a MOD0 header and the module path rtld");
         return failed != 0;

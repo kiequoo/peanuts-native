@@ -936,7 +936,7 @@ void *dm_module_arena_tail(size_t size) {
 // PEANUTS begin: a run with an exlaunch-style hook module (dm.h g_hook_pack). The test is ModdedBuild.exlaunchWarning's: a module a mod supplied (pack.tsv's mod_build
 // rows; main never counts) whose bytes hold "exlaunch" or "exl::" in any case, or a subsdk9 from a mod (exlaunch's own default). Only such a run changes; every other
 // pack maps and answers exactly as before
-int g_hook_pack; uint8_t *g_rtld;
+int g_hook_pack; uint8_t *g_rtld; static char g_hook_name[32];
 // The profile's own module list (game.tsv modules row, copied into the pack), for the subsdk9 test below; 1 when it names subsdk9, 0 when it does not, -1 when there is no list to read
 static int profile_has(const char *dir, const char *name) {
     char path[1100], line[512]; snprintf(path, sizeof path, "%s/game.tsv", dir);
@@ -967,6 +967,7 @@ static int hook_pack(const char *dir, const char **mdir, const char **names, int
                 free(b);
             }
             if (hit) {
+                snprintf(g_hook_name, sizeof g_hook_name, "%s", name);
                 LOG("%s comes from a mod and is an exlaunch-style hook module: shared module memory for its hooks, a stand-in rtld before main", name);
                 if (getpagesize() != 4096) LOG("[RED] host pages are %d bytes: exlaunch writes its hooks through 4 KiB views, which cannot be mapped here, so the hooks will not take effect (hook modules need a 4 KiB-page device)", getpagesize());
             }
@@ -1251,6 +1252,7 @@ void load_modules(const char *dir, const char **names, int n) {
     plat_slots_init();
 #if PLAT_ANDROID
     g_hook_pack = hook_pack(dir, mdir, names, n);   // PEANUTS: a hook module changes the arena (see hook_pack)
+    if (g_hook_pack) for (int i = 0; i < n; i++) g_mod[i].hook = !strcmp(g_mod[i].name, g_hook_name);   // PEANUTS
     arena_reserve(g_mod, n, dir);   // PEANUTS: module arena (see above)
 #endif
     for (int i = 0; i < n; i++) {
