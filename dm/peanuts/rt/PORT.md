@@ -51,7 +51,7 @@ differ: no reformatting, no renames, no comment edits.
 
 | Eden Duo file | Why it stays out |
 |---|---|
-| `mod_guest_bridge.cpp` | Guest calls through BRK traps. The rewritten game has no trap handling here, and Eden Duo itself turns the bridge off under NCE. Its members are stubs in `pnrt_stubs.cpp`; `ScanRange` and `ScanPattern` are copied from it (unchanged between v1.3.5.1 and v1.4.0) |
+| `mod_guest_bridge.cpp` | Guest calls through BRK traps. The rewritten game has no trap handling here, and Eden Duo itself turns the bridge off under NCE. Its members are stubs in `pnrt_stubs.cpp`; `ScanRange` and `ScanPattern` are copied from it (unchanged between v1.3.5.1 and v1.4.0), with two fixes marked PNRT: `ScanPattern`'s cache key also holds the mask, index and offset, and a match starting exactly at a 1 MiB chunk seam is counted once |
 | `mod_re_tools.cpp`, `mod_console.cpp` | Developer tools, compiled out by `EDEN_DSMOD_BUILD_DEV_TOOLS=0` as in Eden Duo's release build |
 | `duo_core.cmake`, `modules/README.md` | Build glue and notes of the emulator |
 
