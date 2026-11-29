@@ -5329,3 +5329,16 @@ The owner put five more games on the release list (2026-12-01), on Tier A eviden
 | `android/app/gradle.properties` | 1 | `nxGames` = the release titles (151) | `# PEANUTS:` comment line above the row |
 | `dm/tools/tests/test_android_frame_rate_games.py` | 1 | the five games' pinned caps, from the module's own harness | `# PEANUTS:` comment line above the rows |
 | `dm/games/<title ID>/README.md` (five) | 1 each | on the release list | `<!-- PEANUTS: ... -->` |
+### Frame generation: generated frames wait for their game frame's fence at the present (2026-11-25, AYN Thor test build)
+
+`present_main` queued each generated frame with `gi.fence = 0`, so `present_one` skipped the CPU pre-wait (`DM_VK_PRESENT_PREWAIT`) and the copy's
+timeline wait for it: with host-signalled timelines (`DM_VK_TL_HOST`) the driver could hold a generated frame's copy back while Android already showed the
+image (black bands on the AYN Thor, gone with `DM_VK_TL_HOST=0`). `DM_LSFG_GEN_PREWAIT` (live, default 1) gives each generated frame the game frame's fence;
+`0` keeps fence 0. Generated frames keep ticket 0, so `pres_note`, `g_pq_done`, the `DM_VK_TEST_HANG` ticket and the screenshot (`!it->src`) are
+unchanged; the fence is one `vka_fence_queued()` took, so the `tl_queued` clamp does not apply to it.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/gfx/vk_android/vka_present.c` | 1 | `present_main`: `gi.fence = it.fence` while `DM_LSFG_GEN_PREWAIT` is non-zero (`VKA_ENV`, read once per game frame that generated) | `// PEANUTS` |
+| `docs/env_switches.tsv` | 1 row | `DM_LSFG_GEN_PREWAIT` | `[PEANUTS]` |
+| `docs/advanced_settings.tsv` | 1 row | `DM_LSFG_GEN_PREWAIT`, tier `developer` (as `advanced_switches.py` writes it) | generated table, in `peanuts/upstream-unmarked.txt` |
