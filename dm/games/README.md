@@ -193,6 +193,7 @@ One row per profile; the notes are each profile's `README.md`.
 | [PICROSS S4](0100C250115DC000/README.md) | `0100C250115DC000` | 1.4.2 | 13.3.2 | Unity 2019.4.35f1 IL2CPP | NVN <!-- PEANUTS: Peanuts-only profile, provisional --> |
 | [PICROSS S5](0100AC30133EC000/README.md) | `0100AC30133EC000` | 1.3.2 | 13.3.2 | Unity 2019.4.35f1 IL2CPP | NVN <!-- PEANUTS: Peanuts-only profile, provisional --> |
 | [PICROSS S6](010025901432A000/README.md) | `010025901432A000` | 1.3.0 | 13.3.2 | Unity 2019.4.35f1 IL2CPP | NVN <!-- PEANUTS: Peanuts-only profile, provisional --> |
+| [PICROSS S7](01009B2016104000/README.md) | `01009B2016104000` | 1.2.0 | 12.3.6 | Unity 2019.4.29f1 IL2CPP | NVN <!-- PEANUTS: Peanuts-only profile, provisional --> |
 | [PICROSS S8](01002CE017D26000/README.md) | `01002CE017D26000` | 1.0.0 (base) | 13.3.2 | Unity 2019.4.35f1 IL2CPP | NVN <!-- PEANUTS: Peanuts-only profile, provisional --> |
 | [Pikmin 4](0100B7C00933A000/README.md) | `0100B7C00933A000` | 1.1.1 | 10.4.8 | Unreal Engine 4.26.2 | NVN |
 | [Pokémon Brilliant Diamond](0100000011D90000/README.md) | `0100000011D90000` | 1.3.0 | 11.4.3 | Unity 2019.4.27f1 IL2CPP | NVN |
