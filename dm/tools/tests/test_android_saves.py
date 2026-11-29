@@ -411,6 +411,33 @@ class HostDelta(unittest.TestCase):
         setx(s / 'sub', 'foo')
         r = self.run_delta('update', s, w); self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertEqual(getx(w / 'sub'), 'foo')
+    def test_commit_with_changed_unchanged_deleted_and_new_files(self):
+        import os
+        s, w = self.save_and_work()
+        (s / 'big.bin').write_bytes(os.urandom(3 << 20)); (s / 'same.bin').write_text('AAAA'); (s / 'gone.bin').write_text('gone')
+        (s / 'sub/deep').mkdir(); (s / 'sub/deep/d.bin').write_text('d')
+        shutil.rmtree(w); shutil.copytree(s, w); setx(w / 'sub', 'Foo')
+        old = 1_000_000_000
+        for f in (s / 'big.bin', s / 'same.bin', s / 'slot0.bin', s / 'sub/x.bin'): os.utime(f, (old, old))
+        for f in (w / 'big.bin', w / 'same.bin', w / 'slot0.bin', w / 'sub/x.bin'): os.utime(f, (old, old))
+        # changed with the same size and the same mtime: the content decides, so it must still be committed
+        (w / 'same.bin').write_text('BBBB'); os.utime(w / 'same.bin', (old, old))
+        # a large file with one byte changed in the last megabyte
+        b = bytearray((w / 'big.bin').read_bytes()); b[-1] ^= 1; (w / 'big.bin').write_bytes(b); os.utime(w / 'big.bin', (old, old))
+        (w / 'gone.bin').unlink(); shutil.rmtree(w / 'sub/deep')
+        (w / 'new.bin').write_text('new'); (w / 'newdir').mkdir(); (w / 'newdir/n.bin').write_text('n')
+        kept = (s / 'slot0.bin').stat().st_ino, (s / 'sub/x.bin').stat().st_ino
+        r = self.run_delta('commit', w, s); self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual((s / 'same.bin').read_text(), 'BBBB')
+        self.assertEqual((s / 'big.bin').read_bytes(), bytes(b))
+        self.assertFalse((s / 'gone.bin').exists()); self.assertFalse((s / 'sub/deep').exists())
+        self.assertEqual((s / 'new.bin').read_text(), 'new'); self.assertEqual((s / 'newdir/n.bin').read_text(), 'n')
+        self.assertEqual(((s / 'slot0.bin').stat().st_ino, (s / 'sub/x.bin').stat().st_ino), kept, 'unchanged files stay where they are')
+        self.assertEqual((s / 'slot0.bin').stat().st_mtime, old, 'an unchanged file keeps its modification time (#571)')
+        self.assertEqual((s / 'sub/x.bin').stat().st_mtime, old)
+        self.assertGreater((s / 'same.bin').stat().st_mtime, old, 'a changed file gets a new modification time')
+        self.assertEqual(getx(s / 'sub'), 'Foo')
+        self.assertEqual(sorted(n for n in os.listdir(s.parent) if n.endswith(('.new', '.pend1', '.pend2'))), [], 'no copy or journal left')
 # PEANUTS end
 
 
