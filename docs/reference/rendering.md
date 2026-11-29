@@ -1639,7 +1639,7 @@ On the Retroid Pocket Flip 2, PurpleVK T30 (`git-62ac221a33`) reports a 33.11 ns
 
 - **Symptom:** with about 3,850 draws per frame in Breath of the Wild, the replay repeated hundreds of image-view and sampler lookups per frame after a texture mapping was removed. <!-- PEANUTS(upstream-candidate) -->
 - **Cause:** removing one serial from the texture map advanced the same generation that protects the cache from image replacement. Dropping an extra reference to a live image advanced it too.
-- **Fix:** version single-serial removals by bucket. Cache hits still check the ID registrations, the mapping bucket and the shared image generation. Replacing or retiring an image advances the shared generation because several serials can refer to it.
+- **Fix:** version single-serial removals by bucket. Cache hits still check the ID registrations, the mapping bucket and the shared image generation. Replacing or retiring an image advances the shared generation because several serials can refer to it. So do a sparse texture made again at other levels (its old views are destroyed after the submission) or sampled from another level, and a finalized texture pool (a cache hit does not check whether its pool is dead).
 - **Found on:** [Breath of the Wild](../../dm/games/01007EF00011E000/README.md#found-on-this-game).
 
 ### Images filled from pool storage hold texture bytes twice on the Vulkan replay

@@ -3853,3 +3853,26 @@ Upstream candidate: yes (a launcher cap passed in `DM_FPS_TARGET` is lost the sa
 | --- | --- | --- |
 | `dm/gfx/vk_android/vka_draw.c` | Reuse the target comparison when deciding whether to keep an open pass and reuse the depth scan while the same pass stays open | `PEANUTS(upstream-candidate)` |
 | `docs/reference/rendering.md`, `docs/agents/symptoms.md`, `dm/games/01007EF00011E000/README.md` | Reference entry, generated symptom index and device measurements | `PEANUTS` |
+
+### Descriptor memo invalidation scoped to the removed mapping (2026-11-29)
+
+The recording thread's texture memos (`vka_tex_id_view_rec`, `vka_tex_id_in_pass_rec`, `vka_tex_img_samp_rec`) expired all at once on every texture mapping
+removed and every reference dropped, through one shared generation (`g_tgen`). A removal of one serial now advances only the epoch of its bucket
+(`vksm_del_scoped`, 256 buckets), each memo entry carries the stamp of its serial's bucket, and a dropped reference advances `g_tgen` only when it was the
+image's last. On an AYN Thor (Breath of the Wild 1.9.0, Turnip 27.0.0-R2, 60 fps cap) replay CPU went from 11.83 to 11.33 ms a frame, generation misses from
+about 710 to 39 a frame.
+
+Landing review fixes: the frequent bumps had hidden three places that change what a memo entry names without one. `img_rebase` swaps a sparse image's
+`VkImage` and views in place and destroys the old views after the submission (`vka_after(img_destroy)`), so a memo hit could hand out a destroyed
+`VkImageView`; the `vmin` change in `sparse_refresh` moves where the views start; and `vka_tex_drop_pool` evicts nothing when every image of the pool is held,
+while a memo hit skips `treg_dead`. Each now advances `g_tgen` (the pool once per call). The other in-place swaps (zero-shared memory of its own, a soft
+texture made whole, the storage upgrade) already did; views are destroyed only in `img_destroy`.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/gfx/vk_android/vka_smap.h` | 2 | `vksm_del_scoped`, bucket epochs and stamps | `PEANUTS(upstream-candidate)` |
+| `dm/gfx/vk_android/vka_tex.c` | 12 | bucket stamps in the memos; `g_tgen` only on an image's last reference, an image's removal, an in-place swap of its image or views, a `vmin` change, a finalized pool | `PEANUTS(upstream-candidate)` / `PEANUTS` |
+| `dm/host/tests/t_android_smap.c` | 1 | bucket, collision and unrelated-alias cases | `PEANUTS(upstream-candidate)` |
+| `docs/reference/rendering.md`, `docs/agents/symptoms.md`, `dm/games/01007EF00011E000/README.md` | 1 each | the entry and its links | `PEANUTS(upstream-candidate)` |
+
+Upstream candidate: yes (the memo and the latent holes are upstream's).
