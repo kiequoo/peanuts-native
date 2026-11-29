@@ -99,4 +99,10 @@ final class Importer {
         for (int i = 0; i < in.length; i++) in[i] = inputs.get(i).getPath();
         return dev.peanuts.importer.Native.writeNup(out.getPath(), in, baseTitleId, take.update, take.without.toArray(new String[0]), (step, done, total) -> cb.on(step, done, total));
     }
+
+    static int extractExefs(File outDir, List<File> inputs, String baseTitleId, Progress cb) throws ReflectiveOperationException {
+        String[] in = new String[inputs.size()];
+        for (int i = 0; i < in.length; i++) in[i] = inputs.get(i).getPath();
+        return dev.peanuts.importer.Native.extractExefs(outDir.getPath(), in, baseTitleId, cb == null ? null : (step, done, total) -> cb.on(step, done, total));
+    }
 }
