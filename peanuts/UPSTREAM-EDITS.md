@@ -5264,6 +5264,7 @@ Upstream candidate: yes (the game profile).
 
 ## PICROSS S2: provisional profile for 1.5.3 (2026-11-28)
 ## PICROSS S: provisional profile for 1.6.2 (2026-11-28)
+## PICROSS S3: provisional profile for 1.5.3 (2026-11-28)
 
 Jupiter's PICROSS game on Unity 2019.4 IL2CPP and NVN. The profile was first made with nx2android's experimental port, its shader tables written again by this tree's `shader_split.py`, and the game run on an AYN Thor MAX through its first two puzzles.
 
@@ -5306,3 +5307,6 @@ drawing them wrong.
 | `dm/games/<title ID>/README.md` (ten) | 1 each | on the release list | `<!-- PEANUTS: ... -->` |
 | `dm/games/0100CC80140F8000/game.tsv`, `dm/games/0100C9302832C000/game.tsv` | 1 each | `recommend driver.id=8 driver=18` | `# PEANUTS:` |
 
+| `dm/games/010079200D330000/game.tsv`, `README.md` | new | the profile and its note | `PEANUTS` in the first lines |
+| `dm/games/010079200D330000/shader_map.tsv`, `shader_map.tsv.conflicts.tsv`, `shader_facts.tsv`, `shader_pairs.tsv`, `pso_pairs.tsv`, `pso_manifest.tsv`, `bf_want.tsv`, `shader_files.tsv` | new | the generated tables | allow-listed in `peanuts/upstream-unmarked.txt` |
+| `dm/games/README.md` | 1 | the table row | `<!-- PEANUTS: ... -->` in the row's last cell |
