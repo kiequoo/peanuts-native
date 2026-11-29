@@ -3365,7 +3365,7 @@ keep their meaning (`DM_GAME_CORE_PREEMPT` 1 / 0, now 2 for `lock`). Limits, in 
 | `docs/env_switches.tsv`, `docs/advanced_settings.tsv` | 1 each | `DM_CORE_LOCK`, `DM_CORE_LOCK_SECS`, `DM_CORE_SLICE_US` | `[PEANUTS]` (allow-listed) |
 | `dm/tools/docs_patches.py` | 1 | the `core_preempt lock` binding entry (`game` → `host`) | `PEANUTS` |
 | `dm/games/0100FF500E34A000/game.tsv` | 1 | `fps_limit 30`, `core_preempt lock` | `# PEANUTS:` |
-| `dm/games/0100FF500E34A000/README.md` | 1 | the Android section: frame pacing, the boot crash, open items (the Colony 9 roads, fixed by #640, still open; black save thumbnails) | `<!-- PEANUTS begin/end -->` |
+| `dm/games/0100FF500E34A000/README.md` | 1 | the Android section: frame pacing, the boot crash, the Colony 9 roads (fixed by the `Road fix` option, #640), open items (black save thumbnails) | `<!-- PEANUTS begin/end -->` |
 | `docs/agents/game-patches.md` | generated | `dm/tools/docs_patches.py` | (generated) |
 
 No rewrite key or shader input changes. Every other game is unchanged: with `core_preempt` off (the default) `core_lock_on` is false and each hook returns at once.
@@ -4276,3 +4276,20 @@ The profile (`0100646009FBE000`, 1.25.0) from Banana Native, run on a Retroid Po
 | `docs/env_switches.tsv`, `docs/advanced_settings.tsv` | 1, 1 | `DM_SPLIT_MAINS` rows (internal: `shader_split.py` sets it) | `[PEANUTS]` / Peanuts' row |
 
 Upstream candidate: yes (the reader is general; the widened rule changes only outputs whose rule-read code area begins inside the header's control section).
+
+## Xenoblade Chronicles: Definitive Edition: raw uint views of packed formats, behind a profile option (2026-11-29, #640, tapionallanaire)
+
+Colony 9's roads read the game's A2B10G10R10 targets as uint shader images. `class_twin` gave packed 4-byte formats no integer twin (the images read as unbound), and with the twin
+Turnip on a7xx kept UBWC on the image, so the R32_UINT view read compressed blocks. The fix, as #640 proposed it: R32_UINT / R32_SINT twins for packed formats, and images whose format
+list holds a view of another texel layout made with `VK_IMAGE_COMPRESSION_DISABLED_EXT` (VK_EXT_image_compression_control). Narrowed so that every other game is unchanged: all of it,
+the twins, the uncompressed images and the device extension, is behind `DM_VK_UBWC_RAWVIEW` (default 0, restart), which this game's profile turns on with an `option` and `recommend any`.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/gfx/vk_android/vka_tex.c` | 4 | `rawview_on()`; `class_twin` rows for packed 4-byte formats; the format list's `VkImageCompressionControlEXT` (`rawv`) | `PEANUTS` |
+| `dm/gfx/vk_android/vka_dev.c` | 3 | the `VK_EXT_image_compression_control` extension and feature, only with `DM_VK_UBWC_RAWVIEW=1` | `PEANUTS` |
+| `dm/gfx/vk_android/vka.h` | 1 | `V.comp_ctl` | `PEANUTS` |
+| `dm/gfx/vk_android/vka_ctl.c` | 1 | `DM_VK_UBWC_RAWVIEW` in the restart-only table | `PEANUTS` |
+| `docs/env_switches.tsv`, `docs/advanced_settings.tsv` | 1, 1 | the `DM_VK_UBWC_RAWVIEW` row | `[PEANUTS]` / Peanuts' row |
+
+Upstream candidate: no (Peanuts' Vulkan replay).
