@@ -395,11 +395,7 @@ fail:
     free(rb); free(sb); if (b) { free(b->r); free(b->s); free(b); } return -1;
 }
 
-static const NxReloc *find_reloc(const NxBktr *b, uint64_t v) {
-    uint32_t lo = 0, hi = b->nr;
-    while (lo < hi) { uint32_t m = (lo + hi) / 2; if (b->r[m].virt <= v) lo = m + 1; else hi = m; }
-    return lo ? &b->r[lo - 1] : NULL;
-}
+static const NxReloc *find_reloc(const NxBktr *b, uint64_t v) { return find_reloc_in(b->r, b->nr, v); }
 static const NxSubsec *find_sub(const NxBktr *b, uint64_t p) {
     uint32_t lo = 0, hi = b->ns;
     while (lo < hi) { uint32_t m = (lo + hi) / 2; if (b->s[m].off <= p) lo = m + 1; else hi = m; }
