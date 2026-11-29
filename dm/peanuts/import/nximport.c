@@ -316,8 +316,19 @@ static void sha_insert(Job *j, NxNode *f) { for (uint32_t s = sha_slot(j, f->sha
 static int cmp_off(const void *a, const void *b) { const NxNode *x = *(NxNode *const *)a, *y = *(NxNode *const *)b; return x->off < y->off ? -1 : x->off > y->off; }
 // every file under d, in no particular order (an explicit stack: a RomFS can be deep)
 static int collect_files(NxNode *d, NxNode ***out, uint32_t *n, uint32_t *cap) {
-    NxNode **stack = malloc(sizeof *stack * 4096); if (!stack) { nx_err("out of memory"); return -1; } int sp = 0; stack[sp++] = d;
-    while (sp) { NxNode *x = stack[--sp]; for (int k = 0; k < x->nkids; k++) { if (x->kids[k]->is_dir) { if (sp < 4096) stack[sp++] = x->kids[k]; } else if (push(out, n, cap, x->kids[k])) { free(stack); return -1; } } }
+    int cap_s = 4096, sp = 0; NxNode **stack = malloc(sizeof *stack * (size_t)cap_s); if (!stack) { nx_err("out of memory"); return -1; } stack[sp++] = d;
+    while (sp) {
+        NxNode *x = stack[--sp];
+        for (int k = 0; k < x->nkids; k++) {
+            if (x->kids[k]->is_dir) {
+                if (sp == cap_s) {   // a folder with thousands of subfolders: grow, never drop one (its files would have no step name and no base sharing)
+                    NxNode **ns = realloc(stack, sizeof *stack * (size_t)cap_s * 2); if (!ns) { free(stack); nx_err("out of memory"); return -1; }
+                    stack = ns; cap_s *= 2;
+                }
+                stack[sp++] = x->kids[k];
+            } else if (push(out, n, cap, x->kids[k])) { free(stack); return -1; }
+        }
+    }
     free(stack); return 0;
 }
 
