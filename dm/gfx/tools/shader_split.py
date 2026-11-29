@@ -545,7 +545,7 @@ def glslc_program(d, h, size, label):
     if len(secs) < 2 or len(set(sts)) < len(sts) or any(not st or check(label, st, ctl, code) for st, (ctl, code) in zip(sts, secs)): return []
     return [(f'{label}#GLSLC@{h:#x}#var', st, ctl, code) for st, (ctl, code) in zip(sts, secs)]
 
-def glslc_shaders(d, label, need=True, skip=(), sink=None):
+def glslc_shaders(d, label, need=True, skip=(), sink=None, wide=False):   # PEANUTS: wide (EA BIG4 content only, ea_blob): the longer compute control section followed by a scheduling word
     """GLSLC compiler outputs (838 in 13 Sentinels' main read-only segment, one stage each): from the magic 0x19866891, +0x44 = the whole output's length; an output of one stage holds exactly one control section with the code area right after it (control +0x20 = control length),
     one of several stages is read by its section headers (glslc_program).
     The magic is only 4 bytes, so only outputs that pass the triple check are kept. Every game's main is searched: Unity's player has 11 of its own (Fire Emblem Engage, Ace Attorney Investigations
@@ -585,13 +585,13 @@ def glslc_shaders(d, label, need=True, skip=(), sink=None):
             # PEANUTS(upstream-candidate): Trails has a longer control section in the header; the shorter offset lands in constant data.
             # PEANUTS: FIFA 18 (SDK 3.4's GLSLC, sh_irradiance_prefilter.cs, the compute shader that bakes the spherical-harmonic lighting) too: 0x2408 by the section header, 0x2288 at
             # +0x20, and the bytes after +0x20's length are float constants (±1.0) that pass as headerless compute code. Its real code is headerless as well (it starts with a
-            # scheduling word, not CS_MAGIC), so a header control section that is longer than the rule's and starts with it also wins when the header's code starts with a
+            # scheduling word, not CS_MAGIC), so, for EA BIG4 content only (glslc_shaders wide, set by ea_blob; no other game's map changes), a header control section that is longer than the rule's and starts with it also wins when the header's code starts with a
             # scheduling word (sched_word): the rule's code area then begins inside the control section. The game binds the header's code (key ad6448a83337e2ef; missing from
             # the map, every player and the crowd drew black). FIFA 18: 1 of 189 outputs
             sec = glslc_section(d, h, size)
             if sec and len(sec) == 1:
                 sc, sk = sec[0]
-                if (sk.startswith(CS_MAGIC) or len(sc) > len(ctl) and sched_word(sk)) and sc.startswith(ctl) and not check(label, st, sc, sk): ctl, code = sc, sk   # PEANUTS: or a longer control section followed by a scheduling word (sched_word)
+                if (sk.startswith(CS_MAGIC) or wide and len(sc) > len(ctl) and sched_word(sk)) and sc.startswith(ctl) and not check(label, st, sc, sk): ctl, code = sc, sk   # PEANUTS: or, for EA BIG4 content only (wide), a longer control section followed by a scheduling word (sched_word)
         out.append((f'{label}#GLSLC@{h:#x}', st, ctl, code))
     if not out and need: red(f'{label}: no GLSLC output')
     return out
@@ -3745,17 +3745,26 @@ def ea_blob(d, label, found, depth=0):
         if d[:8] not in (b'chunkzip', b'chunzstd'): return   # EA's other codecs: no shader container has been seen in one
         d = eabig.unchunk(d, label)
     if d[:4] == eabig.BIG4:
-        for nm, off, n in eabig.big4_entries(d[:eabig.big4_header_len(d[:16])], len(d)):
+        for nm, off, n in eabig.big4_entries(d[:eabig.big4_header_len(d[:16], len(d))], len(d)):
             if nm.lower().endswith(EA_MEMBERS): ea_blob(d[off:off + n], f'{label}/{nm}', found, depth + 1)
         return
-    if d[:8] == b'NXSHADER': found += glslc_shaders(d, label, need=False)
+    if d[:8] == b'NXSHADER': found += glslc_shaders(d, label, need=False, wide=True)
 
-def ea_big_shaders(path, rel, found):
-    """The shaders of a BIG4 archive in the RomFS: its table, then each member named .big or .fxo (ea_blob)"""
+def ea_big4_table(path):
+    """The entries of a RomFS file that really is an EA BIG4 archive (magic, header length within the file and MAX_HEADER, entry table inside the header, every entry inside the file), else None:
+    another game's file that begins with BIG4 goes on to the other readers"""
     import eabig
+    try:
+        size = os.path.getsize(path)
+        with open(path, 'rb') as f:
+            hl = eabig.big4_header_len(f.read(16), size); f.seek(0)
+            return eabig.big4_entries(f.read(hl), size)
+    except (eabig.Error, OSError): return None
+
+def ea_big_shaders(path, rel, found, entries):
+    """The shaders of a BIG4 archive in the RomFS: each member named .big or .fxo of its table (ea_big4_table, ea_blob)"""
     with open(path, 'rb') as f:
-        hl = eabig.big4_header_len(f.read(16)); f.seek(0)
-        for nm, off, n in eabig.big4_entries(f.read(hl), os.path.getsize(path)):
+        for nm, off, n in entries:
             if nm.lower().endswith(EA_MEMBERS):
                 f.seek(off); ea_blob(f.read(n), f'/{rel}/{nm}', found, 1)
 # PEANUTS end
@@ -4060,9 +4069,12 @@ def scan_file_in(args):
                 if '.fx' in entry[0] or '/shaders/' in entry[0] or entry[0].endswith(('.vs.bin', '.ps.bin', '.fs.bin')):
                     found += phyre_shaders(vbf.read(f, entry), f'/{rel}/{entry[0]}')
         return rel, uniq_keys(found), var_pairs(found), trees
-    if head[:4] == b'BIG4':   # PEANUTS: an EA BIG4 archive (ea_big_shaders): its table and the members that can hold shaders, not the whole file
-        ea_big_shaders(path, rel, found)
-        return rel, uniq_keys(found), var_pairs(found), trees
+    if head[:4] == b'BIG4' and (ea_t := ea_big4_table(path)) is not None:   # PEANUTS: an EA BIG4 archive (ea_big_shaders): its table and the members that can hold shaders, not the whole file; a file that only starts with BIG4 goes on
+        import eabig
+        try: ea_big_shaders(path, rel, found, ea_t)
+        except (eabig.Error, ImportError, zlib.error, struct.error) as e:   # one unreadable archive (or no zstd module) must not stop the split of the other files
+            print(f'[RED] /{rel}: the EA BIG4 archive cannot be read ({e}); the rest of its shaders are left out', flush=True)   # what it gave before the error stays
+        else: return rel, uniq_keys(found), var_pairs(found), trees
     # PEANUTS(upstream-candidate) begin: REDengine 3 caches (nxnative a4c82979)
     if head[:4] == FZLC:   # REDengine 3's static shader cache (fzlc_shaders)
         found += fzlc_shaders(path, '/' + rel)

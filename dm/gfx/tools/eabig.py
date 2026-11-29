@@ -38,8 +38,15 @@ def big4_entries(head, size=None):
     return out
 
 
-def big4_header_len(head16):
-    return struct.unpack_from('>I', head16, 12)[0]
+MAX_HEADER = 64 << 20   # a header length above this (or above the archive's own size) is not a BIG4 archive of a size anyone ships
+
+
+def big4_header_len(head16, size=None):
+    """The header length of a BIG4 archive from its first 16 bytes; size = the archive's length. Error when it is not one that fits (a length below 16, above the archive or above MAX_HEADER)"""
+    if head16[:4] != BIG4 or len(head16) < 16: raise Error('not a BIG4 archive')
+    hl = struct.unpack_from('>I', head16, 12)[0]
+    if hl < 16 or hl > MAX_HEADER or size is not None and hl > size: raise Error(f'BIG4 header length {hl} does not fit')
+    return hl
 
 
 def unchunk(d, label='chunk'):

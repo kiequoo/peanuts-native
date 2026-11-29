@@ -60,6 +60,42 @@ class Big4(unittest.TestCase):
             self.assertEqual(extra, {})
             self.assertEqual([(v[0], v[1]) for v in keys.values()], [('/datax.big/data/fifarna/shader.big/effect.fxo#GLSLC@0x10', 'vs')])
 
+    def scan(self, data):
+        with tempfile.TemporaryDirectory() as directory:
+            p = Path(directory) / 'x.big'
+            p.write_bytes(data)
+            return ss.scan_file((str(p), p.name))
+
+    def test_header_length_is_checked_against_the_file_and_a_cap(self):
+        a = big4([('a.fxo', b'x')])
+        huge = a[:12] + struct.pack('>I', 0xFFFFFFF0) + a[16:]
+        with self.assertRaises(eabig.Error): eabig.big4_header_len(huge[:16], len(huge))
+        with self.assertRaises(eabig.Error): eabig.big4_header_len(huge[:16])                       # above MAX_HEADER even without the file's size
+        with self.assertRaises(eabig.Error): eabig.big4_header_len(a[:12] + struct.pack('>I', len(a) + 1) + a[16:], len(a))
+        with self.assertRaises(eabig.Error): eabig.big4_header_len(a[:12] + struct.pack('>I', 8) + a[16:], len(a))
+        self.assertEqual(eabig.big4_header_len(a[:16], len(a)), 16 + 8 + 6)
+
+    def test_another_games_big4_file_goes_on_to_the_other_readers(self):
+        a = big4([('a.fxo', b'x')])
+        for data in (a[:12] + struct.pack('>I', 0xFFFFFFF0) + a[16:],   # header length beyond the file
+                     b'BIG4' + bytes(60),                              # no entries, zero header length
+                     a[:8] + struct.pack('>I', 9999) + a[12:]):         # entry count the header cannot hold
+            _, keys, _, extra = self.scan(data)
+            self.assertEqual((keys, extra), ({}, {}))
+
+    def test_an_unreadable_ea_archive_does_not_stop_the_split(self):
+        bad = chunkzip(b'z' * 3000)[:-5]   # a truncated chunk inside a well-formed BIG4 table
+        _, keys, _, _ = self.scan(big4([('a.big', bad)]))
+        self.assertEqual(keys, {})
+        zst = bytearray(chunkzip(b'z' * 3000)); zst[:8] = b'chunzstd'; zst[0x28 + 4:0x28 + 8] = struct.pack('>I', 1)
+        saved = dict(sys.modules)
+        try:   # neither compression.zstd nor backports.zstd: ImportError, not an abort
+            sys.modules['compression'] = None; sys.modules['backports'] = None
+            _, keys, _, _ = self.scan(big4([('a.big', bytes(zst))]))
+            self.assertEqual(keys, {})
+        finally:
+            sys.modules.clear(); sys.modules.update(saved)
+
 
 if __name__ == '__main__':
     unittest.main()

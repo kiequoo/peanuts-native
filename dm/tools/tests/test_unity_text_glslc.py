@@ -127,10 +127,15 @@ class GlslcComputeLayout(unittest.TestCase):
         for magic, ctl_end in ((ss.CS_MAGIC + bytes(4), code_at), (bytes(8), start + nctl), (sched, code_at)):
             with self.subTest(magic=magic.hex()):
                 blob[code_at:code_at + 8] = magic
-                [(source, stage, ctl, code)] = ss.glslc_shaders(bytes(blob), 'program.nvn')
+                [(source, stage, ctl, code)] = ss.glslc_shaders(bytes(blob), 'program.nvn', wide=magic == sched)   # PEANUTS: the scheduling-word rule is EA BIG4 content's (wide)
                 self.assertEqual((source, stage), ('program.nvn#GLSLC@0x0', 'cs'))
                 self.assertEqual(ctl, bytes(blob[start:ctl_end]))
                 self.assertEqual(code, bytes(blob[ctl_end:ctl_end + ncode]))
+        # PEANUTS begin: any other game's content (wide off) keeps the rule it had: the scheduling-word code is not taken
+        blob[code_at:code_at + 8] = sched
+        [(_, _, ctl, _)] = ss.glslc_shaders(bytes(blob), 'program.nvn')
+        self.assertEqual(ctl, bytes(blob[start:start + nctl]))
+        # PEANUTS end
 
 
 if __name__ == '__main__':
