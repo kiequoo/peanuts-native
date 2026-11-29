@@ -979,10 +979,17 @@ static void *save_watch_main(void *arg) {
 static pthread_once_t g_save_watch_once = PTHREAD_ONCE_INIT;
 static void save_watch_start(void) { pthread_t t; pthread_attr_t at; pthread_attr_init(&at); pthread_attr_setdetachstate(&at, PTHREAD_CREATE_DETACHED); pthread_create(&t, &at, save_watch_main, NULL); pthread_attr_destroy(&at); }
 uint64_t dm_fs_commit_count(void) { return atomic_load(&g_save_commits); }
+// PEANUTS: the commit folder is mid-update while a failed commit's journal (.pend1 / .pend2) is pending: recover it, then say whether a marker remains (a clone of it would be a mix)
+static int save_journal_pending(const char *dir) {
+    plat_swap_recover(dir);
+    char pm[1200]; snprintf(pm, sizeof pm, "%s.pend1", dir); if (!access(pm, F_OK)) return 1;
+    snprintf(pm, sizeof pm, "%s.pend2", dir); return !access(pm, F_OK);
+}
 // The cloud sender's copy of a committed save (save_sync.c): a Commit holds both locks for its clone and swap, so the clone taken under them is one whole committed version
 int dm_fs_clone_committed(const char *dir, const char *to) {
     PATH_LOCK(); pthread_mutex_lock(&g_lock);
-    int r = plat_clone_tree(dir, to), e = errno;
+    int r, e;
+    if (save_journal_pending(dir)) { r = -1; e = EIO; } else { r = plat_clone_tree(dir, to); e = errno; }   // PEANUTS: never upload the half state of a commit that failed after its marker
     pthread_mutex_unlock(&g_lock);
     errno = e; return r;
 }
@@ -1016,6 +1023,7 @@ static Result commit_mount_locked(int i, int *notify_error) {
         // (the next commit is refused again and recloning is retried); the committed version is unchanged (before, the work directory was deleted first and then recloned, and a failed clone called die, so with a full disk the process exited and the work directory was gone)
         char re[1100]; snprintf(re, sizeof re, "%s.re", g_mnt[i].dir); int rerr = 0, sr;
         if (!access(re, F_OK) && rm_tree(re)) rerr = errno ? errno : EIO;
+        else if (save_journal_pending(g_mnt[i].commit)) rerr = EIO;   // PEANUTS: an unfinished journal: the commit folder is a mix until it is finished, so no reclone from it (the work directory stays tainted)
         else if (dm_fs_test_fail("reclone") || plat_clone_tree(g_mnt[i].commit, re)) { rerr = errno ? errno : EIO; rm_tree(re); }
         else if ((sr = plat_rename_swap(re, g_mnt[i].dir))) { rerr = errno ? errno : EIO; if (sr != -2) rm_tree(re); }   // PEANUTS: -2 keeps re for its journal
         else rm_tree(re);                                               // the swapped-out tainted work directory
@@ -1026,9 +1034,7 @@ static Result commit_mount_locked(int i, int *notify_error) {
     }
     char neu[1100]; snprintf(neu, sizeof neu, "%s.new", g_mnt[i].commit);
     Result r = RES_OK; int sr;
-    plat_swap_recover(g_mnt[i].commit);   // PEANUTS: an earlier commit that failed after its journal marker is finished before its .new is cleared
-    char pm1[1200], pm2[1200]; snprintf(pm1, sizeof pm1, "%s.pend1", g_mnt[i].commit); snprintf(pm2, sizeof pm2, "%s.pend2", g_mnt[i].commit);   // PEANUTS
-    if (!access(pm1, F_OK) || !access(pm2, F_OK)) { LOG("[RED] save commit: an earlier commit's journal (%s.pend1 / .pend2) could not be finished; this commit is refused (it is finished at the next mount)", g_mnt[i].commit); r = RES_FAIL; }   // PEANUTS
+    if (save_journal_pending(g_mnt[i].commit)) { LOG("[RED] save commit: an earlier commit's journal (%s.pend1 / .pend2) could not be finished; this commit is refused (it is finished at the next mount)", g_mnt[i].commit); r = RES_FAIL; }   // PEANUTS
     else if (!access(neu, F_OK) && rm_tree(neu)) { LOG("[RED] save commit: cannot clear the %s left over errno=%d (committed version unchanged)", neu, errno); r = RES_FAIL; }
     else if (plat_clone_tree(g_mnt[i].dir, neu)) { LOG("[RED] save commit: clonefile %s failed errno=%d (committed version unchanged)", neu, errno); r = RES_FAIL; }
     else if ((sr = plat_rename_swap(neu, g_mnt[i].commit))) {   // PEANUTS: -2: failed after the journal marker, so neu stays for the roll-forward

@@ -574,7 +574,9 @@ static int swap_apply(const char *a, const char *b, int stage1) {
     char m1[4200], m2[4200]; snprintf(m1, sizeof m1, "%s.pend1", b); snprintf(m2, sizeof m2, "%s.pend2", b);
     if (stage1) {
         if (swap_stage1(a, b)) return -1;
-        if (swap_marker(m2, a) || unlink(m1)) return -1;
+        if (swap_marker(m2, a)) return -1;
+        swap_dir_sync(b);   // PEANUTS: .pend2's directory entry on the storage before .pend1 goes (FAT / exFAT / FUSE may reorder entries)
+        if (unlink(m1)) return -1;
     } else if (unlink(m1) && errno != ENOENT) return -1;   // recovery from .pend2: a .pend1 beside it (a stop between writing .pend2 and unlinking .pend1) goes first
     swap_dir_sync(b);
     if (swap_stage2(a, b)) return -1;
@@ -587,6 +589,7 @@ int plat_rename_swap(const char *a, const char *b) {
     if (swap_marker(m1, a)) {   // PEANUTS: a marker that could not be written (a full disk) goes, or a stays (-2) for the one left
         int e = errno; int kept = unlink(m1) && errno != ENOENT; errno = e; return kept ? -2 : -1;
     }                                                                   // from here on the commit is rolled forward, also after a crash
+    swap_dir_sync(b);   // PEANUTS: the marker's directory entry on the storage before stage 1 deletes anything (FAT / exFAT / FUSE may reorder entries)
     return swap_apply(a, b, 1) ? -2 : 0;                                // PEANUTS: -2: the marker stays, a must be kept for the roll-forward
 }
 // The folder a marker of b may name: only b's own siblings b.new (a commit), b.re (a work directory's reclone) and b.restore (the Android launcher's save restore,

@@ -230,6 +230,28 @@ class HostSwap(unittest.TestCase):
             self.assertEqual((s / 'sub').stat().st_mode & 0o777, 0o700)
     # PEANUTS end
 
+    # PEANUTS begin
+    def test_unfinished_journal_blocks_the_clone_of_the_commit_folder(self):
+        """hle_fs.c save_journal_pending: the reclone after a poisoned transaction, the cloud sender's clone and the next commit recover the commit folder first and
+        refuse while a .pend1 / .pend2 is still there (a clone of the half-updated folder would lose files at the next commit)"""
+        src = (Path(__file__).resolve().parents[2] / 'host/hle_fs.c').read_text()
+        a = src.index('static int save_journal_pending'); fn = src[a:src.index('\n}\n', a) + 3]
+        self.assertEqual(src.count('save_journal_pending('), 4, 'the helper and its three users: reclone, dm_fs_clone_committed, the commit')
+        a = src.index('int dm_fs_clone_committed'); self.assertIn('save_journal_pending(dir)', src[a:src.index('\n}\n', a)])
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            (d / 't.c').write_text('#include <stdio.h>\n#include <stdlib.h>\n#include <unistd.h>\n#include <string.h>\n'
+                'static int stuck; void plat_swap_recover(const char *dir) { char m[1300]; if (stuck) return; snprintf(m, sizeof m, "%s.pend1", dir); unlink(m); snprintf(m, sizeof m, "%s.pend2", dir); unlink(m); }\n'
+                + fn + 'int main(int c, char **v) { stuck = atoi(v[2]); return save_journal_pending(v[1]); }\n')
+            subprocess.run(['cc', '-std=gnu11', '-w', '-o', str(d / 't'), str(d / 't.c')], check=True, capture_output=True, text=True)
+            for k in (1, 2):
+                (d / f'save.pend{k}').write_text('x')
+                self.assertEqual(subprocess.run([str(d / 't'), str(d / 'save'), '1']).returncode, 1, f'.pend{k} left after the recovery: refuse')
+                self.assertEqual(subprocess.run([str(d / 't'), str(d / 'save'), '0']).returncode, 0, f'.pend{k} finished by the recovery: go on')
+                self.assertFalse((d / f'save.pend{k}').exists())
+            self.assertEqual(subprocess.run([str(d / 't'), str(d / 'save'), '1']).returncode, 0, 'no marker: go on')
+    # PEANUTS end
+
 
 if __name__ == '__main__':
     unittest.main()

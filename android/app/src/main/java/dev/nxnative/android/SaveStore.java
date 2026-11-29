@@ -517,6 +517,7 @@ final class SaveStore {
     /** b gets a's content: a must be complete. a is removed afterwards. The caller holds the save's lock */
     static void swap(File a, File b) throws IOException {
         writeSynced(marker(b, 1), a.getAbsolutePath().getBytes(StandardCharsets.UTF_8));   // from here on the swap is rolled forward, also after a crash
+        dirSync(marker(b, 1));   // PEANUTS: the marker's directory entry on the storage before stage 1 deletes anything
         apply(a, b, true);
         deleteTree(a);
     }
@@ -530,6 +531,7 @@ final class SaveStore {
         if (stage1) {
             stage1(a, b);
             writeSynced(marker(b, 2), a.getAbsolutePath().getBytes(StandardCharsets.UTF_8));
+            dirSync(marker(b, 2));   // PEANUTS: .pend2's directory entry on the storage before .pend1 goes
         }
         if (!marker(b, 1).delete() && marker(b, 1).exists()) throw new IOException("cannot remove " + marker(b, 1));
         dirSync(b);
