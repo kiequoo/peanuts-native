@@ -48,6 +48,20 @@ The measurements below are from the Mac on 1.0.0. The game's Switch device profi
   - In a window on a 120 Hz screen, with the Metal HUD and sound (about 3 minutes, same day, no other game running, no red lines): 119.3 fps at the end of the run, 2.16 W of CPU energy, and of 67 windows of 300 frames the slowest 1% took 8.33 ms in 36 and 16.67 ms in 23. The other 8 reached 25 to 108 ms; what was on screen then is unknown. The frame step fell to hold 2 five times and came back each time, the longest for about 560 frames, near the start.
   - Not measured at 120: timed stomps and counters landing (the presses were blind), the opening's Bink movie.
 
+### Frame generation on Android (`fg_grid`)
+
+`fg_grid on` (PR #961) presents frame generation's generated frames and the game frame after them on the panel's measured refresh grid. Without it, a game frame a little late restarts the chain of desired present times from now, off the grid, and some game frames are on screen for 1 and 3 refreshes instead of 2: a judder in motion.
+
+Measured on an AYN Thor (Adreno 740, 60 Hz panel) with Turnip (Mr Purple T30, Mesa 26.3.0-devel), 1.0.1, the 30 fps cap with frame generation x2 (Lossless, motion estimation 100 %), walking in one area, switching `DM_VK_FG_GRID` live in one run, about 70 s per phase (windows of 300 game frames, `panel up to frame` lines):
+
+| Phase | `DM_VK_FG_GRID` | Game frames | 1 refresh | 2 refreshes | 3 refreshes | 4+ | Desired times on the grid | Frame time p50 / p95 | Presented fps |
+|---|---|---|---|---|---|---|---|---|---|
+| A1 | 1 | 2,098 | 0.2 % | 99.2 % | 0.2 % | 0.4 % (one 220 ms hitch) | 2,095 / 2,102 | 33.4 / 36.0 ms | 59.8–60.0 |
+| B | 0 | 2,098 | 4.1 % | 91.6 % | 4.4 % | 0 % | 142 / 2,100 (the switch's window) | 33.4 / 36.5 ms | 59.7–60.0 |
+| A2 | 1 | 2,096 | 0.6 % | 98.4 % | 0.9 % | 0.0 % | 1,932 / 2,100 (from the switch's window on: all) | 33.4 / 36.0 ms | 57.9–60.0 |
+
+Off, 8.5 % of game frames were held for 1 or 3 refreshes; on, 0.4 % (A1) and 1.5 % (A2, its first window holding the switch). The game's own frame times and the presented rate do not change.
+
 ## Memory
 
 On the Mac, on the small layout, through the first battle: 4.2 GB resident with 1.6 GB of Metal allocations at 60 fps (3.1 GB resident at 30 fps at the same stage of an earlier run), the alias region mapped up to +1.25 GB of 3.12 GB, the Unreal heap up to 1.00 GB. Not measured over a long run or on an iPhone.

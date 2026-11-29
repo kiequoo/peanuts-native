@@ -29,6 +29,8 @@ zip_store	.bk2:.pak:.ucas:.utoc
 # ---- Graphics ----
 # The game sets near-zero NVN depth (nvnDeviceSetDepthMode); offline pipeline bases use main0_z.
 depth_mode	zero
+# With frame generation (30 fps x2 on a 60 Hz panel), generated frames and the game frame after them on the panel's refresh grid (fg_grid, PR #961; README.md, Frame rate)
+fg_grid	on
 
 # ---- Memory ----
 # Unreal Engine 4.27: as OCTOPATH TRAVELER II (0100A3501946E000/game.tsv), nninitStartup needs virtual address memory and reserves a 62 GB region for the engine. The rewriter's engine-wide rules cut the
