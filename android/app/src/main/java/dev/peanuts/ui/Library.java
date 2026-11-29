@@ -1714,11 +1714,16 @@ public final class Library {
         return v;
     }
 
+    /** A row's companion root: the scanned title's, else the "peanuts" folder beside a listed game's pack; null when neither is known */
+    private static File companionRoot(Row r) {
+        File pack = r.title == null && !r.entry.packDir.isEmpty() ? new File(r.entry.packDir) : null;
+        return r.title != null ? r.title.companionRoot() : pack == null || pack.getParentFile() == null ? null : new File(pack.getParentFile(), "peanuts");
+    }
+
     /** As the game's process decides (Companion.firstPage): a package beside the pack names this title, its second screen is not Off */
     private boolean startsCompanion(Row r) {
         if (dev.peanuts.settings.CompanionSection.secondScreen(a, r.id()).equals(dev.peanuts.settings.CompanionSection.OFF)) return false;
-        File pack = r.title == null && !r.entry.packDir.isEmpty() ? new File(r.entry.packDir) : null;
-        File root = r.title != null ? r.title.companionRoot() : pack == null || pack.getParentFile() == null ? null : new File(pack.getParentFile(), "peanuts");
+        File root = companionRoot(r);
         return root != null && dev.peanuts.settings.CompanionSection.packageFor(root, r.id()) != null;
     }
 
@@ -1727,8 +1732,7 @@ public final class Library {
         Boolean c = companions.get(r.id());
         if (c == null) {
             CompanionPort.Item it = CompanionPort.forTitle(catalog, r.id());
-            File pack = r.title == null && !r.entry.packDir.isEmpty() ? new File(r.entry.packDir) : null;
-            File root = r.title != null ? r.title.companionRoot() : pack == null || pack.getParentFile() == null ? null : new File(pack.getParentFile(), "peanuts");
+            File root = companionRoot(r);
             c = it != null && root != null && CompanionPort.installedVersion(root, it.packageName) != null;
             companions.put(r.id(), c);
         }
@@ -1870,8 +1874,7 @@ public final class Library {
         String v = fresh ? null : companionVersions.get(r.id());
         if (v == null) {
             CompanionPort.Item it = CompanionPort.forTitle(catalog, r.id());
-            File pack = r.title == null && !r.entry.packDir.isEmpty() ? new File(r.entry.packDir) : null;
-            File root = r.title != null ? r.title.companionRoot() : pack == null || pack.getParentFile() == null ? null : new File(pack.getParentFile(), "peanuts");
+            File root = companionRoot(r);
             v = it == null || root == null ? null : CompanionPort.installedVersion(root, it.packageName);
             if (v == null) v = "";
             companionVersions.put(r.id(), v);
