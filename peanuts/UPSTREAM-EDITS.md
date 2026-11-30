@@ -4551,4 +4551,13 @@ Adds the Android game profile and generated shader tables for Captain Tsubasa: R
 
 Frame rate: `fps_limit 60` (caps up to 60, the game keeps its own present interval). 60 kept game speed on the AYN Thor (Turnip 27.0.0-R2, 2026-11-30); 20 and 30 not measured.
 
+### Mina the Hollower (0100DCD01F306000) game profile (2026-11-30)
+
+Adds the Android game profile and generated shader tables for Mina the Hollower (1.0.0, `v0`), Yacht Club Games' engine on SDK 21.4.3. Provisional: packed on the PC through the YCD reader. It plays on the AYN Thor into the prologue with a 32 GB alias region: SDK 21 keeps the 1 GB node area, and the game takes 16 GB + 2 × 4 GB of address regions.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/games/0100DCD01F306000/` (new: `game.tsv`, `README.md`, shader tables, `shader_files.tsv`) + its row in `dm/games/README.md` | 1 | Peanuts-only profile for Mina the Hollower (`1.0.0`) | marked (`game.tsv`, `README.md`, row); generated tables allow-listed in `peanuts/upstream-unmarked.txt` |
+| `docs/reference/memory.md` | 1 | Mina the Hollower in the SDK 21 node-area entry | `<!-- PEANUTS -->` |
+
 Upstream candidate: yes (the game profile).
