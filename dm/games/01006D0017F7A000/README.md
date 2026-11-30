@@ -3,21 +3,24 @@
 
 ## Status
 
-The Android profile targets update 1.0.1. The shader tables and Fast Prepare file list were generated from 1.0.1. The beach renders on a clean Turnip launch with a starter seed and Background pipelines enabled. Qualcomm system-driver validation remains open. The profile leaves out the 60 and 120 fps overrides pending Android frame-time and game-speed measurements.
+Source profile for update 1.0.1 (`v65536`). What ran on Android, with Background pipelines on:
+
+- **Turnip, first launch from a fresh cache, no seed:** the 3D beach is white while the HUD draws normally; the white scene is a draw skipped while its pipeline was built. **Second launch with the keys the first one wrote** (or with a starter seed): the beach draws in full colour at once. On an AYN Odin 2 with Turnip 27.0.0-R2 the second launch played 12.5 minutes past the beach save (the beach and cliffs, `?` blocks, the first battle against two Seedles, 11 minutes of walking and jumping) with no errors, 285 graphics and 68 compute pipelines, peak `VmHWM` 3,578,036 kB, SurfaceFlinger 56.5 fps on average (interval p50 / p95 / p99 16.67 / 16.67 / 33.33 ms, slowest 416.7 ms) and a median game speed of 0.99. The app's cap setting was 60 in that run; the profile has no frame rate rows, so the game keeps its own 30 and no cap is offered. On an AYN Thor with PurpleVK T30 (26.3.0-devel) the beach save, a fight and a walk ran 2 min 45 s at 29.6 fps (4,856 frames) with no errors.
+- **Qualcomm's system driver: not playable.** The beach is white on the first and the second launch (startup prewarm is off on this driver by default). On the Thor (driver build `69e13475cb`) the game crashed 61 s after start in `libnxhost.so` `malloc_usable_size`, in a game thread. On the Odin 2 (build `1a285a84ae`) the beach drew in full colour only with Background pipelines off, and the first battle's transition crashed in `libllvm-qgl.so` (`CreateQGLCShader`, from `vkCreateGraphicsPipelines`). An earlier Thor run with startup prewarm forced on crashed in `vulkan.adreno.so` while loading the save.
+- A first launch on Turnip needs a prewarm seed, or a second launch, to draw the beach.
+- Frame rate: no override rows, so the game's own 30 fps. The 60 and 120 fps numbers below are Mac measurements of version 1.0.0 and are not offered on Android.
 
 ## Tested on
 
-The base game ran headless on an Apple M6 Mac on 2026-11-04. The run went from an empty save through the opening movie, title, beach and first battle to the results screen, then loaded the autosave. The 30 and 60 fps runs reported no red lines. The frame-rate section records the separate Mac measurements. An earlier Android 1.0.1 run on an AYN Thor (Qualcomm QCS8550, 14.9 GiB available RAM, Android 13) with PurpleVK 26.3.0-devel (git-62ac221a33, driver version 0x6802063) and Background pipelines enabled showed a white 3D scene from a cold cache. A second launch drew the scene after loading the cache. A clean-cache validation run is still needed.
-
-On 2026-11-28 the beach after loading a save was still white on the same Thor with the Qualcomm system driver (build `69e13475cb`, version `0x802a4035`). The app build was `00ebfe300df5`. The run read 1,606,092 bytes from its existing pipeline cache and skipped 592 draws while background pipelines compiled.
-
-Cold-cache tests on the same Thor used the Android host at `7078567` and a compatible older shader library. With Background pipelines enabled and no seed, the beach rendered white on both drivers. A local starter seed merged from their captures supplied 257 keys. With PurpleVK the game processed all 257 before guest entry, then rendered the beach after loading the copied save. With the Qualcomm system driver, startup prewarm was explicitly enabled for the test. It processed the seed, but the run later crashed inside `vulkan.adreno.so` while loading the save. The startup prewarm experiment does not establish Qualcomm compatibility.
+- **AYN Thor** (Qualcomm QCS8550, 14.9 GiB available RAM, Android 13): host builds `707856782d57` (fresh-cache key captures of both drivers) and `a2d8aeb2c76f` (the gameplay runs above), PurpleVK T30 26.3.0-devel (`git-62ac221a33`, driver `0x6802063`) and the system driver (`0x802a4035`). Fast Prepare: the full split 40 s, the targeted split 35 s (2 of 119 RomFS files), the four tables identical.
+- **AYN Odin 2** (Snapdragon 8 Gen 2, Adreno 740, 16 GB, 14.9 GiB visible, Android 13, 60 Hz panel), host `a2d8aeb2c76f`: import 5 min 30 s from the base NSP and the 1.0.1 update NSP, Prepare about 28 min (45,824 of 45,824 shaders, 0 failed, 81,417 SPIR-V modules; the targeted split matched the profile's tables byte for byte). The first split stopped at 101 of 114 chunks with `ENOSPC` on the internal data partition, with about 2 GB free, and finished in 19 s once space was freed. Turnip 27.0.0-R2 (`git-2648b2059f`, driver `0x6863063`) and the system driver (`1a285a84ae`).
+- **Apple M6 Mac**, headless, 2026-11-04, version 1.0.0: an empty save through the opening movie, the title, the beach and the first battle to its results screen, then the autosave. The 30 and 60 fps runs reported no red lines. The Mac measurements are in Frame rate below.
 
 ## Builds
 
 | Version | Package | Main build | Evidence |
 |---|---|---|---|
-| 1.0.1 | `v65536` | `bf0607ac795b593a3f685934c249147c` | Full and targeted shader splits verified. Seeded cold launch reached the beach on PurpleVK. |
+| 1.0.1 | `v65536` | `bf0607ac795b593a3f685934c249147c` | Full and targeted shader splits verified. A second launch (or a seeded first launch) reached the beach on Turnip; Qualcomm's system driver did not play. |
 | 1.0.0 | `v0` | — | Historical Mac testing. |
 
 The Android shader split used the 1.0.1 NUP on the AYN Thor, with four workers and the game's Oodle decoder. The full split took 40 s, and the targeted split took 35 s. The targeted split selected 2 of 119 RomFS files. Its `shader_map.tsv`, `shader_facts.tsv`, `shader_pairs.tsv`, and `pso_pairs.tsv` matched the full split byte for byte.
@@ -37,7 +40,7 @@ No rewriter cuts of its own and no `patches.py`.
 
 ## Frame rate
 
-The measurements below are from the Mac on 1.0.0. The game's Switch device profile inherits `rhi.syncinterval=2` (30 fps). The Mac tests used the host's Unreal frame-limit overrides.
+The measurements below are from the Mac on 1.0.0; they are not Android caps. The game's Switch device profile inherits `rhi.syncinterval=2` (30 fps). The Mac tests used the host's Unreal frame-limit overrides.
 
 - The same scripted route from an empty save, run side by side at 30 and at 60 fps (`run/ab.sh`), shows the same stage at the same times in all seven shots compared, from the movie's end through the title to the beach scene, at 30.0 and 59.8 fps: the game steps by the time that really passed. The first battle was played through at 60 fps (a timed stomp gave its EXCELLENT, the jump counters landed), and at 30 fps up to its stomps and enemy turns, before that run's time limit. `DM_FPS_TARGET=30` keeps the game's own 30.
 - At 60 fps the windows of 300 frames stay at 58–60 fps; the dips to 49–54 are scene starts and the runs' own screenshots.
@@ -102,6 +105,9 @@ General change first needed here:
 ## Open
 
 - **Current (2026-11-05):** the translator deletes 22 bindless accesses in 22 shaders (22 compute; imageBuffer 22), whose results read 0: `0117c7c8fbb6a5f2` `1ca3816f389a18ce` `4361dbbe8797c4da` `43bbad1ccaa23ea7` `55d9bc02a957cfc0` `58ebebab3418e50d` `632d83ffd8db2071` `6a89a43f0576e2b2` `73c08353f5d37896` `7acf11f6ad2d5919` `855ea5d0afce0e9b` `997096cef1c7b5f6` `ac980d4c676534bc` `ace307c991c69468` `b0786eaacfe8e5e5` `b407c64ae334d810` `c25e6888e5ff5949` `c4ef1679388f7ce1` `c7db95be19f06c62` `e00fb401a551b766` `e3a0dc30ae36ab4f` `f73848747856be53`. The cause is not traced, and whether a route reaches them is not known.
-- Past the first battle: nothing is tested. No IPA, no iPhone run.
+- On the Mac, past the first battle nothing is tested. No IPA, no iPhone run.
 - The sound has not been listened to, and no route was found to make Unreal's renderer sound.
-- Android 1.0.1: investigate the Qualcomm driver crash during the seeded run and measure frame times and game speed before offering profile caps.
+- Android: Qualcomm's system driver is not playable (white beach, then a crash in the driver's shader compiler or in `malloc_usable_size`); not traced.
+- Android: no 60 or 120 fps override is offered. Frame times and game speed per cap were measured only at the game's 30 (Thor) and not under a profile row; frame generation was measured on the Thor only.
+- Android: a first launch on Turnip draws the beach white until a second launch or a prewarm seed; no seed is in the profile.
+- Not played on Android: past the first battle on Cliffside Islet, the later islands, sailing, puzzles and bosses. Not run with the base game alone (1.0.0) or on Adreno 8xx.
