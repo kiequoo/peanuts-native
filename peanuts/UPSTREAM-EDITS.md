@@ -3425,6 +3425,18 @@ copied before the check. `check_before_copy`, tried only after every other form 
 Rewrite key: `patch_nso.py` changes, and the file before it is kept as `rewriter_equiv/patch_nso.py.aa0f78aee5ab` after a rewrite census (11 games, 13
 builds, 39 modules byte-identical; the commit lists them), so existing packs stay up to date. Upstream candidate: yes.
 
+### 0.1.10 release list: Hollow Knight and Hollow Knight: Silksong (2026-11-30)
+
+The owner put Hollow Knight (#1125, rossmessing) and Hollow Knight: Silksong (#1150, rossmessing) on the release list once their frame rate caps
+were timed on an AYN Thor (2026-11-30). Both have a display version, so the Game update cell stays empty. No readiness rows are added.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `android/app/gradle.properties` | 1 | `nxGames` = the release titles (114) | `# PEANUTS:` comment line above the row |
+| `dm/tools/tests/test_android_frame_rate_games.py` | 1 | the two games' pinned caps, from their `game.tsv` frame rows | `# PEANUTS:` comment line above the rows |
+| `dm/games/0100633007D48000/README.md` | 1 | on the release list | `<!-- PEANUTS: ... -->` |
+| `dm/games/010013C00E930000/README.md` | 1 | on the release list | `<!-- PEANUTS: ... -->` |
+
 ### 0.1.10 release list: SHIN MEGAMI TENSEI V: Vengeance (2026-11-30)
 
 The owner put SHIN MEGAMI TENSEI V: Vengeance on the release list after its run on an AYN Thor with Turnip (2026-11-30; the run is in its note). It has a

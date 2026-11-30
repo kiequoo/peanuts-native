@@ -292,6 +292,8 @@ The games tested for 0.1.1 were Link's Awakening, Echoes of Wisdom, Fire Emblem:
 
 0.1.10 also adds SHIN MEGAMI TENSEI V: Vengeance. It was checked on an AYN Thor with Turnip 27.0.0-R2: about 40 minutes of play from a new game to the first battle in Da'at, at 60 fps with the game at its full speed and a memory peak of 5.2 GB, and its 60, 45, 40, 30 and 20 fps caps each held in a timed walk. Its first launch prepares its shaders for about a minute.
 
+0.1.10 also adds Hollow Knight and Hollow Knight: Silksong. Both were played on an AYN Odin 2 with a Turnip driver (Hollow Knight about 20 minutes, Silksong 28.6 minutes) at 60 fps with memory peaks of 1.7 and 2.4 GB, and on the same phone with Qualcomm's own driver and on a Retroid Pocket Flip 2 with Turnip. On an AYN Thor with Turnip 27.0.0-R2, their 30, 60 and 120 fps caps and the game's own pacing were timed from a new game and kept full speed.
+
 The 0.1.5 verification build was checked on an AYN Thor with Turnip v26.2.0 R5. Demon Slayer 2 reached the playable rooftop fight against Daki at about 30 fps. Tears of the Kingdom reached the opening cave and responded to movement. Kirby and the Forgotten Land prepared all 418 pipeline keys on its first launch, then reused the cache on relaunch. The other six additions have earlier, game-specific device checks.
 
 Settings › **About** › **Games** lists the games of the app you have installed, each with the version it builds.

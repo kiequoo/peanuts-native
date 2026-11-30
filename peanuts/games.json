@@ -113,7 +113,9 @@
     "010076F0049A2000",
     "01007960049A0000",
     "0100646009FBE000",
-    "010069C01AB82000"
+    "010069C01AB82000",
+    "0100633007D48000",
+    "010013C00E930000"
   ],
   "games": [
     {
@@ -915,6 +917,48 @@
       ],
       "profile": "dm/games/0100F7E00C70E000/game.tsv",
       "note": "dm/games/0100F7E00C70E000/README.md"
+    },
+    {
+      "title_id": "0100633007D48000",
+      "name": "Hollow Knight",
+      "profile_name": "Hollow Knight",
+      "builds": [
+        {
+          "version": "v589824",
+          "number": 589824,
+          "display": "1.5.12620"
+        }
+      ],
+      "readme_update": "1.5.12620",
+      "package": "v589824",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [
+        "rossmessing"
+      ],
+      "profile": "dm/games/0100633007D48000/game.tsv",
+      "note": "dm/games/0100633007D48000/README.md"
+    },
+    {
+      "title_id": "010013C00E930000",
+      "name": "Hollow Knight: Silksong",
+      "profile_name": "Hollow Knight: Silksong",
+      "builds": [
+        {
+          "version": "v655360",
+          "number": 655360,
+          "display": "1.0.30000"
+        }
+      ],
+      "readme_update": "1.0.30000",
+      "package": "v655360",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [
+        "rossmessing"
+      ],
+      "profile": "dm/games/010013C00E930000/game.tsv",
+      "note": "dm/games/010013C00E930000/README.md"
     },
     {
       "title_id": "01002B00111A2000",

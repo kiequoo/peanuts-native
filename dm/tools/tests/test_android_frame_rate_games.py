@@ -312,6 +312,9 @@ EXPECTED = {
     '0100646009FBE000': ('Dead Cells', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
     # PEANUTS: SHIN MEGAMI TENSEI V: Vengeance on the 0.1.10 release list (2026-11-30)
     '010069C01AB82000': ('SHIN MEGAMI TENSEI V: Vengeance', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', 'profile 60', '-'),
+    # PEANUTS: Hollow Knight and Hollow Knight: Silksong on the 0.1.10 release list (2026-11-30)
+    '0100633007D48000': ('Hollow Knight', 'limit', '-', 'own,60,45,40,30', 'own,90,60,45,40,30', 'own,120,90,60,45,40,30', '-', 'high'),
+    '010013C00E930000': ('Hollow Knight: Silksong', 'limit', '-', 'own,60,45,40,30', 'own,90,60,45,40,30', 'own,120,90,60,45,40,30', '-', 'high'),
 }
 
 if __name__ == '__main__':
