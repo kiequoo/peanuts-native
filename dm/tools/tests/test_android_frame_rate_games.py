@@ -310,6 +310,8 @@ EXPECTED = {
     '010076F0049A2000': ('Bayonetta', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
     '01007960049A0000': ('Bayonetta 2', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
     '0100646009FBE000': ('Dead Cells', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
+    # PEANUTS: SHIN MEGAMI TENSEI V: Vengeance on the 0.1.10 release list (2026-11-30)
+    '010069C01AB82000': ('SHIN MEGAMI TENSEI V: Vengeance', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', 'profile 60', '-'),
 }
 
 if __name__ == '__main__':

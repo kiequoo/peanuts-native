@@ -112,7 +112,8 @@
     "0100FF500E34A000",
     "010076F0049A2000",
     "01007960049A0000",
-    "0100646009FBE000"
+    "0100646009FBE000",
+    "010069C01AB82000"
   ],
   "games": [
     {
@@ -1698,6 +1699,25 @@
       ],
       "profile": "dm/games/01008C0016544000/game.tsv",
       "note": "dm/games/01008C0016544000/README.md"
+    },
+    {
+      "title_id": "010069C01AB82000",
+      "name": "SHIN MEGAMI TENSEI V: Vengeance",
+      "profile_name": "SHIN MEGAMI TENSEI V: Vengeance",
+      "builds": [
+        {
+          "version": "v196608",
+          "number": 196608,
+          "display": "1.0.3"
+        }
+      ],
+      "readme_update": "1.0.3",
+      "package": "v196608",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [],
+      "profile": "dm/games/010069C01AB82000/game.tsv",
+      "note": "dm/games/010069C01AB82000/README.md"
     },
     {
       "title_id": "010089B01AB44000",

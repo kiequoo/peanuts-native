@@ -3425,6 +3425,17 @@ copied before the check. `check_before_copy`, tried only after every other form 
 Rewrite key: `patch_nso.py` changes, and the file before it is kept as `rewriter_equiv/patch_nso.py.aa0f78aee5ab` after a rewrite census (11 games, 13
 builds, 39 modules byte-identical; the commit lists them), so existing packs stay up to date. Upstream candidate: yes.
 
+### 0.1.10 release list: SHIN MEGAMI TENSEI V: Vengeance (2026-11-30)
+
+The owner put SHIN MEGAMI TENSEI V: Vengeance on the release list after its run on an AYN Thor with Turnip (2026-11-30; the run is in its note). It has a
+display version, so the Game update cell stays empty. No readiness row is added.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `android/app/gradle.properties` | 1 | `nxGames` = the release titles (112) | `# PEANUTS:` comment line above the row |
+| `dm/tools/tests/test_android_frame_rate_games.py` | 1 | the game's pinned caps, from its `game.tsv` frame rows | `# PEANUTS:` comment line above the row |
+| `dm/games/010069C01AB82000/README.md` | 1 | the Thor run, on the release list | `<!-- PEANUTS -->` on each line |
+
 ### 0.1.10 release list: Bayonetta, Bayonetta 2 and Dead Cells (2026-11-30)
 
 The owner put three profiles with Android records on the release list (2026-11-30): Bayonetta (#904, codetz7), Bayonetta 2 (#1016, codetz7) and

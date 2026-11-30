@@ -290,6 +290,8 @@ The games tested for 0.1.1 were Link's Awakening, Echoes of Wisdom, Fire Emblem:
 
 0.1.10 also adds Bayonetta, Bayonetta 2 and Dead Cells. Dead Cells was checked on an AYN Odin 2 with Turnip T30: about 20 minutes of play at 60 fps with the game at 99.6 % of its speed and a memory peak of 2.2 GB, and on the same phone with Qualcomm's own driver for about 33 minutes; a Retroid Pocket Flip 2 with Turnip played it to the final boss. Bayonetta and Bayonetta 2 were checked on a POCO Pad X1 (8 GB) with a Turnip driver, Bayonetta also with Qualcomm's own driver: both at 60 fps in short runs (Bayonetta about five minutes of Chapter 1 per driver), so they are still little tested on Android.
 
+0.1.10 also adds SHIN MEGAMI TENSEI V: Vengeance. It was checked on an AYN Thor with Turnip 27.0.0-R2: about 40 minutes of play from a new game to the first battle in Da'at, at 60 fps with the game at its full speed and a memory peak of 5.2 GB, and its 60, 45, 40, 30 and 20 fps caps each held in a timed walk. Its first launch prepares its shaders for about a minute.
+
 The 0.1.5 verification build was checked on an AYN Thor with Turnip v26.2.0 R5. Demon Slayer 2 reached the playable rooftop fight against Daki at about 30 fps. Tears of the Kingdom reached the opening cave and responded to movement. Kirby and the Forgotten Land prepared all 418 pipeline keys on its first launch, then reused the cache on relaunch. The other six additions have earlier, game-specific device checks.
 
 Settings › **About** › **Games** lists the games of the app you have installed, each with the version it builds.
