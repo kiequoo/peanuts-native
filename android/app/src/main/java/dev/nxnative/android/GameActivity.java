@@ -1891,7 +1891,10 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         Native.deviceRemoved(id); deviceAxes.remove(id);
         if (padMotion != null) padMotion.detach(id);
         if (order != null) order.removed(id);
-        if (pads.remove(id)) controls.setGamepad(!pads.isEmpty());
+        if (pads.remove(id)) {   // PEANUTS(upstream-candidate): reroute rumble when a gamepad disconnects
+            controls.setGamepad(!pads.isEmpty());
+            if (rumble != null) rumble.reroute(pads);
+        }
         if (pads.isEmpty()) dev.peanuts.CompanionBeside.gamepad(this, false);   // PEANUTS: the last controller gone: the game full screen for the touch controls
     }
     private void padConnected(int id) {
