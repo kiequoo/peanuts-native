@@ -4,6 +4,16 @@ Update 1.0.3 (v196608) over the base cartridge dump. Atlus, Unreal Engine 4.27 (
 
 Status (2026-10-26): opening gameplay tested on the Mac with the capped memory layout: new game on Normal, Canon of Creation, classroom movement, NPC dialogue, saving and loading that save in a fresh process, the Tokyo map, then Shinagawa Station with movement, right-stick camera control, a second save and the station event that follows. 60 fps on the Mac (30 on the Switch) by the host's writes of Unreal's frame limits: [Frame rate](#frame-rate). iOS and combat are untested.
 
+## Android (Peanuts Native) <!-- PEANUTS -->
+
+<!-- PEANUTS: the Android build and test status of this profile; Banana Native's note above covers the Mac. -->
+
+- **Status (2026-11-30): pack built on a PC; not yet run on an Android device.** From the base, the 1.0.3 update and the seven add-ons: the `.nup` (update package alone, 13.74 GiB, `verify` ok) and the Android pack (494.9 MiB) in 11 min 45 s on x86-64 Linux. <!-- PEANUTS -->
+- **Shaders:** the PC builder decodes the paks' Oodle blocks with the `unoodle` worker (`PC_DECODE` in `peanuts/scripts/peanuts_build.py`). The targeted split scans the 2 of 18 RomFS files that hold shaders and finds all 19,746 of the profile's keys and no other, its tables the profile's byte for byte; 34,457 Vulkan modules, every one valid for `spirv-val --target-env vulkan1.3`, library 391.3 MB. No `[RED]` line in the pack log. <!-- PEANUTS -->
+- **Rewrite:** the Android rewrite of `main` finds what the Mac port relies on: the four console variables by name (`t.MaxFPS` `0x7ad5848`, `rhi.SyncInterval` `0x796de10`, `r.Streaming.PoolSize` `0x7ad3f00`, `Project.FrameRateLimit` `0x6d6d5d0`), FMallocBinned3 (constructor call `0x1f2f63c`, vtable `0x5a7f0a8`) and the engine region's size store at `0x1b89034`. <!-- PEANUTS -->
+- **Frame rate on Android, to be measured:** the profile's `fps_target 60` through `Project.FrameRateLimit` (method C in `peanuts/docs/FPS-METHODS.md`); the Mac walk test shows Unreal steps by elapsed time. The [FPSLocker Warehouse](https://github.com/masagrator/FPSLocker-Warehouse) has a patch for this exact `main` (`010069C01AB82000/0A4F14A5C12F470A.yaml`: `r.DynamicRes.FrameTimeBudget`, `r.VSync` 0, `t.MaxFPS`, and a `nop` at `main+0x3780DD0` that keeps the game from applying `t.MaxFPS` again), a fallback (method D) if the by-name writes do not hold every cap on a phone. <!-- PEANUTS -->
+- **Open:** a run on an AYN Thor (Turnip): the memory layout (3.75 GB guest block, the engine region's 2.81 GB), gameplay past the opening, combat, each cap's game speed, the memory peak and a first-launch seed. <!-- PEANUTS -->
+
 ## What it needs
 
 | Setting | Where | Why |

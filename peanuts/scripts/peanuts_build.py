@@ -261,6 +261,7 @@ PC_DECODE = {
     '0100AD80208A8000': True,    # PEANUTS: Demon Slayer 2 (inline Unreal IoStore shaders, Oodle)
     '0100606026F12000': True,    # FINAL FANTASY RESONANCE (Unreal IoStore, Oodle Mermaid)
     '0100F7E00C70E000': True,    # PEANUTS: Hogwarts Legacy 1.0.5 (Unreal pak, Oodle Kraken): a PC build's split had all 65,047 of the profile's keys, its tables the profile's byte for byte (2026-11-22)
+    '010069C01AB82000': True,    # PEANUTS: SHIN MEGAMI TENSEI V: Vengeance 1.0.3 (inline Unreal cooked packages in paks, Oodle): a PC build's targeted split had all 19,746 of the profile's keys and no other, its tables the profile's byte for byte (2026-11-30)
     '01005270232F2000': True,    # OCTOPATH TRAVELER 0 (Unreal pak, Oodle Mermaid): its streams and keys were checked, a build from its game files was not run
     '01003E601E324000': False,   # DRAGON QUEST III HD-2D Remake (Unreal pak, LZ4)
 }

@@ -144,6 +144,10 @@ library; the targeted split with each (and `DM_UE_DECODE`) has the profile's fou
 that changes one byte in every 50th stream sends the split back to the game's decoder, whose tables are the profile's again. The arm64 Android library is built
 with NDK 28.2 clang, not run here (no arm64 machine or emulator); it awaits a phone.
 
+2026-11-30, x86-64 Linux, g++ 16.2, through the PC builder from SHIN MEGAMI TENSEI V: Vengeance 1.0.3's `.nsp` files (base, update and seven add-ons): the
+targeted split of its two shader-holding paks had all 19,746 of the profile's shader keys and no other (`ooz_split_checked`), its tables the profile's byte for
+byte, and every one of the 34,457 Vulkan modules valid. Not yet played from this pack on a phone.
+
 ### Leviathan on arm64 macOS
 
 2026-11-27, arm64 macOS (Apple clang 21), through the PC builder from Minecraft Dungeons II 1.1.3.0's `.nsp` files, all 2,126 of its Oodle streams Leviathan
