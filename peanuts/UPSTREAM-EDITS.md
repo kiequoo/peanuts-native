@@ -5229,3 +5229,12 @@ stays off (a `.nup` with an empty RomFS cannot start). No readiness rows are add
 | `android/app/gradle.properties` | 1 | `nxGames` = the release titles (136) | `# PEANUTS:` comment line above the row |
 | `dm/tools/tests/test_android_frame_rate_games.py` | 1 | the ten games' pinned caps, from their `game.tsv` frame rows | `# PEANUTS:` comment line above the rows |
 | `dm/games/<title ID>/README.md` (ten) | 1 each | on the release list | `<!-- PEANUTS: ... -->` |
+
+### Paper Mario: The Thousand-Year Door (0100ECD018EBE000) on Android
+
+| File | Change | Marker |
+|---|---|---|
+| `dm/games/0100ECD018EBE000/game.tsv` | Limit the Android menu to the 30 and 60 fps targets of the existing frame-step patch | `# PEANUTS:` |
+| `dm/games/0100ECD018EBE000/README.md` | Android play and frame-pacing evidence for 1.0.1 | `<!-- PEANUTS -->` |
+| `dm/games/0100ECD018EBE000/shader_files.tsv` | Generated Fast Prepare inventory | allow-listed |
+| `docs/agents/game-patches.md` | Regenerated profile index | generated |
