@@ -237,7 +237,7 @@ EXPECTED = {
     '0100DAE01E4C8000': ('STORY OF SEASONS: Grand Bazaar', 'limit', '-', 'own,60,45,40,30,20', 'own,90,60,45,40,30,20', 'own,120,90,60,45,40,30,20', '-', 'high'),
     '01006AE02236C000': ('Double Dragon Revive', 'limit', '-', 'own,60,45,40,30,20', 'own,90,60,45,40,30,20', 'own,120,90,60,45,40,30,20', '-', 'high'),
     '01007A2027548000': ('Trails in the Sky 2nd Chapter', 'limit', '-', 'own,60,45,40,30,20', 'own,90,60,45,40,30,20', 'own,120,90,60,45,40,30,20', '-', 'high'),
-    '010035F022078000': ('DRAGON BALL: Sparking! ZERO', 'target', '-', 'own,60', 'own,60', 'own,60', 'profile 60', '-'),
+    '010035F022078000': ('DRAGON BALL: Sparking! ZERO', 'limit', '-', 'own,60', 'own,60', 'own,60', '-', '-'),
     '0100A3D008C5C000': ('Pokémon Scarlet', 'limit', '-', 'own,60,45,40,30,20', 'own,90,60,45,40,30,20', 'own,120,90,60,45,40,30,20', '-', 'high'),
     '01008F6008C5E000': ('Pokémon Violet', 'limit', '-', 'own,60,45,40,30,20', 'own,90,60,45,40,30,20', 'own,120,90,60,45,40,30,20', '-', 'high'),
     '010051C0134F8000': ('DRAGON BALL Z: KAKAROT + A NEW POWER AWAKENS SET', 'limit', '-', 'own,60,45,40,30,20', 'own,90,60,45,40,30,20', 'own,120,90,60,45,40,30,20', '-', 'high'),
