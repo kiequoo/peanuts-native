@@ -4575,3 +4575,14 @@ Adds the Android game profile and generated shader tables for One Piece Odyssey 
 Frame rate: `fps_target 60`, `present_interval display`, caps 20 to 120 fps and three rows from the FPSLocker Warehouse config for 1.0.0, with its `t.MaxFPS` and `r.VSync` addresses swapped back (checked on the device). Every cap kept game speed on the AYN Thor (Turnip 27.0.0-R2, 2026-11-30).
 
 Upstream candidate: yes (the game profile).
+
+### AI: THE SOMNIUM FILES - nirvanA Initiative (0100713016CCC000) memory layout for Android (2026-11-30)
+
+With the host's map limit, the profile's 1 GB pool ran out right after the opening movies of a new game on Android (MapPhysicalMemory refused at 0.94 GB mapped, then SIGSEGV at `main+0x986548`). Advance Wars 1+2: Re-Boot Camp's layout (16 GB alias region, retail pool) fixed it; 1.26 GB mapped into the first investigation. AYN Thor, Turnip 27.0.0-R2.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/games/0100713016CCC000/game.tsv` | 1 | `mem_reserve 0x428000000`, `mem_alias 0x400000000`, `app_pool 0xCD500000` (were `0x140000000`, `0x118000000`, `0x40000000`) | `# PEANUTS:` on the lines above |
+| `dm/games/0100713016CCC000/README.md` | 2 | the layout's row in the table and a Memory bullet (the crash, the fix, what was measured) | `PEANUTS`, `<!-- PEANUTS -->` |
+
+Upstream candidate: no (Android address space only).
