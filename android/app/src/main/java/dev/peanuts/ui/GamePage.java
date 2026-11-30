@@ -291,7 +291,7 @@ public final class GamePage {
 
     private static Button playButton(Activity a, Facts f) {
         playLabel = "Play";
-        Button b = PUi.button(a, "Play", PUi.Kind.PRIMARY, Feel.launch(v -> f.play.run()));
+        Button b = PUi.button(a, "Play", PUi.Kind.PRIMARY, Feel.launch(v -> { dev.peanuts.local.LocalStart.clear(a); f.play.run(); }));   // a plain start: no Local start armed
         b.setCompoundDrawablesRelativeWithIntrinsicBounds(PUi.icon(a, R.drawable.ic_play, R.color.bn_on_banana), null, null, null);
         b.setCompoundDrawablePadding(PUi.dp(a, 4));
         b.setGravity(Gravity.CENTER);
