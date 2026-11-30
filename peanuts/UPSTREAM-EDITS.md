@@ -3449,6 +3449,22 @@ copied before the check. `check_before_copy`, tried only after every other form 
 Rewrite key: `patch_nso.py` changes, and the file before it is kept as `rewriter_equiv/patch_nso.py.aa0f78aee5ab` after a rewrite census (11 games, 13
 builds, 39 modules byte-identical; the commit lists them), so existing packs stay up to date. Upstream candidate: yes.
 
+### 0.1.10 release list: Mega Man 11 to Hades, twelve games (2026-11-30)
+
+The owner put twelve games on the release list after their runs on an AYN Thor with Turnip 27.0.0-R2 (2026-11-30): Mega Man 11, Ori and the Will of the
+Wisps, Europa, No More Heroes 3, Master Detective Archives: RAIN CODE, Captain Tsubasa: Rise of New Champions, Mina the Hollower, One Piece Odyssey Deluxe
+Edition, The Binding of Isaac: Afterbirth+, AI: THE SOMNIUM FILES - nirvanA Initiative, DRAGON QUEST XI S and Hades. Captain Tsubasa's profile has no
+display version, so its Game update cell is `1048576`; the others stay empty. No readiness rows are added. Nine of the notes belong to Peanuts-only
+profiles, so only the three upstream notes are listed.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `android/app/gradle.properties` | 1 | `nxGames` = the release titles (126) | `# PEANUTS:` comment line above the row |
+| `dm/tools/tests/test_android_frame_rate_games.py` | 1 | the twelve games' pinned caps, from their `game.tsv` frame rows | `# PEANUTS:` comment line above the rows |
+| `dm/games/0100713016CCC000/README.md` | 1 | on the release list | `<!-- PEANUTS: ... -->` |
+| `dm/games/01006C300E9F0000/README.md` | 1 | on the release list | `<!-- PEANUTS: ... -->` |
+| `dm/games/0100535012974000/README.md` | 1 | on the release list | `<!-- PEANUTS: ... -->` |
+
 ### 0.1.10 release list: Hollow Knight and Hollow Knight: Silksong (2026-11-30)
 
 The owner put Hollow Knight (#1125, rossmessing) and Hollow Knight: Silksong (#1150, rossmessing) on the release list once their frame rate caps

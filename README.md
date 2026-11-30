@@ -32,7 +32,7 @@ too.
 
 <!-- PEANUTS begin: the Supported games table, written by peanuts/scripts/games_catalog.py from peanuts/games.tsv, peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->
 
-Peanuts Native 0.1.9 includes 87 games, and 27 more are coming in 0.1.10 (marked in the table). The Companion column shows whether a game appears in the Eden Duo Companions catalog, and the Contributor column the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
+Peanuts Native 0.1.9 includes 87 games, and 39 more are coming in 0.1.10 (marked in the table). The Companion column shows whether a game appears in the Eden Duo Companions catalog, and the Contributor column the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
 
 | Game | Title ID | Game update | Companion | Contributor |
 |---|---|---|---|---|
@@ -150,6 +150,18 @@ Peanuts Native 0.1.9 includes 87 games, and 27 more are coming in 0.1.10 (marked
 | SHIN MEGAMI TENSEI V: Vengeance (coming in 0.1.10) | `010069C01AB82000` | 1.0.3 | No |  |
 | Hollow Knight (coming in 0.1.10) | `0100633007D48000` | 1.5.12620 | No | ⭐<br><a href="https://github.com/rossmessing"><img src="https://img.shields.io/badge/rossmessing-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="rossmessing"></a> |
 | Hollow Knight: Silksong (coming in 0.1.10) | `010013C00E930000` | 1.0.30000 | No | ⭐<br><a href="https://github.com/rossmessing"><img src="https://img.shields.io/badge/rossmessing-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="rossmessing"></a> |
+| Mega Man 11 (coming in 0.1.10) | `0100B0C0086B0000` | 1.0.1 | No |  |
+| Ori and the Will of the Wisps (coming in 0.1.10) | `01008DD013200000` | 1.2.1 | No |  |
+| Europa (coming in 0.1.10) | `0100C8E01DD16000` | 1.4.0 | No |  |
+| No More Heroes 3 (coming in 0.1.10) | `01007C600EB42000` | 1.1.1 | No |  |
+| Master Detective Archives: RAIN CODE (coming in 0.1.10) | `0100149019460000` | 1.4.0 | No |  |
+| Captain Tsubasa: Rise of New Champions (coming in 0.1.10) | `0100EAE010560000` | 1048576 | No |  |
+| Mina the Hollower (coming in 0.1.10) | `0100DCD01F306000` | 1.0.0 | No |  |
+| One Piece Odyssey Deluxe Edition (coming in 0.1.10) | `0100D9601A994000` | 1.0.0 | No |  |
+| The Binding of Isaac: Afterbirth+ (coming in 0.1.10) | `010021C000B6A000` | 1.7.9b | No |  |
+| AI: THE SOMNIUM FILES - nirvanA Initiative (coming in 0.1.10) | `0100713016CCC000` | 1.0.2 | No |  |
+| DRAGON QUEST XI S (coming in 0.1.10) | `01006C300E9F0000` | 1.0.4 | No |  |
+| Hades (coming in 0.1.10) | `0100535012974000` | 1.0.38233 | No |  |
 
 <!-- PEANUTS end: the Supported games table -->
 

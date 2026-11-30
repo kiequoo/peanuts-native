@@ -115,7 +115,19 @@
     "0100646009FBE000",
     "010069C01AB82000",
     "0100633007D48000",
-    "010013C00E930000"
+    "010013C00E930000",
+    "0100B0C0086B0000",
+    "01008DD013200000",
+    "0100C8E01DD16000",
+    "01007C600EB42000",
+    "0100149019460000",
+    "0100EAE010560000",
+    "0100DCD01F306000",
+    "0100D9601A994000",
+    "010021C000B6A000",
+    "0100713016CCC000",
+    "01006C300E9F0000",
+    "0100535012974000"
   ],
   "games": [
     {
@@ -159,6 +171,25 @@
       ],
       "profile": "dm/games/0100300012F2A000/game.tsv",
       "note": "dm/games/0100300012F2A000/README.md"
+    },
+    {
+      "title_id": "0100713016CCC000",
+      "name": "AI: THE SOMNIUM FILES - nirvanA Initiative",
+      "profile_name": "AI: THE SOMNIUM FILES - nirvanA Initiative",
+      "builds": [
+        {
+          "version": "v131072",
+          "number": 131072,
+          "display": "1.0.2"
+        }
+      ],
+      "readme_update": "1.0.2",
+      "package": "v131072",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [],
+      "profile": "dm/games/0100713016CCC000/game.tsv",
+      "note": "dm/games/0100713016CCC000/README.md"
     },
     {
       "title_id": "01006F8002326000",
@@ -363,6 +394,25 @@
       "contributors": [],
       "profile": "dm/games/01009720213B0000/game.tsv",
       "note": "dm/games/01009720213B0000/README.md"
+    },
+    {
+      "title_id": "0100EAE010560000",
+      "name": "Captain Tsubasa: Rise of New Champions",
+      "profile_name": "Captain Tsubasa: Rise of New Champions",
+      "builds": [
+        {
+          "version": "v1048576",
+          "number": 1048576,
+          "display": "v1048576"
+        }
+      ],
+      "readme_update": "1048576",
+      "package": "v1048576",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [],
+      "profile": "dm/games/0100EAE010560000/game.tsv",
+      "note": "dm/games/0100EAE010560000/README.md"
     },
     {
       "title_id": "0100BA4026E94000",
@@ -721,6 +771,25 @@
       "note": "dm/games/0100A9D01C446000/README.md"
     },
     {
+      "title_id": "01006C300E9F0000",
+      "name": "DRAGON QUEST XI S",
+      "profile_name": "DRAGON QUEST XI S: Echoes of an Elusive Age – Definitive Edition",
+      "builds": [
+        {
+          "version": "v262144",
+          "number": 262144,
+          "display": "1.0.4"
+        }
+      ],
+      "readme_update": "1.0.4",
+      "package": "v262144",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [],
+      "profile": "dm/games/01006C300E9F0000/game.tsv",
+      "note": "dm/games/01006C300E9F0000/README.md"
+    },
+    {
       "title_id": "0100C49025D3E000",
       "name": "EA Sports FC 27",
       "profile_name": "EA SPORTS FC 27",
@@ -745,6 +814,25 @@
       ],
       "profile": "dm/games/0100C49025D3E000/game.tsv",
       "note": "dm/games/0100C49025D3E000/README.md"
+    },
+    {
+      "title_id": "0100C8E01DD16000",
+      "name": "Europa",
+      "profile_name": "Europa",
+      "builds": [
+        {
+          "version": "v262144",
+          "number": 262144,
+          "display": "1.4.0"
+        }
+      ],
+      "readme_update": "1.4.0",
+      "package": "v262144",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [],
+      "profile": "dm/games/0100C8E01DD16000/game.tsv",
+      "note": "dm/games/0100C8E01DD16000/README.md"
     },
     {
       "title_id": "01001BB01E8E2000",
@@ -896,6 +984,25 @@
       "contributors": [],
       "profile": "dm/games/010055D009F78000/game.tsv",
       "note": "dm/games/010055D009F78000/README.md"
+    },
+    {
+      "title_id": "0100535012974000",
+      "name": "Hades",
+      "profile_name": "Hades",
+      "builds": [
+        {
+          "version": "v589824",
+          "number": 589824,
+          "display": "1.0.38233"
+        }
+      ],
+      "readme_update": "1.0.38233",
+      "package": "v589824",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [],
+      "profile": "dm/games/0100535012974000/game.tsv",
+      "note": "dm/games/0100535012974000/README.md"
     },
     {
       "title_id": "0100F7E00C70E000",
@@ -1151,6 +1258,44 @@
       "note": "dm/games/0100152000022000/README.md"
     },
     {
+      "title_id": "0100149019460000",
+      "name": "Master Detective Archives: RAIN CODE",
+      "profile_name": "Master Detective Archives: RAIN CODE",
+      "builds": [
+        {
+          "version": "v458752",
+          "number": 458752,
+          "display": "1.4.0"
+        }
+      ],
+      "readme_update": "1.4.0",
+      "package": "v458752",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [],
+      "profile": "dm/games/0100149019460000/game.tsv",
+      "note": "dm/games/0100149019460000/README.md"
+    },
+    {
+      "title_id": "0100B0C0086B0000",
+      "name": "Mega Man 11",
+      "profile_name": "Mega Man 11",
+      "builds": [
+        {
+          "version": "v65536",
+          "number": 65536,
+          "display": "1.0.1"
+        }
+      ],
+      "readme_update": "1.0.1",
+      "package": "v65536",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [],
+      "profile": "dm/games/0100B0C0086B0000/game.tsv",
+      "note": "dm/games/0100B0C0086B0000/README.md"
+    },
+    {
       "title_id": "0100C99024EDE000",
       "name": "Mega Man Star Force Legacy Collection",
       "profile_name": "Mega Man Star Force Legacy Collection",
@@ -1189,6 +1334,25 @@
       "contributors": [],
       "profile": "dm/games/010093801237C000/game.tsv",
       "note": "dm/games/010093801237C000/README.md"
+    },
+    {
+      "title_id": "0100DCD01F306000",
+      "name": "Mina the Hollower",
+      "profile_name": "Mina the Hollower",
+      "builds": [
+        {
+          "version": "v0",
+          "number": 0,
+          "display": "1.0.0"
+        }
+      ],
+      "readme_update": "1.0.0",
+      "package": "v0",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [],
+      "profile": "dm/games/0100DCD01F306000/game.tsv",
+      "note": "dm/games/0100DCD01F306000/README.md"
     },
     {
       "title_id": "0100A7C01B792000",
@@ -1353,6 +1517,25 @@
       "note": "dm/games/0100B8E016F76000/README.md"
     },
     {
+      "title_id": "01007C600EB42000",
+      "name": "No More Heroes 3",
+      "profile_name": "No More Heroes 3",
+      "builds": [
+        {
+          "version": "v262144",
+          "number": 262144,
+          "display": "1.1.1"
+        }
+      ],
+      "readme_update": "1.1.1",
+      "package": "v262144",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [],
+      "profile": "dm/games/01007C600EB42000/game.tsv",
+      "note": "dm/games/01007C600EB42000/README.md"
+    },
+    {
       "title_id": "010057D006492000",
       "name": "OCTOPATH TRAVELER",
       "profile_name": "OCTOPATH TRAVELER",
@@ -1414,6 +1597,25 @@
       "note": "dm/games/0100A3501946E000/README.md"
     },
     {
+      "title_id": "0100D9601A994000",
+      "name": "One Piece Odyssey Deluxe Edition",
+      "profile_name": "One Piece Odyssey Deluxe Edition",
+      "builds": [
+        {
+          "version": "v0",
+          "number": 0,
+          "display": "1.0.0"
+        }
+      ],
+      "readme_update": "1.0.0",
+      "package": "v0",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [],
+      "profile": "dm/games/0100D9601A994000/game.tsv",
+      "note": "dm/games/0100D9601A994000/README.md"
+    },
+    {
       "title_id": "01008FE00E2F6000",
       "name": "One Piece: Pirate Warriors 4",
       "profile_name": "One Piece Pirate Warriors 4",
@@ -1438,6 +1640,25 @@
       ],
       "profile": "dm/games/01008FE00E2F6000/game.tsv",
       "note": "dm/games/01008FE00E2F6000/README.md"
+    },
+    {
+      "title_id": "01008DD013200000",
+      "name": "Ori and the Will of the Wisps",
+      "profile_name": "Ori and the Will of the Wisps",
+      "builds": [
+        {
+          "version": "v196608",
+          "number": 196608,
+          "display": "1.2.1"
+        }
+      ],
+      "readme_update": "1.2.1",
+      "package": "v196608",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [],
+      "profile": "dm/games/01008DD013200000/game.tsv",
+      "note": "dm/games/01008DD013200000/README.md"
     },
     {
       "title_id": "01005CA01580E000",
@@ -1992,6 +2213,25 @@
       ],
       "profile": "dm/games/0100DE501433A000/game.tsv",
       "note": "dm/games/0100DE501433A000/README.md"
+    },
+    {
+      "title_id": "010021C000B6A000",
+      "name": "The Binding of Isaac: Afterbirth+",
+      "profile_name": "The Binding of Isaac: Afterbirth+",
+      "builds": [
+        {
+          "version": "v524288",
+          "number": 524288,
+          "display": "1.7.9b"
+        }
+      ],
+      "readme_update": "1.7.9b",
+      "package": "v524288",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [],
+      "profile": "dm/games/010021C000B6A000/game.tsv",
+      "note": "dm/games/010021C000B6A000/README.md"
     },
     {
       "title_id": "01007A3024D10000",

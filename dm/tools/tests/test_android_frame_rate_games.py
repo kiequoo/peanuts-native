@@ -315,6 +315,19 @@ EXPECTED = {
     # PEANUTS: Hollow Knight and Hollow Knight: Silksong on the 0.1.10 release list (2026-11-30)
     '0100633007D48000': ('Hollow Knight', 'limit', '-', 'own,60,45,40,30', 'own,90,60,45,40,30', 'own,120,90,60,45,40,30', '-', 'high'),
     '010013C00E930000': ('Hollow Knight: Silksong', 'limit', '-', 'own,60,45,40,30', 'own,90,60,45,40,30', 'own,120,90,60,45,40,30', '-', 'high'),
+    # PEANUTS: twelve games, Mega Man 11 to Hades, on the 0.1.10 release list (2026-11-30)
+    '0100B0C0086B0000': ('Mega Man 11', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
+    '01008DD013200000': ('Ori and the Will of the Wisps', 'limit', '-', 'own,60,45,40,30', 'own,90,60,45,40,30', 'own,120,90,60,45,40,30', '-', 'high'),
+    '0100C8E01DD16000': ('Europa', 'limit', '-', 'own,60,45,40,30,20', 'own,90,60,45,40,30,20', 'own,120,90,60,45,40,30,20', '-', 'high'),
+    '01007C600EB42000': ('No More Heroes 3', 'limit', '-', 'own,60,45,40,30,20', 'own,90,60,45,40,30,20', 'own,120,90,60,45,40,30,20', '-', 'high'),
+    '0100149019460000': ('Master Detective Archives: RAIN CODE', 'limit', '-', 'own,60,45,40,30,20', 'own,90,60,45,40,30,20', 'own,120,90,60,45,40,30,20', '-', 'high'),
+    '0100EAE010560000': ('Captain Tsubasa: Rise of New Champions', 'limit', '-', 'own,60,45,40,30,20', 'own,60,45,40,30,20', 'own,60,45,40,30,20', '-', '-'),
+    '0100DCD01F306000': ('Mina the Hollower', 'limit', '-', 'own,60,45,40,30', 'own,60,45,40,30', 'own,60,45,40,30', '-', '-'),
+    '0100D9601A994000': ('One Piece Odyssey Deluxe Edition', 'limit', '-', 'own,60,45,40,30,20', 'own,90,60,45,40,30,20', 'own,120,90,60,45,40,30,20', '-', 'high'),
+    '010021C000B6A000': ('The Binding of Isaac: Afterbirth+', 'limit', '-', 'own,60,30,20', 'own,60,30,20', 'own,60,30,20', '-', '-'),
+    '0100713016CCC000': ('AI: THE SOMNIUM FILES - nirvanA Initiative', 'limit', '-', 'own,60', 'own,60', 'own,60', '-', '-'),
+    '01006C300E9F0000': ('DRAGON QUEST XI S', 'limit', '-', 'own,60,45,40,30,20', 'own,90,60,45,40,30,20', 'own,120,90,60,45,40,30,20', '-', 'high'),
+    '0100535012974000': ('Hades', 'limit', '-', 'own,60,45,40,30,20', 'own,90,60,45,40,30,20', 'own,120,90,60,45,40,30,20', '-', 'high'),
 }
 
 if __name__ == '__main__':
