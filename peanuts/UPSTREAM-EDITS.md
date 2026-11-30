@@ -4507,4 +4507,12 @@ Adds the Android game profile and generated shader tables for Ori and the Will o
 
 Frame rate: `present_interval display`, caps 30 to 120 fps (`fps_limit 60`, `fps_limit_max 120`, `fps_limit_min 30`). 30 to 120 kept game speed on the AYN Thor (Turnip 27.0.0-R2, 2026-11-30); 20 ran slow.
 
+### Europa (0100C8E01DD16000) game profile (2026-11-30)
+
+Adds the Android game profile and generated shader tables for Europa (1.4.0, `v262144`), Unreal Engine 4.26 / 4.27 on SDK 17.5.3. Packed on the PC (split with the ooz worker, `DM_OODLE_OOZ`), played on an AYN Thor (Turnip 27.0.0-R2) with `recommend any pso_async=off`.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/games/0100C8E01DD16000/` (new: `game.tsv`, `README.md`, shader tables) + its row in `dm/games/README.md` | 1 | Peanuts-only profile for Europa (`1.4.0`) | marked (`game.tsv`, `README.md`, row); generated tables allow-listed in `peanuts/upstream-unmarked.txt` |
+
 Upstream candidate: yes (the game profile).
