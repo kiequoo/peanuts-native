@@ -489,6 +489,21 @@ public final class BuildService extends Service {
         return f + (f.isFile() ? " (" + BuildLogBundle.size(f.length()) + ", " + BuildLogBundle.time(f.lastModified()) + ")" : " (a folder)");
     }
 
+    /**
+     * PEANUTS: what an input file holds by the importer's probe (title ID, kind, version, a DLC's name: BuildLogBundle.holds), " holds …" for its log line; ""
+     * for a folder, a missing file, no importer or keys, or a probe that fails (the line then names the file only, as before)
+     */
+    private String holdsLine(File f) {
+        if (f == null || !f.isFile()) return "";
+        try {
+            if (!dev.peanuts.ui.ImporterPort.ensureKeys(this)) return "";
+            String h = BuildLogBundle.holds(dev.peanuts.ui.ImporterPort.get().probe(f.getPath()));
+            return h == null ? "" : " holds " + h;
+        } catch (RuntimeException e) {
+            return "";
+        }
+    }
+
     private static String freeLine(File dir) {
         for (File d = dir; d != null; d = d.getParentFile()) if (d.isDirectory()) return BuildLogBundle.size(d.getUsableSpace()) + " free in " + d;
         return "free space unknown";
@@ -501,9 +516,9 @@ public final class BuildService extends Service {
         logBucket = -1;
         log(BuildLog.START + "build of " + name + " (" + r.titleId + "), " + Upstream.buildTag(this) + ", engine " + dev.nxnative.android.BuildConfig.NX_PACK_ENGINE
                 + (buildAnyway ? ", Build anyway" : "") + (r.replaceNup != null ? ", Import again" + (r.deleteOldFirst ? " (the old .nup deleted first)" : "") : ""));
-        log("base: " + fileLine(r.base));
-        log("update: " + fileLine(r.update));
-        for (File d : r.dlcs) log("dlc: " + fileLine(d));
+        log("base: " + fileLine(r.base) + holdsLine(r.base));
+        log("update: " + fileLine(r.update) + holdsLine(r.update));
+        for (File d : r.dlcs) log("dlc: " + fileLine(d) + holdsLine(d));
         log("game folder: " + (r.gameDir == null ? "not set" : r.gameDir + ", " + freeLine(r.gameDir)));
         File b = destination(r);
         log("build folder: " + (b == null ? "not set" : b + ", " + freeLine(b)));

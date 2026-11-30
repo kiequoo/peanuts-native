@@ -1149,6 +1149,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             if (envProblem != null) Native.note("[RED] env.txt: " + envProblem);
             if (aocLine != null) Native.note(aocLine);
             for (String n : aocProblems) Native.note(n);
+            for (String n : versionNotes(game, pack, id)) Native.note(n);   // PEANUTS: game versions, the pack's maker, each DLC's title ID and version (RunVersions)
             if (readinessEnv > 0) Native.note("[nxlaunch] readiness check: ran with the game's " + readinessEnv + " environment lines (all but the paths), set before the GPU driver's first device");
             for (String n : unknownNotes) Native.note(n);
             for (String n : quietNotes) Native.note(n);   // PEANUTS
@@ -1386,10 +1387,61 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             try { Os.symlink(target, path); } catch (ErrnoException e) { throw new IOException(android.system.OsConstants.errnoName(e.errno) + " (" + e.getMessage() + ")"); }
         })) aocProblems.add("[RED] [nxlaunch] DLC: " + p);
         aocLine = "[nxlaunch] DLC: " + links.size() + " link" + (links.size() == 1 ? "" : "s") + " in DM_AOC_DIR " + dir + (links.isEmpty() ? "" : " " + links.keySet());
+        aocMap = links;   // PEANUTS: versionNotes says which DLC file each link gave the game
         return dir;
     }
     private final List<String> aocProblems = new ArrayList<>();
     private String aocLine;
+    private Map<String, String> aocMap = new java.util.LinkedHashMap<>();   // PEANUTS: the last aocLinks' links, link name → target
+
+    /**
+     * PEANUTS: the run log's version lines (RunVersions): the game file's versions and the one the pack runs, the pack's version / build / maker, and each DLC
+     * the game's files hold with its title ID, version and name, and whether it was given to the game. A file that cannot be read gives fewer lines, never an error
+     */
+    private List<String> versionNotes(File game, Pack pack, String id) {
+        List<String> out = new ArrayList<>();
+        try {
+            Profile prof = Profile.of(id);
+            java.util.function.LongFunction<String> label = v -> DumpLayout.versionLabel(prof, v);
+            out.add(RunVersions.game(DumpLayout.versions(game), pack.gameVersion(game), label));
+            out.add(RunVersions.pack(pack.version, label, pack.builds, pack.madeBy, pack.packer, BuildConfig.VERSION_NAME));
+            List<RunVersions.Dlc> found = new ArrayList<>();
+            if (Nup.isNup(game)) {
+                List<File> files = new ArrayList<>();
+                files.add(game.getAbsoluteFile());
+                for (Nup c : Nup.companions(game)) if (!files.contains(c.file.getAbsoluteFile())) files.add(c.file.getAbsoluteFile());
+                for (String t : aocMap.values()) { File f = new File(t).getAbsoluteFile(); if (Nup.isNup(f) && !files.contains(f)) files.add(f); }
+                for (File f : files) {
+                    Nup n;
+                    try { n = Nup.open(f); } catch (IOException e) { continue; }
+                    for (Nup.Pkg p : n.of(Nup.ADDON)) {
+                        if (p.romfsDir == Nup.NONE) continue;
+                        String name = null;
+                        try { byte[] m = n.metaBlock(p); if (m != null) name = Nup.Meta.parse(m).title; } catch (IOException | RuntimeException e) { /* no name */ }
+                        found.add(new RunVersions.Dlc(p.titleId, p.version, name, f.getName()));
+                    }
+                }
+            } else {
+                java.util.Set<String> seen = new java.util.HashSet<>();
+                for (String rel : pack.aoc.values()) {
+                    RunVersions.Dlc d = RunVersions.fromRow(rel);
+                    if (d != null && new File(game, rel).isDirectory()) { found.add(d); seen.add(RunVersions.hex(d.titleId)); }
+                }
+                File[] dlc = new File(game, "dlc").listFiles(File::isDirectory);   // DLC folders the pack has no row for
+                if (dlc != null) for (File d : dlc) {
+                    if (!d.getName().matches("[0-9A-Fa-f]{16}") || seen.contains(d.getName().toUpperCase(java.util.Locale.ROOT))) continue;
+                    long v = -1;
+                    String[] vs = d.list();
+                    if (vs != null) for (String x : vs) if (x.matches("\\d+")) v = Math.max(v, Long.parseLong(x));
+                    found.add(new RunVersions.Dlc(Long.parseUnsignedLong(d.getName(), 16), v, null, "dlc/" + d.getName() + (v >= 0 ? "/" + v : "")));
+                }
+            }
+            out.addAll(RunVersions.dlc(found, aocMap, pack.aoc.keySet()));
+        } catch (RuntimeException e) {
+            out.add("[nxlaunch] versions: not all read (" + e + ")");
+        }
+        return out;
+    }
 
     // A file `adb shell` writes here belongs to the shell user with mode 0660 and group ext_data_rw, which the app is not in: it exists but cannot be read
     // (TESTING.md, Diagnostic switches: chmod 666 after writing it). The run goes on without the switches and the log says why
