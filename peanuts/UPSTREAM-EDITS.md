@@ -4688,3 +4688,15 @@ The split's reader of KTGL LINKDATA archives that carry their index inside (`dat
 | `dm/gfx/tools/shader_split.py` | 3 | `lnk_entries`, `kt_lnk`, `linkdata_entries` and their use in `linkdata_jobs` / `linkdata_shaders`, plus a header line: LINKDATA archives that carry their index inside (`data_NN.lnk`), whose compressed entries are 0x10-aligned chunks of a `u32` (`0x8000 |` zlib length, or plain length) and its bytes. `linkdata_entries` tries the index beside the archive first (`linkdata_index`: Three Houses' `DATA0.bin`, Pokopia's `LI_*.IDX`; the same tuples as before) and reads the index inside a `.lnk` only when there is none; both callers take its entries. The game's split went from 23 shaders to 544. Checked on all 7,873 compressed entries of the game's update and add-on archives. Upstream candidate: yes | `PEANUTS(upstream-candidate)` |
 | `dm/tools/tests/test_split_linkdata.py` | new | synthetic `.lnk` (compressed and plain chunks, cut, broken zlib, size mismatch) and a `DATA0.bin` / `DATA1.bin` pair, through `linkdata_jobs` and `linkdata_shaders`; it passes on the reader before and after the change | `PEANUTS` |
 | `docs/reference/shaders.md`, `docs/agents/01-extract.md` | 1 each | the `.lnk` form under SPKG packages in KTGL LINKDATA, and beside Three Houses' LINKDATA | `PEANUTS` |
+## Broforce on Android: a new profile (2026-11-30)
+
+A new profile, `dm/games/010060A00B53C000/` (1.1.3167, v327680), made from the NSP script's provisional one and run on an AYN Odin 2 (Qualcomm and Turnip). Banana Native and nxnative have no profile for it. No `readiness.tsv` and no release-list rows: the maintainer adds those after their own device runs (`peanuts/docs/CONTRIBUTING.md`, "A new-game pull request").
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/games/010060A00B53C000/game.tsv`, `README.md` | new | the profile (provisional, with `mem_used 0x5a00000`) and the note | `# PEANUTS:` in the header and above the line set by hand; `<!-- PEANUTS -->` first in the note |
+| `dm/games/010060A00B53C000/shader_files.tsv` | new | written by a full `shader_split.py` run with `DM_SPLIT_FILES`: 15 RomFS files | `# PEANUTS:` on its second line (build and version) |
+| `dm/games/010060A00B53C000/` generated tables (`shader_map.tsv`, `shader_map.tsv.conflicts.tsv`, `shader_facts.tsv`, `shader_pairs.tsv`, `pso_pairs.tsv`, `pso_manifest.tsv`, `bf_want.tsv`) | new | as the NSP script and `shader_split.py` wrote them | allow-listed in `peanuts/upstream-unmarked.txt` |
+| `dm/games/README.md` | 1 | the game's row | `<!-- PEANUTS -->` in its last cell |
+
+Upstream candidate: could be (Banana Native has no profile for Broforce; it was not run on the Mac).
