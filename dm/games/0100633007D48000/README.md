@@ -53,6 +53,8 @@ Sound played correctly on the Odin 2 (heard by the tester). Input was the Odin 2
 
 **Frame rate.** The game asks for 60 fps and held it on both devices and all three runs; the profile offers no cap. The game has no on-screen timer and the host has no game-speed line for it, so game speed is not measured (see Open).
 
+**Frame rate on an AYN Thor** (Turnip 27.0.0-R2, 120 Hz panel, 2026-11-30): the profile offers caps 30 to 120 (`present_interval display`, `fps_limit 60`, `fps_limit_max 120`, `fps_limit_min 30`). Each cap a new game from the prologue to King's Pass: 30 ran 29.9 fps (p50 33.4 ms), 60 ran 59.3 (16.9 ms), 120 ran 118.5 (8.4 ms), Game owned ran uncapped at 118.5. Game speed: the slot-to-King's-Pass time was the same at 30, 60, 120 and Game owned (105 to 107 s) and a timed walk covered the same distance, so the game keeps its speed; at 20 the opening cinematic took 23 % longer, so caps start at 30. <!-- PEANUTS -->
+
 **Memory.** The peak footprint was 1.37 GB on the 7.5 GiB Flip 2 and 1.72 GB on the 11.0 GiB Odin 2, in line with the Mac's King's Pass figures (resident about 1.5 GB).
 
 **Fast Prepare.** [`shader_files.tsv`](shader_files.tsv) names the 12 of 1,641 RomFS files that hold shaders. On a Mac, a full split of 1.5.12620 (with `DM_SPLIT_FILES`) took 6.0 s and a targeted one (`DM_SPLIT_TARGETED=1`) 1.5 s; both found the same 1,812 shaders and wrote the same `shader_map.tsv`, `shader_facts.tsv`, `shader_pairs.tsv` and `pso_pairs.tsv`, byte for byte, and the targeted split's tables are the profile's.
