@@ -4485,3 +4485,13 @@ The app's Build stopped at the first pass for a profile whose every shader is a 
 | `docs/reference/shaders.md`, `peanuts/docs/CONTRIBUTING.md` | 1 each | the first pass of an all-run-time profile | `**PEANUTS:**` |
 
 Upstream candidate: yes, with the phone's run-time shader capture.
+
+### Mega Man 11 (0100B0C0086B0000) game profile (2026-11-30)
+
+Adds the Android game profile and generated shader tables for Mega Man 11 (1.0.1, `v65536`), Capcom's MT Framework on SDK 4.5.0. Packed on the PC, played on an AYN Thor (Turnip 27.0.0-R2).
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/games/0100B0C0086B0000/` (new: `game.tsv`, `README.md`, shader tables) + its row in `dm/games/README.md` | 1 | Peanuts-only profile for Mega Man 11 (`1.0.1`) | marked (`game.tsv`, `README.md`, row); generated tables allow-listed in `peanuts/upstream-unmarked.txt` |
+
+Upstream candidate: yes (the game profile).
