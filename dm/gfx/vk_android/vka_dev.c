@@ -1203,7 +1203,11 @@ static int floor_auto(int top, uint64_t f) {
     // to reflect a failed drop.
     static uint64_t hold_until, backoff = 300, lowered_f;
     int step = host_bin ? top : 25;   // PEANUTS: #506
-    if (p90 > per - 0.5) cur = top;
+    // PEANUTS: on "highest only" kernels the raise waits until the frames run over the period (DM_VK_GPU_FLOOR_OVER, ms, default 0.5): at the governor's own
+    // clock a frame's span sits just under the period (Super Mario Bros. Wonder's map on the Thor: 9 ms at 680 MHz, 15.8 ms at 550, 59.3 fps either way), so the
+    // raise within 1 ms of the period sent it straight back to the highest clock and the floor never left it (2026-11-30)
+    if (host_bin ? p90 > per + VKA_ENVF("DM_VK_GPU_FLOOR_OVER", 0.5) : p90 > per - 0.5) cur = top;
+    else if (host_bin) { if (p90 < per - lo && f - changed_f >= 60 && f >= hold_until) { cur = 0; lowered_f = f; } }
     else if (p90 > per - hi) cur = cur + step > top ? top : cur + step;   // PEANUTS: #506
     else if (p90 < per - lo && f - changed_f >= 60 && f >= hold_until) { cur = cur - step < 0 ? 0 : cur - step; lowered_f = f; }
     if (cur > was && lowered_f && f - lowered_f < 300) { hold_until = f + backoff; backoff = backoff * 2 > 4800 ? 4800 : backoff * 2; lowered_f = 0; }
@@ -1326,7 +1330,9 @@ static void floor_set_(int s, int tail, int again) {   // again: send it even if
 // every such submission handed over has completed. A submission is counted when its span op is posted (vka_floor_tail_add) and the count is given back by that op on
 // completion, so the two always pair: before 2026-11-03 every completed submission with draws took one off, also those committed before a live switch to mode 2 or whose
 // end failed, and the floor could drop with a counted submission still on the GPU
-static int floor_mode(void) { return V.perf_hint || g_kg_n ? VKA_ENV("DM_VK_GPU_FLOOR_AUTO", 0) : -1; }
+// PEANUTS: DM_VK_GPU_FLOOR_AUTO's default is 1 on "highest only" kernels (8 Gen 2 / 8 Gen 3 with Turnip, g_kg_host), where the fixed floor is the highest clock in
+// every scene (the beat, dm/peanuts/peanuts_gpufloor.c) and phones ran warmer from 0.1.8 (#606); 0 elsewhere as before
+static int floor_mode(void) { return V.perf_hint || g_kg_n ? VKA_ENV("DM_VK_GPU_FLOOR_AUTO", !V.perf_hint && g_kg_host ? 1 : 0) : -1; }
 static int floor_top(void) { int s = VKA_ENV("DM_VK_GPU_FLOOR", 100); return s < 0 ? 0 : s > 100 ? 100 : s; }
 // The floor without VK_QCOM_queue_perf_hint and without the KGSL constraint above (a driver that is not on KGSL, or DM_VK_GPU_FLOOR_KGSL=0): the ADPF session (vka_perf.c) reports each frame's span (recording start to the GPU end of
 // its last submission) with its GPU time against the shortest period, so the system raises the clocks the frame's work runs on when the frame takes longer than the period

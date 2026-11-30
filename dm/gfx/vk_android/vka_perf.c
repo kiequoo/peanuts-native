@@ -119,8 +119,13 @@ static void pace_tick(double period_s);
 void vka_perf_frame(double period_s) {
     pace_tick(period_s);
     if (period_s > 0.004 && period_s < 0.2) {   // the shortest period the game asked for (vka_dev.c vka_floor_period_ns)
+        // PEANUTS: a period counts once 60 presents in a row asked for it (within 2 %): a single present at one vsync of a 120 Hz tick (8.3 ms) during a menu or a load
+        // had set the GPU floor's period for the rest of the session, so DM_VK_GPU_FLOOR_AUTO aimed at 8.3 ms in a game presenting every 16.7 ms (Super Mario Bros.
+        // Wonder on the Thor, 2026-11-30); a game that steps between intervals holds each for far longer than 60 presents
+        static int64_t cand; static int run;
         extern _Atomic int64_t vka_period_min_ns; int64_t p = (int64_t)(period_s * 1e9), m = atomic_load_explicit(&vka_period_min_ns, memory_order_relaxed);
-        if (!m || p < m) atomic_store_explicit(&vka_period_min_ns, p, memory_order_relaxed);
+        if (cand && p >= cand - cand / 50 && p <= cand + cand / 50) run++; else { cand = p; run = 1; }
+        if (run >= 60 && (!m || cand < m)) atomic_store_explicit(&vka_period_min_ns, cand, memory_order_relaxed);
     }
     if (!avail()) return;
     vka_perf_thread(0);
