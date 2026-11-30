@@ -1694,7 +1694,7 @@ uint32_t *vka_spv_table_pool(const uint32_t *w, size_t nw, const vka_tabpool *t,
     if (!dset || !dbind || !a1 || !a2 || !rty || !cval || !dop || !role || !nu) FAIL("out of memory");
     memset(dset, 0xff, bound * 4); memset(dbind, 0xff, bound * 4);
     uint32_t glsl = 0, t_u32 = 0, t_f32 = 0, t_samp = 0, tvar[TP_MAX] = {0}, uvar[TP_MAX] = {0}, timg[TP_MAX] = {0}, tsi[TP_MAX] = {0}, kmax[TP_MAX] = {0};
-    int cap_nu = 0, cap_si = 0, cap_rt = 0, has_ext = 0, nload = 0, found = 0;
+    int cap_nu = 0, cap_si = 0, cap_rt = 0, has_ext = 0, nload = 0, nsload = 0, found = 0;
     size_t first_fn = nw, first_annot = nw, caps_end = 0, exts_end = 0;
     for (size_t i = 5; i < nw;) {
         uint32_t op = w[i] & 0xffff, len = w[i] >> 16; const uint32_t *in = w + i;
@@ -1734,7 +1734,7 @@ uint32_t *vka_spv_table_pool(const uint32_t *w, size_t nw, const vka_tabpool *t,
                 }
             }
         } else if (op == OpAccessChain && len == 5 && in[3] < bound && role[in[3]] >= 1 && role[in[3]] <= TP_MAX && in[2] < bound) role[in[2]] = (uint8_t)(TP_MAX + role[in[3]]);
-        else if (op == OpLoad && len == 4 && in[3] < bound && role[in[3]] > TP_MAX && role[in[3]] <= 2 * TP_MAX && in[2] < bound) { role[in[2]] = (uint8_t)(TP_MAX + role[in[3]]); nload++; }
+        else if (op == OpLoad && len == 4 && in[3] < bound && role[in[3]] > TP_MAX && role[in[3]] <= 2 * TP_MAX && in[2] < bound) { role[in[2]] = (uint8_t)(TP_MAX + role[in[3]]); nload++; nsload += t[role[in[3]] - TP_MAX - 1].sampler_binding != 0; }
         else {   // any other use of an array or of a chain into one (words 1 and 2 of an instruction with a result are its type and its own id)
             for (uint32_t k = no_result(op) ? 1 : 3; k < len; k++) if (!pf_lit(op, k) && in[k] < bound && role[in[k]] && role[in[k]] <= 2 * TP_MAX)
                 FAIL("the array at binding %u is used by opcode %u", t[(role[in[k]] - 1) % TP_MAX].binding, op);
@@ -1755,7 +1755,16 @@ uint32_t *vka_spv_table_pool(const uint32_t *w, size_t nw, const vka_tabpool *t,
     }
     uint32_t k0 = nb, kid, kmaxid, im0; nb += 4; kid = nb++; kmaxid = nb++; im0 = nb; nb += (uint32_t)nload;
     const uint32_t k1 = k0 + 1, k2 = k0 + 2, k3 = k0 + 3;
-    int li = 0;
+    uint32_t rsamp = 0, prsamp = 0, spool = 0, k20 = 0, sp0 = 0, sm0 = 0, sbinding = 0;
+    if (nsload) {
+        rsamp = nb++; prsamp = nb++; spool = nb++; k20 = nb++;
+        sp0 = nb; nb += (uint32_t)nsload; sm0 = nb; nb += (uint32_t)nsload;
+        for (int j = 0; j < nt; j++) if (tvar[j] && t[j].sampler_binding) {
+            if (sbinding && sbinding != t[j].sampler_binding) FAIL("different sampler pools in one module");
+            sbinding = t[j].sampler_binding;
+        }
+    }
+    int li = 0, sli = 0;
 #define EMIT(...) do { const uint32_t x_[] = {__VA_ARGS__}; if (!put_n(&o, x_, sizeof x_ / 4)) goto oom; } while (0)
     if (!put_n(&o, w, 5)) goto oom;
     for (size_t i = 5; i < nw;) {
@@ -1766,6 +1775,10 @@ uint32_t *vka_spv_table_pool(const uint32_t *w, size_t nw, const vka_tabpool *t,
         if (i == first_annot) {
             for (int j = 0; j < nt; j++) if (rarr[j]) EMIT(TP_OP(4, OpDecorate), pool[j], DecDescriptorSet, pool_set, TP_OP(4, OpDecorate), pool[j], DecBinding, pool_binding);
             for (int q = 0; q < nload; q++) EMIT(TP_OP(3, OpDecorate), im0 + (uint32_t)q, TP_DecNonUniform);
+            if (spool) {
+                EMIT(TP_OP(4, OpDecorate), spool, DecDescriptorSet, pool_set, TP_OP(4, OpDecorate), spool, DecBinding, sbinding);
+                for (int q = 0; q < nsload; q++) EMIT(TP_OP(3, OpDecorate), sp0 + (uint32_t)q, TP_DecNonUniform, TP_OP(3, OpDecorate), sm0 + (uint32_t)q, TP_DecNonUniform);
+            }
             // PEANUTS: and the pool element's pointer (a chain's id, kept) and the sampled image (a load's id, now the OpSampledImage), the operands that reach the
             // pool at a non-uniform index (VUID-RuntimeSpirv-NonUniform-06274)
             for (uint32_t q = 1; q < bound; q++) if (role[q] > TP_MAX && !nu[q]) EMIT(TP_OP(3, OpDecorate), q, TP_DecNonUniform);
@@ -1775,6 +1788,8 @@ uint32_t *vka_spv_table_pool(const uint32_t *w, size_t nw, const vka_tabpool *t,
             EMIT(TP_OP(4, OpTypePointer), p_samp, TP_SCUniformConstant, t_samp, TP_OP(4, OpTypePointer), p_f32, SCUniform, t_f32);
             for (uint32_t q = 0; q < 4; q++) EMIT(TP_OP(4, OpConstant), t_u32, k0 + q, q);
             EMIT(TP_OP(4, OpConstant), t_u32, kid, 0xfffff, TP_OP(4, OpConstant), t_u32, kmaxid, max_id);
+            if (spool) EMIT(TP_OP(3, OpTypeRuntimeArray), rsamp, t_samp, TP_OP(4, OpTypePointer), prsamp, TP_SCUniformConstant, rsamp,
+                            TP_OP(4, OpVariable), prsamp, spool, TP_SCUniformConstant, TP_OP(4, OpConstant), t_u32, k20, 20);
             for (int j = 0; j < nt; j++) {
                 if (!tvar[j]) continue;
                 EMIT(TP_OP(4, OpVariable), p_samp, tvar[j], TP_SCUniformConstant);
@@ -1787,9 +1802,10 @@ uint32_t *vka_spv_table_pool(const uint32_t *w, size_t nw, const vka_tabpool *t,
         if (i < first_fn) {
             if (op == OpVariable && len >= 4 && in[2] < bound && role[in[2]] >= 1 && role[in[2]] <= TP_MAX) { i += len; continue; }   // declared again above, as a sampler
             if (op == OpEntryPoint && w[1] >= 0x10400) {   // (1.4 on: the interface lists every global)
-                uint32_t np = 0; for (int j = 0; j < nt; j++) np += rarr[j] != 0;
+                uint32_t np = spool != 0; for (int j = 0; j < nt; j++) np += rarr[j] != 0;
                 if (!put(&o, TP_OP(len + np, OpEntryPoint)) || !put_n(&o, in + 1, len - 1)) goto oom;
                 for (int j = 0; j < nt; j++) if (rarr[j] && !put(&o, pool[j])) goto oom;
+                if (spool && !put(&o, spool)) goto oom;
                 i += len; continue;
             }
         } else {
@@ -1814,11 +1830,18 @@ uint32_t *vka_spv_table_pool(const uint32_t *w, size_t nw, const vka_tabpool *t,
                 EMIT(TP_OP(7, OpAccessChain), p_f32, hp, uvar[j], k0, vi, ci, TP_OP(4, OpLoad), t_f32, hf, hp, TP_OP(4, OpBitcast), t_u32, hu, hf);
                 EMIT(TP_OP(5, PF_BitwiseAnd), t_u32, id, hu, kid, TP_OP(7, OpExtInst), t_u32, idc, glsl, TP_UMin, id, kmaxid);
                 EMIT(TP_OP(5, OpAccessChain), pimg[j], in[2], pool[j], idc);
+                a2[in[2]] = hu;   // the same handle supplies the sampler when this element is loaded
                 i += len; continue;
             }
             if (op == OpLoad && len == 4 && in[2] < bound && role[in[2]] > 2 * TP_MAX) {   // %l = the element: the pool's image with the array's sampler
                 int j = role[in[2]] - 2 * TP_MAX - 1; uint32_t im = im0 + (uint32_t)li++, sm = nb++;
-                EMIT(TP_OP(4, OpLoad), timg[j], im, in[3], TP_OP(4, OpLoad), t_samp, sm, tvar[j], TP_OP(5, OpSampledImage), tsi[j], in[2], im, sm);
+                EMIT(TP_OP(4, OpLoad), timg[j], im, in[3]);
+                if (t[j].sampler_binding) {
+                    uint32_t sid = nb++, sp = sp0 + (uint32_t)sli; sm = sm0 + (uint32_t)sli++;
+                    EMIT(TP_OP(5, PF_ShiftRightLogical), t_u32, sid, a2[in[3]], k20, TP_OP(5, OpAccessChain), p_samp, sp, spool, sid,
+                         TP_OP(4, OpLoad), t_samp, sm, sp);
+                } else EMIT(TP_OP(4, OpLoad), t_samp, sm, tvar[j]);
+                EMIT(TP_OP(5, OpSampledImage), tsi[j], in[2], im, sm);
                 (*sites)++; i += len; continue;
             }
         }

@@ -616,6 +616,30 @@ int main(void) {
             if (val && y) CHECK(validate(y, fn, "table through the pool, with feedback"), "valid SPIR-V with the feedback code");
             free(y); free(x);
         }
+        const vka_tabpool combined = {2, 1, 16, 1};
+        x = vka_spv_table_pool(tab_frag, tn, &combined, 1, 1, 0, 0xfffff, &tout, &sites, err, sizeof err);
+        CHECK(x && sites == 2, "combined handles: both texture and sampler come from the table (%s)", err);
+        if (x) {
+            uint32_t sp = 0; int reads = 0, marked = 0;
+            for (size_t i = 5; i < tout && (x[i] >> 16); i += x[i] >> 16)
+                if ((x[i] & 0xffff) == 71 && (x[i] >> 16) == 4 && x[i+2] == 33 && x[i+3] == 1) {
+                    for (size_t k = 5; k < tout && (x[k] >> 16); k += x[k] >> 16)
+                        if ((x[k] & 0xffff) == 71 && (x[k] >> 16) == 4 && x[k+1] == x[i+1] && x[k+2] == 34 && x[k+3] == 1) sp = x[i+1];
+                }
+            for (size_t i = 5; i < tout && (x[i] >> 16); i += x[i] >> 16)
+                if ((x[i] & 0xffff) == 65 && x[i+3] == sp) {
+                    reads++;
+                    for (size_t k = 5; k < tout && (x[k] >> 16); k += x[k] >> 16)
+                        if ((x[k] & 0xffff) == 71 && (x[k] >> 16) == 3 && x[k+1] == x[i+2] && x[k+2] == 5300) marked++;
+                }
+            CHECK(sp && reads == 2 && marked == 2, "both sampler reads use the non-uniform pool: %d reads, %d decorated", reads, marked);
+            if (val) CHECK(validate(x, tout, "combined handle table through both pools"), "valid combined-handle SPIR-V");
+            int fs = 0, fe = 0; size_t fn = 0;
+            uint32_t *y = vka_spv_pool_fb(x, tout, 1, 0, 2, 0, VKA_PFB_EARLY, 1, &fn, &fs, &fe, err, sizeof err);
+            CHECK(y && fs == 2, "combined handles keep texture feedback: %d (%s)", fs, err);
+            if (val && y) CHECK(validate(y, fn, "combined handles with feedback"), "valid combined handles with feedback");
+            free(y); free(x);
+        }
         const vka_tabpool none = {7, 1, 0}; err[0] = 0;
         CHECK(!vka_spv_table_pool(tab_frag, tn, &none, 1, 1, 0, 0xfffff, &tout, &sites, err, sizeof err) && !err[0], "a module without the array is left alone, with no error");
         const vka_tabpool past = {2, 1, 65536};
