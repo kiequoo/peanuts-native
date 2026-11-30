@@ -5353,3 +5353,12 @@ unchanged; the fence is one `vka_fence_queued()` took, so the `tl_queued` clamp 
 | `dm/gfx/vk_android/vka_present.c` | 1 | `present_main`: `gi.fence = it.fence` while `DM_LSFG_GEN_PREWAIT` is non-zero (`VKA_ENV`, read once per game frame that generated) | `// PEANUTS` |
 | `docs/env_switches.tsv` | 1 row | `DM_LSFG_GEN_PREWAIT` | `[PEANUTS]` |
 | `docs/advanced_settings.tsv` | 1 row | `DM_LSFG_GEN_PREWAIT`, tier `developer` (as `advanced_switches.py` writes it) | generated table, in `peanuts/upstream-unmarked.txt` |
+### vk_android: unplace() sparse copy-back and single-pass read (2026-11-30)
+
+`unplace()` in `dm/gfx/vk_android/vka_mem.c` previously scanned each placed-memory page word-by-word, re-read non-zero pages a second time into the temporary buffer, and then `memcpy`'d the entire `n`-byte range back into fresh anonymous memory, faulting in every zero page. Staging each 4 KiB page on the stack once while recording a non-zero page bitmap and copying only non-zero pages back skips zero-page anonymous faults (52-65% skipped on Sea of Stars, cutting pure give-back stall time by 40.9-55.9% and minor faults by 61.5-63.3% across Turnip T30 and Qualcomm 512.762.41).
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/gfx/vk_android/vka_mem.c` | 3 | stage each page once into `pg[512]` with a non-zero bitmap, copy only non-zero pages back to `dst`, and log sparse give-back stats | `// PEANUTS` / `// PEANUTS begin`/`end` |
+
+Upstream candidate: yes (general `unplace()` give-back speedup for every game).
