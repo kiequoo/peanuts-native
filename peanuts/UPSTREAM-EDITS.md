@@ -4540,4 +4540,12 @@ Adds the Android game profile and generated shader tables for Master Detective A
 
 Frame rate: `fps_target 60`, `present_interval display`, caps 20 to 120 fps and the two FPSLocker Warehouse rows for 1.4.0 (`t.MaxFPS`, `r.VSync`). Every cap kept game speed on the AYN Thor (Turnip 27.0.0-R2, 2026-11-30).
 
+### Captain Tsubasa: Rise of New Champions (0100EAE010560000) game profile (2026-11-30)
+
+Adds the Android game profile and generated shader tables for Captain Tsubasa: Rise of New Champions (update `v1048576`), Tamsoft's in-house engine on SDK 9.3.0. Provisional: packed on the PC (523 plain NVN shaders in `tam_sys/Shader`, read by the split directly), played on an AYN Thor (Turnip 27.0.0-R2) with the host fix for programs with no vertex shader.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/games/0100EAE010560000/` (new: `game.tsv`, `README.md`, shader tables) + its row in `dm/games/README.md` | 1 | Peanuts-only profile for Captain Tsubasa: Rise of New Champions (`v1048576`) | marked (`game.tsv`, `README.md`, row); generated tables allow-listed in `peanuts/upstream-unmarked.txt` |
+
 Upstream candidate: yes (the game profile).
