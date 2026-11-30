@@ -4445,3 +4445,16 @@ Captain Tsubasa: Rise of New Champions (Tamsoft, SDK 9.3.0) drew nothing on Andr
 | `docs/reference/rendering.md`, `docs/agents/symptoms.md` | 1 each | the section and its symptom line | docs |
 
 Not in the shader chain: no library rebuild. Upstream candidate: yes (a replay semantics fix for any nn::gfx game with one-stage shaders made without separation).
+
+### Shader members of Yacht Club Games' YCD containers in the shader split (2026-11-30)
+
+`shader_split.py` reads a file that starts with `YCD\0` by its member table (a `.pak.yc`; a YCD container with no member table goes on to the other readers): the `.vert.bin` / `.frag.bin` members are taken whole as `{control length, code length, control section, code area}` shaders, the `shaders/shader.db` member gives the vertex / pixel pairs, and every other member is scanned as a loose file (Mina the Hollower: 110 shaders, 120 pairs from `shaders.pak.yc`). [Reference](../docs/reference/shaders.md#shader-members-of-yacht-club-games-ycd-containers).
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/gfx/tools/ycd.py` | new | YCD headers, `.pak.yc` member tables, shader members, `shader.db` programs | Peanuts' own file (`# PEANUTS:` header) |
+| `dm/gfx/tools/shader_split.py` | 3 | the YCD source line in the header; `ycd_pak_table` / `ycd_shaders`; the `YCD\0` case in `scan_file_in` | `PEANUTS`, `PEANUTS begin`/`end` |
+| `dm/tools/tests/test_split_ycd.py` | new | the member table, shader members and `shader.db` pairs, and a YCD file with no member table, on synthetic files | `PEANUTS` |
+| `docs/reference/shaders.md`, `docs/agents/symptoms.md` | 1 each | the entry and its symptom line | `<!-- PEANUTS -->` / generated |
+
+Upstream candidate: yes (the reader is general; only files that start with `YCD\0` and parse as a member table change).
