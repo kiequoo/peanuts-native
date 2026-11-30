@@ -541,6 +541,14 @@ Finding, keying and translating shaders (`dm/gfx/tools/shader_split.py`, `dmsh_b
 - **Fix:** `uepak.py` reads every `.utoc` under the RomFS (`io_tocs`, in mount order: the base game's containers, then `_P` patches and numbered `_0_P`, `_1_P`, … patches, `mount_order`, case-insensitive `_P` marker) and resolves a group's chunk ID in any of them; a library chunk ID two containers share is taken from the later (patch) one, whose tables are the current set. TOC metadata is read without a key; `Toc.read` refuses encrypted data without a key only when the selected library or group needs it, so an encrypted group-only container is refused and a fully superseded encrypted library is never read.
 - **Found on:** LEGO Horizon Adventures (update v262144, Unreal Engine 5; provisional profile): the update's `Glow/Content/Paks/Glow-Switch_0_P.utoc` over the base's `Glow-Switch.utoc`; 20,889 shaders in its two libraries, 20,880 unique after the split.
 
+### A patch pak's deletion records stop the whole pak
+<!-- PEANUTS(upstream-candidate): version 11 patch pak deletion records. -->
+
+- **Symptom:** `[RED] /…/pakchunk0-Switch_0_P.pak: the pak cannot be read (…: the entry of <path>: 0x4 bytes at -0x80000000 …); its shaders are left out` from the shader split, for each of an update's patch paks that deletes a file.
+- **Cause:** a version 11 patch pak lists each file the update removes in its full directory index with the location `INT32_MIN` (`FPakEntryLocation::Invalid`) instead of an offset into the encoded entries, and the engine then hides the older paks' copy of that path. `uepak.Pak` kept the location as an entry offset, so reading that entry failed, and `ue_legacy_jobs` left the whole patch pak out (all of a pak's names or none), with the update's changed packages and their shaders.
+- **Fix:** `uepak.Pak` keeps the deletion records in `Pak.deleted` (`uepak.DELETED`) apart from `Pak.files`, and `shader_split.py` `ue_legacy_jobs` drops each deleted path from its view after the patch pak's own files replace the older copies, as the engine does. Covered by `dm/tools/tests/test_uepak_deleted.py`.
+- **Found on:** SD GUNDAM BATTLE ALLIANCE (`01002BE016054000`) 1.0.1 (Unreal Engine 4, no profile yet): 3 deletion records in `pakchunk0-Switch_0_P.pak` and 11 in `pakchunk6-Switch_0_P.pak`, both read in full with the fix.
+
 ### An Unreal pak key split into two 16-byte literals
 
 - **Symptom:** `[RED] …/Nicola-Switch_0_P.pak: the index is encrypted and no window of main decrypts it` from the NSP script before `[5/8] UE shader decode` (the message now reads `no key in main (a 32-byte window or two 16-byte literals its code stores together) decrypts it`).

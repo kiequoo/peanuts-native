@@ -46,6 +46,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '../../tools'))
 from romfs import os, open
 
 PAK_MAGIC, ARCHIVE_VERSION = 0x5A6F12E1, 2
+# PEANUTS(upstream-candidate): a version 11 patch pak (name ending in _P.pak) lists the files the update removes in its directory index with the location INT32_MIN (FPakEntryLocation::Invalid),
+#   not an offset into the encoded entries; the engine then hides the older paks' copy of that path. Pak keeps them in Pak.deleted, and shader_split.py ue_legacy_jobs drops them from its view.
+#   SD GUNDAM BATTLE ALLIANCE 1.0.1: 3 in pakchunk0-Switch_0_P.pak, 11 in pakchunk6-Switch_0_P.pak; read as entries they stopped both paks ("0x4 bytes at -0x80000000").
+DELETED = -0x80000000
 JOB_MAGIC, OUT_MAGIC = 0x4a4f4d44, 0x524f4d44   # "DMOJ", "DMOR" (hle_oodle.c)
 FREQ = {0: 'vs', 1: 'hs', 2: 'ds', 3: 'ps', 4: 'gs', 5: 'cs'}   # EShaderFrequency (the archive's frequency census: 0 vertex, 3 pixel, 5 compute)
 
@@ -329,6 +333,7 @@ class Pak:
         enc, ioff, isz, self.methods, self.version = footer(self.f)
         if enc and not key: raise ValueError(f'{path}: the index is encrypted and no key was given')
         r = R(self.read_at(ioff, isz, enc), what=f'{path}: the index')
+        self.deleted = set()   # PEANUTS(upstream-candidate): deletion records of a version 11 patch pak, kept apart from the entries (DELETED)
         if self.version == 9 and frozen(self.f):   # PEANUTS: the frozen index (frozen_index); its entries are kept as parsed, as a legacy index's
             self.mount, self.files = frozen_index(r.b, self.methods, f'{path}: the frozen index'); self.count = len(self.files); return
         self.mount = r.fstr(); self.count = r.take('<i')
@@ -351,7 +356,10 @@ class Pak:
         d = R(self.read_at(doff, dsz, enc), what=f'{path}: the directory index'); self.files = {}
         for _ in range(d.take('<i')):
             dn = d.fstr()
-            for _ in range(d.take('<i')): fn = d.fstr(); self.files[(dn + fn).lstrip('/')] = d.take('<i')
+            for _ in range(d.take('<i')):
+                fn = d.fstr(); at = d.take('<i')
+                if at == DELETED: self.deleted.add((dn + fn).lstrip('/'))   # PEANUTS(upstream-candidate): DELETED
+                else: self.files[(dn + fn).lstrip('/')] = at
     def read_at(self, off, n, enc):
         if enc and not self.key: raise ValueError(f'{self.path}: {n:#x} encrypted bytes at {off:#x} and no key was given')
         b = read_range(self.f, off, (n + 15) & ~15 if enc else n, self.path)
