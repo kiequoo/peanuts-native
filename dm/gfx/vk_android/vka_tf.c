@@ -241,6 +241,14 @@ void vka_tf_end(VkCommandBuffer cb) {
     if (++g_ncap <= 4 || g_ncap % 16384 == 0)
         VLOG("transform feedback: capture %llu: %u vertices of vertex shader %016llx (%llu ranges copied into the game's buffers so far)", (unsigned long long)g_ncap, A.verts, (unsigned long long)A.key, (unsigned long long)g_ncopied);
 }
+// PEANUTS begin: scoped transfer->vertex/indirect barrier for transform feedback copies (upstream-candidate)
+static int g_tf_defer_bar, g_tf_bar_owed;
+static void tf_copy_barrier(VkCommandBuffer cb) {
+    vka_barrier_stages(cb, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_ACCESS_TRANSFER_WRITE_BIT,
+                       VK_PIPELINE_STAGE_DRAW_INDIRECT_BIT | VK_PIPELINE_STAGE_VERTEX_INPUT_BIT | VK_PIPELINE_STAGE_VERTEX_SHADER_BIT | VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT,
+                       VK_ACCESS_INDIRECT_COMMAND_READ_BIT | VK_ACCESS_VERTEX_ATTRIBUTE_READ_BIT | VK_ACCESS_SHADER_READ_BIT);
+}
+// PEANUTS end
 void vka_tf_flush(VkCommandBuffer cb) {
     if (!g_npend) return;
     // PEANUTS: order transform feedback writes before transfer reads (pass-end barrier no longer drains ALL_COMMANDS)
@@ -254,7 +262,8 @@ void vka_tf_flush(VkCommandBuffer cb) {
         }
         g_ncopied++;
     }
-    vka_barrier(cb);   // the copies before whatever reads the buffers next
+    if (g_tf_defer_bar) g_tf_bar_owed = 1;
+    else tf_copy_barrier(cb);   // PEANUTS: scoped transfer->vertex/indirect barrier instead of full ALL_COMMANDS flush
     g_npend = 0;
     for (int i = 0; i < g_nch; i++) g_ch[i].used = 0;
 }
@@ -270,13 +279,17 @@ void vka_tf_state(const p_tf_state *s, VkCommandBuffer cb) {
     if (k == 16) k = g_nsaved++ % 16;
     g_saved[k].ctl = s->ctl; memcpy(g_saved[k].off, g_off, sizeof g_off); g_saved[k].verts = g_verts;
     if (!cb) return;
+    g_tf_defer_bar = 1; g_tf_bar_owed = 0;   // PEANUTS(upstream-candidate)
     vka_rp_end();   // what was captured is read next (as vertex streams): the pass ends and its captures are copied (vka_tf_flush)
+    g_tf_defer_bar = 0;   // PEANUTS(upstream-candidate)
     // The control buffer as nvn_feedback.h has it: four byte offsets, then the arguments of the draw DrawTransformFeedback makes (vertices, 1 instance, first 0, base 0)
     VkBuffer b; VkDeviceSize o; vka_span sp;
-    if (!s->ctl || vka_gpu_addr_run(s->ctl, 32, &b, &o) < 32 || !vka_scratch(32, 16, &sp)) return;   // PEANUTS: resolve virtual pool buffers
-    uint32_t st[8] = {(uint32_t)g_off[0], (uint32_t)g_off[1], (uint32_t)g_off[2], (uint32_t)g_off[3], g_verts, 1, 0, 0};
-    memcpy(sp.ptr, st, 32);
-    VkBufferCopy c = {sp.off, o, 32}; vk.vkCmdCopyBuffer(cb, sp.buf, b, 1, &c);
-    vka_barrier(cb);
+    if (s->ctl && vka_gpu_addr_run(s->ctl, 32, &b, &o) >= 32 && vka_scratch(32, 16, &sp)) {   // PEANUTS: resolve virtual pool buffers
+        uint32_t st[8] = {(uint32_t)g_off[0], (uint32_t)g_off[1], (uint32_t)g_off[2], (uint32_t)g_off[3], g_verts, 1, 0, 0};
+        memcpy(sp.ptr, st, 32);
+        VkBufferCopy c = {sp.off, o, 32}; vk.vkCmdCopyBuffer(cb, sp.buf, b, 1, &c);
+        g_tf_bar_owed = 1;   // PEANUTS(upstream-candidate)
+    }
+    if (g_tf_bar_owed) { g_tf_bar_owed = 0; tf_copy_barrier(cb); }   // PEANUTS(upstream-candidate)
 }
 #endif
