@@ -4563,4 +4563,12 @@ Adds the Android game profile and generated shader tables for Mina the Hollower 
 
 Frame rate: `present_interval display`, caps 30 to 60 fps (`fps_limit 60`, `fps_limit_min 30`). 30 and 60 kept game speed on the AYN Thor (Turnip 27.0.0-R2, 2026-11-30); 20 ran at about 2/3.
 
+### One Piece Odyssey Deluxe Edition (0100D9601A994000) game profile (2026-11-30)
+
+Adds the Android game profile and generated shader tables for One Piece Odyssey Deluxe Edition (1.0.0, `v0`), Unreal Engine 4.25 on SDK 15.3.0. Provisional: packed on the PC (36,338 shaders from the two shader code archives in pakchunk0, read with the version 9 frozen-index reader of #1176; no LZ5 needed), played on an AYN Thor (Turnip 27.0.0-R2) to free control in the first area.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/games/0100D9601A994000/` (new: `game.tsv`, `README.md`, shader tables) + its row in `dm/games/README.md` | 1 | Peanuts-only profile for One Piece Odyssey Deluxe Edition (`1.0.0`) | marked (`game.tsv`, `README.md`, row); generated tables allow-listed in `peanuts/upstream-unmarked.txt` |
+
 Upstream candidate: yes (the game profile).
