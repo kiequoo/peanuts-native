@@ -4589,3 +4589,15 @@ With the host's map limit, the profile's 1 GB pool ran out right after the openi
 Frame rate: only 60 and Game owned are offered (`fps_modes 60`, 60 by default). On the AYN Thor (Turnip 27.0.0-R2, 2026-11-30) the camera turn scaled with the frame rate: about 1/3, 1/2 and 2 times the 60 fps turn at 20, 30 and 120.
 
 Upstream candidate: no (Android address space only; the frame rate rows are Android launcher keys).
+
+### DRAGON QUEST XI S (01006C300E9F0000) frame rate caps on Android (2026-11-30)
+
+Caps from 20 to 120 fps on Android with the six FPSLocker Warehouse rows for 1.0.4: `t.MaxFPS` follows the cap, `r.VSync` off, and the four dynamic-resolution time budgets scale with the cap. `fps_target 60` stays. Every cap kept game speed on the AYN Thor (Turnip 27.0.0-R2, 2026-11-30); the field stayed GPU-bound at 48-49 fps at caps of 60 and above.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/games/01006C300E9F0000/game.tsv` | 1 | `present_interval display`, `fps_limit 60`, `fps_limit_max 120` and six `fpslocker` rows at the end | `# PEANUTS:` on the lines above |
+| `dm/games/01006C300E9F0000/README.md` | 1 | a Frame rate bullet: the Android caps, the rows and the Thor results | `<!-- PEANUTS -->` |
+| `docs/agents/game-patches.md` | generated | `dm/tools/docs_patches.py` | (generated) |
+
+Upstream candidate: no (Android launcher keys and build-bound rows).
