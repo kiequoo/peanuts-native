@@ -4375,5 +4375,6 @@ carry their attributes. The Mac keeps its copy-on-write clone and swap.
 
 | File | Hunks | Purpose | Marker |
 | :--- | :--- | :--- | :--- |
-| `dm/gfx/vk_android/vka_mem.c` | 1 | `fb_kinds()`: lower default `DM_MEM_FILEBACK_RAM_GB` threshold from `11` to `9` GiB so 12 GB Android phones (`MemTotal` ~10.95 GiB after OS/firmware reservations) do not auto-enable file-backed shader pools | `// PEANUTS` |
+| `dm/gfx/vk_android/vka_mem.c` | 2 | `fb_kinds()`: lower default `DM_MEM_FILEBACK_RAM_GB` threshold from `11` to `9` GiB so 12 GB Android phones (`MemTotal` ~10.95 GiB after OS/firmware reservations) do not auto-enable file-backed shader pools | `// PEANUTS` |
 | `docs/env_switches.tsv` | 2 | update `DM_MEM_FILEBACK` and `DM_MEM_FILEBACK_RAM_GB` rows from `11` to `9` GiB | `[PEANUTS]` (allow-listed) |
+| `docs/reference/memory.md` | 1 | the `DM_MEM_FILEBACK` entry's Open line: the shader kind's default follows the RAM rule (9 GiB) | inline `PEANUTS:` |
