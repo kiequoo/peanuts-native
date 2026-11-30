@@ -70,6 +70,14 @@ public final class Bridge {
     public static native boolean shaderWatchLearn(boolean on);
     /** shaderWatchLearn(on), false when the host does not have it or is not loaded */
     public static boolean shaderWatchLearnSafe(boolean on) { try { return shaderWatchLearn(on); } catch (UnsatisfiedLinkError e) { return false; } }
+    /** Peanuts Local: the room as "key=value" lines (dm/peanuts/peanuts_local.c, dev.peanuts.local.RoomState reads them); "" when this run has no co-op node */
+    public static native String localRoom();
+    /** Peanuts Local: the host removes station node 1..7 (the module's KICK; the game sees "rejected"): 0 done, else the module's result */
+    public static native int localKick(int node);
+    /** localRoom() parsed; RoomState.NONE when there is no room or the host has no such entry point (an older libnxhost, not loaded yet) */
+    public static dev.peanuts.local.RoomState localRoomSafe() {
+        try { return dev.peanuts.local.RoomState.parse(localRoom()); } catch (UnsatisfiedLinkError e) { return dev.peanuts.local.RoomState.NONE; }
+    }
 
     public static final int RT_PENDING = 0, RT_LOADED = 1, RT_NONE = 2, RT_FAILED = 3;
 
