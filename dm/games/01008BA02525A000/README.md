@@ -11,7 +11,7 @@ Update `1.0.19657` (`v720896`), SDK 20.5.15. Unreal Engine 4 on NVN (`FMallocBin
 
 ### Status
 
-Playable at the default 30 fps cap (`DM_FPS_TARGET=30`) on Turnip across Chapters 1 and 2 (`~2 h 4 min` / `215,379` frames total tested). The game natively requests `60 Hz` (`present interval = 1`), patched to `2` vsyncs by `DM_FPS_TARGET=30`, so in-game runs stay capped at `~29.1–29.5 fps` (with startup/pre-gameplay menus dipping to `~18–22 fps`, and briefly `8–15 fps` on heavy loads).
+Playable at a 30 fps cap set by hand (`DM_FPS_TARGET=30`; the profile sets no cap, so the launcher's 60 is untested) on Turnip across Chapters 1 and 2 (`~2 h 4 min` / `215,379` frames total tested). The game natively requests `60 Hz` (`present interval = 1`), patched to `2` vsyncs by `DM_FPS_TARGET=30`, so in-game runs stay capped at `~29.1–29.5 fps` (with startup/pre-gameplay menus dipping to `~18–22 fps`, and briefly `8–15 fps` on heavy loads).
 
 ### Tested on
 
