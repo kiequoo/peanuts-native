@@ -49,7 +49,7 @@ class PackDlcShaders(unittest.TestCase):
 
     def test_main_passes_the_dlc_for_program_zero(self):
         src = (REPO / 'scripts/pack_android.py').read_text(encoding='utf-8')
-        call = next(line for line in src.splitlines() if 'shaders = None if a.no_shaders else pack_shaders(' in line)
+        call = next(line for line in src.splitlines() if 'shaders = None if' in line and 'pack_shaders(' in line)
         self.assertIn(', list(dlc.values()))', call, 'main hands the add-ons to pack_shaders for every program')
         self.assertNotIn('if a.program else ())', call, 'not only for a program n > 0')
 

@@ -20,7 +20,7 @@ GAME = ROOT / 'dm/games/game.py'
 GEN = ROOT / 'dm/peanuts/profile/gen_runtime_profile.py'
 PSO = ROOT / 'dm/gfx/vk_android/vka_pso.c'
 AUTO = ROOT / 'dm/gfx/vk_android/vka_auto.h'
-SET = ('010082400BCC6000', '01008C0016544000')   # Untitled Goose Game, Sea of Stars
+SET = ('010082400BCC6000', '01008C0016544000', '010013C00E930000')   # Untitled Goose Game, Sea of Stars, Hollow Knight: Silksong
 ID = '0100000000F0F000'
 TSV = ('title_id\t' + ID + '\nname\tTest\nprogram_id\t' + ID + '\nmodules\tmain\nromfs_marker\tromfs.img\n'
        'mem_reserve\t0x100000\nmem_alias\t0x100000\nmem_stack\t0x100000\napp_pool\t0x100000\n')
@@ -54,7 +54,7 @@ class GameKey(unittest.TestCase):
             self.assertNotEqual(rc, 0, v)
             self.assertIn('push_desc_qcom_old must be on or off', out, v)
 
-    def test_real_profiles(self):   # off for the two games it fixes, on (0) for every other game
+    def test_real_profiles(self):   # off for the games it fixes (SET), on (0) for every other game
         titles = sorted(p.name for p in (ROOT / 'dm/games').iterdir() if re.fullmatch(r'[0-9A-F]{16}', p.name) and (p / 'game.tsv').exists())
         self.assertGreater(len(titles), 100)
         for t in titles:
