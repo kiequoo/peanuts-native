@@ -78,8 +78,9 @@ class Sources(unittest.TestCase):
         mp = (LAUNCHER / 'ModsPanel.java').read_text(encoding='utf-8')
         self.assertRegex(mp, r'if \(shows\) names\.add\(CHEATS\);\s+if \(mods\) names\.add\(MODS\);\s+'
                              r'(?:if \(dev\.peanuts\.amiibo\.AmiiboTab\.wanted\(a, titleId\)\) names\.add\(dev\.peanuts\.amiibo\.AmiiboTab\.NAME\);[^\n]*\s+)?'
+                             r'(?:if \(dev\.peanuts\.Bridge\.localRoomSafe\(\)\.present\) names\.add\(PLAYERS\);[^\n]*\s+)?'
                              r'names\.add\("Controls"\);',
-                         'the quick menu: Cheats, then Mods, before Controls (the canvas page "In-game menus"); the amiibo tab (#582) between Mods and Controls')
+                         'the quick menu: Cheats, then Mods, before Controls (the canvas page "In-game menus"); the amiibo tab (#582) and Peanuts Local\'s Players between Mods and Controls')
         bridge = (LAUNCHER / 'CheatsBridge.java').read_text(encoding='utf-8')
         for call in ('Native.cheatStatus()', 'Native.cheatsReload()', 'Native.cheatSet('):
             self.assertIn(call, bridge, f'the tab reaches {call} through CheatsBridge (Native is package-private)')
