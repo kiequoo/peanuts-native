@@ -49,7 +49,10 @@ fps_memory	79e5950ffa85acf63e28c9aec051eac2	frame_ms_f32	@0x13c94dc	1	0
 
 # PEANUTS: Docked resolution changes keep several GPU-written images at one pool offset on Vulkan.
 # Use the full-resolution value at the six references to the docked scale constant in this build.
-option	DM_LM3_FIXED_RES	Fixed docked resolution	Keeps docked rendering at full resolution to reduce memory use from changing render target sizes.	restart
+# PEANUTS: built in from theboy181's "Disable Dynamic Resolution" (yuzu-mod-archive, files/Luigis Mansion 3/Disable-Dynamic-Resolution.zip, exeFS/1.4.0.pchtxt for
+# nsobid 79E5950F…, Unlicense: DYNRES-LICENSE.txt). The mod writes 1.0 over the docked scale cap main+0x13c95a8 (0.8333 = 1600/1920, read-only data); option_patch
+# writes only main's code, so the rows below make its only six readers (adrp page 0x13c9000 + ldr s #0x5a8; no other load, pair load or pointer reaches it) load 1.0
+option	DM_LM3_FIXED_RES	Fixed docked resolution	Keeps docked rendering at full resolution (the community Disable Dynamic Resolution mod). Uses more GPU time and less memory. Turn off only to test.	restart
 option_patch	DM_LM3_FIXED_RES	79e5950ffa85acf63e28c9aec051eac2	0x1d0cec	03a945bd	03102e1e
 option_patch	DM_LM3_FIXED_RES	79e5950ffa85acf63e28c9aec051eac2	0x1d1968	03a945bd	03102e1e
 option_patch	DM_LM3_FIXED_RES	79e5950ffa85acf63e28c9aec051eac2	0x86745c	41a945bd	01102e1e
@@ -58,7 +61,9 @@ option_patch	DM_LM3_FIXED_RES	79e5950ffa85acf63e28c9aec051eac2	0xb81884	21a945bd
 option_patch	DM_LM3_FIXED_RES	79e5950ffa85acf63e28c9aec051eac2	0xb81bf8	00a945bd	00102e1e
 
 # PEANUTS: on Turnip the opening bus cutscene stalled with 8,094 MiB of Vulkan images; the fixed resolution kept it near 460 MiB (README.md, Android).
-recommend	driver.id=18	option.DM_LM3_FIXED_RES=on
+# PEANUTS: on by default on every driver (was Turnip only): the emulator mod archive lists the mod as required for this game, and the image growth comes from the
+# changing render sizes, not from one driver (README.md, Texture memory)
+recommend	any	option.DM_LM3_FIXED_RES=on
 
 # ---- Input ----
 # Luigi moves with the left stick and aims with the right; the D-pad calls up the Virtual Boo: the iPhone pad starts in the 3D layout, which has both
