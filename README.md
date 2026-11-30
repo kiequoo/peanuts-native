@@ -32,7 +32,7 @@ too.
 
 <!-- PEANUTS begin: the Supported games table, written by peanuts/scripts/games_catalog.py from peanuts/games.tsv, peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->
 
-Peanuts Native 0.1.9 includes 87 games, and 21 more are coming in 0.1.10 (marked in the table). The Companion column shows whether a game appears in the Eden Duo Companions catalog, and the Contributor column the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
+Peanuts Native 0.1.9 includes 87 games, and 24 more are coming in 0.1.10 (marked in the table). The Companion column shows whether a game appears in the Eden Duo Companions catalog, and the Contributor column the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
 
 | Game | Title ID | Game update | Companion | Contributor |
 |---|---|---|---|---|
@@ -144,6 +144,9 @@ Peanuts Native 0.1.9 includes 87 games, and 21 more are coming in 0.1.10 (marked
 | Kirby Star Allies (coming in 0.1.10) | `01007E3006DDA000` | 4.0.0a | No | ⭐<br><a href="https://github.com/intermission88"><img src="https://img.shields.io/badge/intermission88-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="intermission88"></a> |
 | Bayonetta 3 (coming in 0.1.10) | `01004A4010FEA000` | 1.2.0 | No | ⭐<br><a href="https://github.com/codetz7"><img src="https://img.shields.io/badge/codetz7-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="codetz7"></a> |
 | Xenoblade Chronicles: Definitive Edition (coming in 0.1.10) | `0100FF500E34A000` | 1.1.2 | No | ⭐<br><a href="https://github.com/tapionallanaire"><img src="https://img.shields.io/badge/tapionallanaire-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="tapionallanaire"></a> |
+| Bayonetta (coming in 0.1.10) | `010076F0049A2000` | 1.1 | No | ⭐<br><a href="https://github.com/codetz7"><img src="https://img.shields.io/badge/codetz7-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="codetz7"></a> |
+| Bayonetta 2 (coming in 0.1.10) | `01007960049A0000` | 1.2 | No | ⭐<br><a href="https://github.com/codetz7"><img src="https://img.shields.io/badge/codetz7-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="codetz7"></a> |
+| Dead Cells (coming in 0.1.10) | `0100646009FBE000` | 1.25.0 | No | ⭐<br><a href="https://github.com/rossmessing"><img src="https://img.shields.io/badge/rossmessing-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="rossmessing"></a> |
 
 <!-- PEANUTS end: the Supported games table -->
 

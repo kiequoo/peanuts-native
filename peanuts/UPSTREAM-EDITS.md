@@ -3425,6 +3425,20 @@ copied before the check. `check_before_copy`, tried only after every other form 
 Rewrite key: `patch_nso.py` changes, and the file before it is kept as `rewriter_equiv/patch_nso.py.aa0f78aee5ab` after a rewrite census (11 games, 13
 builds, 39 modules byte-identical; the commit lists them), so existing packs stay up to date. Upstream candidate: yes.
 
+### 0.1.10 release list: Bayonetta, Bayonetta 2 and Dead Cells (2026-11-30)
+
+The owner put three profiles with Android records on the release list (2026-11-30): Bayonetta (#904, codetz7), Bayonetta 2 (#1016, codetz7) and
+Dead Cells (#1056, rossmessing). All three have a display version, so the Game update cell stays empty. No readiness rows are added. ANIMAL WELL
+(#1080) stays off the list for now: a `.nup` of it cannot be started (no RomFS; its note's Open item).
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `android/app/gradle.properties` | 1 | `nxGames` = the release titles (111) | `# PEANUTS:` comment line above the row |
+| `dm/tools/tests/test_android_frame_rate_games.py` | 1 | the three games' pinned caps, from their `game.tsv` frame rows | `# PEANUTS:` comment line above the rows |
+| `dm/games/010076F0049A2000/README.md` | 1 | on the release list | inside `PEANUTS begin`/`end` |
+| `dm/games/01007960049A0000/README.md` | 1 | on the release list | inside `PEANUTS begin`/`end` |
+| `dm/games/0100646009FBE000/README.md` | 1 | on the release list | inside `PEANUTS begin`/`end` |
+
 ### 0.1.10 release list: Kirby Star Allies, Bayonetta 3 and Xenoblade Chronicles: Definitive Edition (2026-11-29)
 
 The owner put three profiles that landed for 0.1.10 on the release list ("add all three"): Kirby Star Allies (#566, intermission88), Bayonetta 3 (#846,
