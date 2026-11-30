@@ -4529,4 +4529,12 @@ Adds the Android game profile and generated shader tables for No More Heroes 3 (
 
 Frame rate: `fps_target 60`, `present_interval display`, caps 20 to 120 fps and two reviewed rows of our own for 1.1.1 (`t.MaxFPS`, `r.VSync`; the Warehouse has no config for this game). Every cap kept game speed on the AYN Thor (Turnip 27.0.0-R2, 2026-11-30).
 
+### Master Detective Archives: RAIN CODE (0100149019460000) game profile (2026-11-30)
+
+Adds the Android game profile and generated shader tables for Master Detective Archives: RAIN CODE (1.4.0, `v458752`), Unreal Engine 4 (IoStore) on SDK 14.3.0. Provisional: packed on the PC (shaders inline in the cooked IoStore packages, Oodle, decoded by the split with the ooz worker), played on an AYN Thor (Turnip 27.0.0-R2) through the prologue with `recommend any pso_async=off`.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/games/0100149019460000/` (new: `game.tsv`, `README.md`, shader tables) + its row in `dm/games/README.md` | 1 | Peanuts-only profile for Master Detective Archives: RAIN CODE (`1.4.0`) | marked (`game.tsv`, `README.md`, row); generated tables allow-listed in `peanuts/upstream-unmarked.txt` |
+
 Upstream candidate: yes (the game profile).
