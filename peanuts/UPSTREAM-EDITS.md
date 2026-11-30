@@ -3449,6 +3449,15 @@ copied before the check. `check_before_copy`, tried only after every other form 
 Rewrite key: `patch_nso.py` changes, and the file before it is kept as `rewriter_equiv/patch_nso.py.aa0f78aee5ab` after a rewrite census (11 games, 13
 builds, 39 modules byte-identical; the commit lists them), so existing packs stay up to date. Upstream candidate: yes.
 
+### 0.1.10 release list: Mega Man 11 offers 60 only (2026-11-30)
+
+Mega Man 11 runs fixed frames, so a 30 fps cap ran it slow on an AYN Thor with Turnip 27.0.0-R2 (2026-11-30). Its Peanuts-only profile now offers
+Game owned and 60 only (`fps_modes 60`, `fps_limit 60`), and its build kit has a second history row. The pinned row follows from the test's harness.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/tools/tests/test_android_frame_rate_games.py` | 1 | Mega Man 11's pinned caps: Game owned and 60 | `# PEANUTS:` comment line above the row |
+
 ### 0.1.10 release list: Mega Man 11 to Hades, twelve games (2026-11-30)
 
 The owner put twelve games on the release list after their runs on an AYN Thor with Turnip 27.0.0-R2 (2026-11-30): Mega Man 11, Ori and the Will of the

@@ -316,7 +316,8 @@ EXPECTED = {
     '0100633007D48000': ('Hollow Knight', 'limit', '-', 'own,60,45,40,30', 'own,90,60,45,40,30', 'own,120,90,60,45,40,30', '-', 'high'),
     '010013C00E930000': ('Hollow Knight: Silksong', 'limit', '-', 'own,60,45,40,30', 'own,90,60,45,40,30', 'own,120,90,60,45,40,30', '-', 'high'),
     # PEANUTS: twelve games, Mega Man 11 to Hades, on the 0.1.10 release list (2026-11-30)
-    '0100B0C0086B0000': ('Mega Man 11', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
+    # PEANUTS: Mega Man 11 offers Game owned and 60 only (fps_modes 60): a 30 cap ran it slow on the AYN Thor (2026-11-30)
+    '0100B0C0086B0000': ('Mega Man 11', 'limit', '-', 'own,60', 'own,60', 'own,60', '-', '-'),
     '01008DD013200000': ('Ori and the Will of the Wisps', 'limit', '-', 'own,60,45,40,30', 'own,90,60,45,40,30', 'own,120,90,60,45,40,30', '-', 'high'),
     '0100C8E01DD16000': ('Europa', 'limit', '-', 'own,60,45,40,30,20', 'own,90,60,45,40,30,20', 'own,120,90,60,45,40,30,20', '-', 'high'),
     '01007C600EB42000': ('No More Heroes 3', 'limit', '-', 'own,60,45,40,30,20', 'own,90,60,45,40,30,20', 'own,120,90,60,45,40,30,20', '-', 'high'),
