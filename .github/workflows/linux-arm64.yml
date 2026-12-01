@@ -83,9 +83,15 @@ jobs:
         run: |
           mkdir -p AppDir/usr/bin AppDir/usr/lib AppDir/usr/share/applications AppDir/usr/share/icons/hicolor/256x256/apps
           cp build/linux/peanuts-native AppDir/usr/bin/
-          # Bundle all transitive deps of the binary (excluding glibc/libm/libpthread/libdl
-          # which must come from the host to avoid ABI issues).
-          SKIP='linux-vdso|libm\.so|libc\.so|libpthread\.so|libdl\.so|ld-linux|libgcc_s\.so|libpipewire|libspa-'
+          # Bundle codec/media libs that have version mismatches on the target distro.
+          # Exclude everything the host kernel/GPU driver brings — wrong versions cause
+          # vkCreateInstance failures or audio init failures at runtime.
+          SKIP='linux-vdso|libc\.so|libm\.so|libpthread\.so|libdl\.so|ld-linux'  # glibc
+          SKIP="$SKIP|libgcc_s\.so|libstdc\+\+\.so"                              # C++ runtime
+          SKIP="$SKIP|libdrm\.so|libgbm\.so|libOpenCL\.so"                       # DRM/GPU
+          SKIP="$SKIP|libva[.\-]|libvdpau\.so|libwayland-egl\.so"                # video accel
+          SKIP="$SKIP|libpipewire|libspa-"                                        # PipeWire (needs host module path)
+          SKIP="$SKIP|libasound\.so|libpulse|libsystemd\.so|libapparmor\.so"     # system services
           ldd AppDir/usr/bin/peanuts-native \
             | awk '/=>/{print $3}' \
             | grep -Ev "$SKIP" \
