@@ -102,12 +102,11 @@ class Counting(unittest.TestCase):
 
 class About(unittest.TestCase):
     def test_contributors_match_the_readme(self):
-        readme = (REPO / 'README.md').read_text(encoding='utf-8')
-        listed = re.findall(r'^- \[([\w-]+)\]\(https://github\.com/[\w-]+\):', readme[readme.index('Contributors: <!-- PEANUTS'):], re.M)
+        listed = re.findall(r'^- \[([\w-]+)\]\(https://github\.com/[\w-]+\):', (REPO / 'peanuts/docs/CONTRIBUTORS.md').read_text(encoding='utf-8'), re.M)   # PEANUTS: the list moved to CONTRIBUTORS.md (README trim)
         data = (UI / 'AboutData.java').read_text(encoding='utf-8')
         ours = re.findall(r'"([\w-]+)"', re.search(r'CONTRIBUTED = \{([^}]*)\}', data).group(1))
         self.assertEqual(ours[0], 'davdxpx', 'davdxpx first')
-        self.assertEqual(sorted(ours), sorted(listed), 'About lists the README\'s contributors')
+        self.assertEqual(sorted(ours), sorted(listed), 'About lists CONTRIBUTORS.md\'s contributors')
 
     def test_licenses_say_what_the_notices_say(self):
         # About › Licenses named Banana Native GPL-3.0, where the README and NOTICE say GPL-3.0-or-later (#315's review). A GPL row names its version
@@ -118,7 +117,7 @@ class About(unittest.TestCase):
             if 'GPL' in lic:
                 self.assertRegex(lic, r'^(?:L|A)?GPL-\d\.\d-(?:only|or-later)$', name + ': ' + lic)
         readme = (REPO / 'README.md').read_text(encoding='utf-8')
-        self.assertIn('The project as a whole is licensed ' + rows['Banana Native'] + '.', readme)
+        self.assertIn('The project is licensed ' + rows['Banana Native'] + '.', readme)   # PEANUTS: the README's sentence after the trim
         notice = (REPO / 'android/NOTICE.md').read_text(encoding='utf-8')
         self.assertIn('**The Android build that includes LSFG is ' + rows['Frame generation'] + '.**', notice)
         lsfg = (REPO / 'dm/gfx/vk_android/lsfg/LICENSE.md').read_text(encoding='utf-8')

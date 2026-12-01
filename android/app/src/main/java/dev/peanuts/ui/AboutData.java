@@ -18,8 +18,8 @@ final class AboutData {
             {"seedds", "nxnative", "https://github.com/seedds"},
     };
 
-    /** The contributors of the README's list, davdxpx first, then in the README's order */
-    static final String[] CONTRIBUTED = {"davdxpx", "intermission88", "elliott-groves", "tapionallanaire", "dnyan007", "skyhong2002", "ssv0225", "999sian", "ts-miller", "shamonj03", "fireworksordie", "nomnomab", "danielcamilo1", "g0giberry", "gerdguerrero", "thehobbit85", "zelkibuilds", "Tauburn42", "Alliance-Sky", "buinghia98", "bryan-era24", "marojiro", "codetz7", "aldotms89", "Sed-El", "ridhanwara", "darth0n3", "Filip722", "ddagent", "ArchOwlen"};
+    /** The contributors of peanuts/docs/CONTRIBUTORS.md, davdxpx first, then in its order */
+    static final String[] CONTRIBUTED = {"davdxpx", "intermission88", "elliott-groves", "tapionallanaire", "dnyan007", "skyhong2002", "ssv0225", "999sian", "ts-miller", "shamonj03", "fireworksordie", "nomnomab", "danielcamilo1", "g0giberry", "gerdguerrero", "thehobbit85", "zelkibuilds", "Tauburn42", "Alliance-Sky", "buinghia98", "bryan-era24", "marojiro", "codetz7", "aldotms89", "Sed-El", "ridhanwara", "darth0n3", "Filip722", "ddagent", "ArchOwlen", "rossmessing", "raptaml", "ydorb-design", "aaron4567891-prog", "delusional-png", "joonhyuk", "zeedif"};   // PEANUTS: peanuts/docs/CONTRIBUTORS.md, davdxpx first
 
     /** Built on: name, what it is, its license, its page */
     static final String[][] BUILT_ON = {
