@@ -79,7 +79,7 @@ public final class PlayTogether {
         final Runnable play;
         Game(String titleId, String name, File gameDir, File packDir, Runnable play) { this.titleId = titleId; this.name = name; this.gameDir = gameDir; this.packDir = packDir; this.play = play; }
         /** Where its mods are (ModRuntime.modsRoot's game home): the game folder, or the folder of its .nup */
-        File home() { return gameDir.isDirectory() ? gameDir : gameDir.getParentFile(); }
+        File home() { return dev.peanuts.build.NspDirect.gameHome(gameDir); }
     }
 
     // ---- P1: the sheet ----

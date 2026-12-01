@@ -128,7 +128,7 @@ public final class LocalStart {
         if (!hasTxt(cheats)) cheats = new File(c.getFilesDir(), "mods_stage/" + titleId.toUpperCase(java.util.Locale.ROOT) + "/cheats");   // ModRuntime.cheatsEnv's
         if (!hasTxt(cheats)) cheats = null;
         ModsFingerprint.Hashes h = new ModsFingerprint.Hashes(hashes(c, titleId));
-        List<ModStore.Mod> mods = contributing(game.isDirectory() ? game : game.getParentFile(), titleId, pack);
+        List<ModStore.Mod> mods = contributing(dev.peanuts.build.NspDirect.gameHome(game), titleId, pack);
         String v = ModsFingerprint.value(ModsFingerprint.lines(mods, cheats, null, h));
         h.save();
         return new Mods(v, mods.size() + ModsFingerprint.cheatsOn(cheats));
@@ -206,7 +206,7 @@ public final class LocalStart {
             List<String> l;
             try {
                 ModsFingerprint.Hashes h = new ModsFingerprint.Hashes(hashes(a, titleId));
-                l = ModsFingerprint.lines(contributing(game.isDirectory() ? game : game.getParentFile(), titleId, pack), null, null, h);
+                l = ModsFingerprint.lines(contributing(dev.peanuts.build.NspDirect.gameHome(game), titleId, pack), null, null, h);
                 h.save();
             } catch (RuntimeException e) {
                 Log.w(TAG, "[RED] the mods could not be read: " + e);
