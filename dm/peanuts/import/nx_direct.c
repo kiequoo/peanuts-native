@@ -254,6 +254,7 @@ int nximport_extract_exefs(const char *out_dir, const char **inputs, int n_input
     uint64_t base_tid = 0;
     NxNca base_prog, upd_prog;
     int has_base_prog = 0, has_upd_prog = 0;
+    char stage[1300] = "";   // the new version's ExeFS goes here first: a failed or stopped extract leaves the earlier one as it was
     memset(&base_prog, 0, sizeof base_prog);
     memset(&upd_prog, 0, sizeof upd_prog);
 
@@ -403,18 +404,16 @@ int nximport_extract_exefs(const char *out_dir, const char **inputs, int n_input
     }
 
     if (mkdirs_p(out_dir)) goto fail;
-    // Remove stale base/ and updates/ from any earlier version in out_dir so DumpLayout sees only this version
-    {
-        char old[1400];
-        if (snprintf(old, sizeof old, "%s/base", out_dir) < (int)sizeof old) rm_tree_best_effort(old);
-        if (snprintf(old, sizeof old, "%s/updates", out_dir) < (int)sizeof old) rm_tree_best_effort(old);
-    }
+    if (snprintf(stage, sizeof stage, "%s/.staging", out_dir) >= (int)sizeof stage) { stage[0] = 0; NX_FAIL("output path too long"); }
+    rm_tree_best_effort(stage);   // one a crash left
 
-    char ver_dir[1300], exefs_dir[1400];
+    char ver_dir[1300], final_dir[1300], exefs_dir[1400];
     if (ver > 0) {
-        if (snprintf(ver_dir, sizeof ver_dir, "%s/updates/%u", out_dir, ver) >= (int)sizeof ver_dir) NX_FAIL("output path too long");
+        if (snprintf(ver_dir, sizeof ver_dir, "%s/updates/%u", stage, ver) >= (int)sizeof ver_dir ||
+            snprintf(final_dir, sizeof final_dir, "%s/updates/%u", out_dir, ver) >= (int)sizeof final_dir) NX_FAIL("output path too long");
     } else {
-        if (snprintf(ver_dir, sizeof ver_dir, "%s/base", out_dir) >= (int)sizeof ver_dir) NX_FAIL("output path too long");
+        if (snprintf(ver_dir, sizeof ver_dir, "%s/base", stage) >= (int)sizeof ver_dir ||
+            snprintf(final_dir, sizeof final_dir, "%s/base", out_dir) >= (int)sizeof final_dir) NX_FAIL("output path too long");
     }
     if (snprintf(exefs_dir, sizeof exefs_dir, "%s/exefs", ver_dir) >= (int)sizeof exefs_dir) NX_FAIL("output path too long");
     if (progress) progress(user, "exefs", 0, total);
@@ -443,12 +442,21 @@ int nximport_extract_exefs(const char *out_dir, const char **inputs, int n_input
         if (fsync(fileno(mf))) ferr = 1;
         if (fclose(mf)) ferr = 1;
         if (ferr) { unlink(mtmp); NX_FAIL("failed writing %s", mtmp); }
+        // Only now the earlier version's base/ and updates/ go, so DumpLayout sees only this version, and the staged one takes their place
+        char old[1400];
+        if (snprintf(old, sizeof old, "%s/base", out_dir) < (int)sizeof old) rm_tree_best_effort(old);
+        if (snprintf(old, sizeof old, "%s/updates", out_dir) < (int)sizeof old) rm_tree_best_effort(old);
+        if (ver > 0) {
+            if (snprintf(old, sizeof old, "%s/updates", out_dir) >= (int)sizeof old || mkdirs_p(old)) { unlink(mtmp); NX_FAIL("cannot create %s/updates", out_dir); }
+        }
+        if (rename(ver_dir, final_dir)) { unlink(mtmp); NX_FAIL("rename %s -> %s failed: %s", ver_dir, final_dir, strerror(errno)); }
         unlink(mdst);
         if (rename(mtmp, mdst)) { unlink(mtmp); NX_FAIL("rename %s -> %s failed: %s", mtmp, mdst, strerror(errno)); }
     }
 
     rc = 0;
 fail:
+    if (stage[0]) rm_tree_best_effort(stage);
     if (has_upd_prog) nx_nca_close(&upd_prog);
     if (has_base_prog) nx_nca_close(&base_prog);
     if (src) {

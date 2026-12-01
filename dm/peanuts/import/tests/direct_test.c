@@ -164,9 +164,14 @@ int main(int argc, char **argv) {
           "nsp-direct.tsv has expected format, title_id, version, base, update, and aoc rows");
     free(man);
 
-    // Re-extracting base-only (v0) cleans stale updates/ and writes base/exefs/
+    // Re-extracting base-only (v0) cleans stale updates/ and writes base/exefs/; the new version is staged first, and a staging folder a crash left goes
+    snprintf(p, sizeof p, "%s/.staging", out1);
+    nx_mkdir(p, 0755);
+    snprintf(p, sizeof p, "%s/.staging/left", out1);
+    FILE *lf = fopen(p, "wb"); if (lf) fclose(lf);
     const char *in_base[1] = { plain.base };
     CHECK(!nximport_extract_exefs(out1, in_base, 1, tid, NULL, NULL), "re-extract base-only succeeds (%s)", nximport_last_error());
+    CHECK(!file_exists(p), "the staging folder is gone after the extract");
     snprintf(p, sizeof p, "%s/updates/131072/exefs/main", out1);
     CHECK(!file_exists(p), "stale updates/ cleaned when switching back to base");
     snprintf(p, sizeof p, "%s/base/exefs/main", out1);
