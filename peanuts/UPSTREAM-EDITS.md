@@ -5489,3 +5489,18 @@ Upstream candidate: yes (a host fix true for every game that initializes its win
 | `dm/host/hle_thread.c` | 3 | `thr_t.spin_skip`; `lock_spin`, `lock_owner`, `lock_owner_runs`, `cpu_relax` and `peanuts_lock_spin_ns` (weak, `PN_LOCK_SPIN`, off by default, at most 200) before `svc_thread_impl`, and its call at the top of ArbitrateLock | `PEANUTS begin` / `end`, `PEANUTS` |
 | `dm/host/tests/t_lockspin.c`, `dm/host/tests/t_peanuts_lockspin_host.c`, `dm/host/tests/Makefile` | new files, 2 | the spin's test, on the Mac and in `peanuts-host` | `PEANUTS` |
 | `docs/reference/threads.md`, `dm/games/0100C49025D3E000/README.md`, `android/TESTING.md` | 1 each | the entry, FC 27's open stutter, the switch | `PEANUTS` |
+
+### Opt-in depth feedback keep-pass without VK_EXT_attachment_feedback_loop_layout (DM_VK_DLOOP_KEEP) (2026-12-01)
+
+Adds opt-in `DM_VK_DLOOP_KEEP=1` (live, default `0`) so drivers lacking `VK_EXT_attachment_feedback_loop_layout` (e.g., Qualcomm `V@0800.72`) can keep a render pass open across simultaneous depth read+write draws (`vka_dloop_action`) when a game profile opts in, instead of splitting into 1-draw passes via `R.dread`.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/gfx/vk_android/vka_dloop.h` | new | `vka_dloop_action` pure helper | `PEANUTS(upstream-candidate)` |
+| `dm/gfx/vk_android/vka_draw.c` | 4 | include `vka_dloop.h`, `dloop_keep_note`, both `draw_body` sites | `PEANUTS` |
+| `dm/host/tests/t_android_dloop.c` | new | 16-case truth table + default/read-only assertions | `PEANUTS:` |
+| `dm/host/tests/Makefile` | 2 | `t_android_dloop` list + ASan/UBSan run rule | `PEANUTS:` |
+| `docs/env_switches.tsv`, `docs/advanced_settings.tsv` | 1, 1 | `DM_VK_DLOOP_KEEP` rows | `[PEANUTS]` |
+| `docs/reference/rendering.md` | 1 | `DM_VK_DLOOP_KEEP` fix + Odin 3 Qualcomm `nxreplay` A/B numbers | `<!-- PEANUTS -->` (under existing entry) |
+
+Upstream candidate: yes (every-game switch, off by default).
