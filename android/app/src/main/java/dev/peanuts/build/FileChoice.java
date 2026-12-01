@@ -46,6 +46,13 @@ public final class FileChoice {
     }
 
     /**
+     * Whether a build that takes everything in these files (direct NSP/XCI, NspDirect: the newest update, every DLC) gives what this choice takes: nothing
+     * picked, or the newest update (none when the files hold none) with no DLC of the files left out. The files not read (empty): false, so the build imports a
+     * .nup that honours the choice
+     */
+    public boolean asAll(Collection<Reimport.Part> files) { return all() || !files.isEmpty() && holds(files, files); }
+
+    /**
      * Whether the .nup that is there holds what a build of these files takes in: the same update (the newest inside, which the game starts with), no DLC that is
      * left out, and every DLC the files give. nup: its packages; files: the titles the files hold. The files not read (empty): true, as before there was a choice
      */

@@ -52,6 +52,19 @@ public final class FileChoiceJvmTest {
         check(FileChoice.ALL.holds(game(131072), game(65536)), "only an older update file left: the .nup's newer one stays");
         check(none.holds(game(131072), Collections.<Reimport.Part>emptyList()) && none.holds(Collections.<Reimport.Part>emptyList(), files), "files or a .nup that cannot be read: as it was");
 
+        // direct NSP/XCI takes the newest update and every DLC: only a choice that takes the same goes that way (asAll), else a .nup that honours it
+        List<FileChoice> anyUpdate = Arrays.asList(FileChoice.ALL, new FileChoice(FileChoice.ANY, Collections.<String>emptyList()));
+        for (FileChoice c : anyUpdate) check(c.asAll(game(131072, D1, D2)) && c.asAll(Collections.<Reimport.Part>emptyList()), "nothing picked: everything");
+        check(new FileChoice(131072, Collections.<String>emptyList()).asAll(two), "the newest of two updates picked");
+        check(!new FileChoice(65536, Collections.<String>emptyList()).asAll(two), "the older of two updates picked");
+        check(!new FileChoice(65536, Collections.<String>emptyList()).asAll(game(131072)), "a version the files do not hold");
+        check(!none.asAll(game(131072, D1)), "no update, and the files hold one");
+        check(none.asAll(game(0, D1, D2)), "no update, and the files hold none");
+        check(!new FileChoice(FileChoice.ANY, Arrays.asList(D1)).asAll(game(131072, D1, D2)), "a DLC of the files left out");
+        check(new FileChoice(FileChoice.ANY, Arrays.asList("0100152000023009")).asAll(game(131072, D1, D2)), "a DLC left out that the files do not hold");
+        check(!none.asAll(Collections.<Reimport.Part>emptyList()) && !new FileChoice(FileChoice.ANY, Arrays.asList(D1)).asAll(Collections.<Reimport.Part>emptyList()),
+                "files that cannot be read with a choice: a .nup");
+
         // one file that holds the game, its update and its DLC is one input
         File one = new File("one.nsp");
         BuildRequest r = new BuildRequest("0100152000022000", "Game", one, one, Arrays.asList(one, new File("dlc.nsp"), one), null, null);
