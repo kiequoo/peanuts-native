@@ -98,7 +98,7 @@ jobs:
             --library $(ldconfig -p | awk '/libavutil\.so\.[0-9]/{print $NF}' | head -1) \
             --library $(ldconfig -p | awk '/libswresample\.so\.[0-9]/{print $NF}' | head -1) \
             --output appimage
-          mv dmhost-linux*.AppImage dmhost-linux-arm64.AppImage
+          find . -maxdepth 1 -name '*.AppImage' | head -1 | xargs -I{} mv {} dmhost-linux-arm64.AppImage
 
       - name: Upload AppImage
         uses: actions/upload-artifact@v4
