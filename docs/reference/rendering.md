@@ -727,6 +727,13 @@ The replay on Metal (`dm/gfx/nvn/nvn_mtl.m`) and the Vulkan and OpenGL layers. E
 - **Found on:** [The Legend of Zelda: Breath of the Wild — upscaling and measurements](../../dm/games/01007EF00011E000/README.md#upscaling-current).
 - **Limit:** the scaler takes the presented frame, including any filtering and HUD drawing the game already performed. Feeding it an earlier scene target would mean replacing a draw of the game's own, and nothing general identifies which draw is a plain upscale. Scaler support is checked at runtime; unsupported devices, sizes and formats use standard scaling.
 
+### SGSR 1 at the Android present (PEANUTS)
+
+- **Symptom:** (Android, Vulkan) a Switch 1 game whose picture is smaller than the screen (handheld 1280x720 on a 1920x1080 panel) looks soft with the launcher's **Upscaler** at its default, **SGSR 1**; the log has no `NDSR upscaler replaced` line and no `FSR 1 upscale on` line.
+- **Cause:** the Upscaler choice reached two scaling steps, the replacement of a game's neural upscaler (`DM_VK_NDSR`, only Switch 2 games run that network) and the present's scaling to the screen, and the present had only bilinear, nearest and FSR 1: `GameUpscaler.lines` and `DlssTune.presentOf` sent bilinear for SGSR 1 (FSR 1 for a game on the DLSS stand-in).
+- **Fix:** the present's own SGSR 1 pass (`vka_present.c` `sgsr_copy`, `dm/gfx/vk_android/sgsr/sgsr_present.frag`, SPIR-V in `vka_present_sgsr.h`): Qualcomm's mobile edge-direction shader in one fragment pass straight into the letterbox of the swapchain image, pre-rotated or not (the turns of the CRT look, now shared as `letterbox_turn` and `onepass_draw`), for a picture scaled up; `DM_VK_PRESENT_SGSR=1`, live, which the launcher sends for the SGSR 1 choice. The CRT look still wins over it, and it wins over FSR. A texture it cannot sample keeps the present's own path (`SGSR 1 wanted but not used` once in the log, only for a picture scaled up); `SGSR 1 upscale on` when its pipeline is made, and when it cannot be made the choice falls back to FSR 1, the present's upscale for SGSR 1 before (`SGSR 1: no pipeline: FSR 1 instead`; PEANUTS). Tests: `dm/tools/tests/test_android_panel.py` (the launcher's lines).
+- **Found on:** every Switch 1 game in handheld mode on the AYN Thor's 1920x1080 panel (BotW: 1280x720 handheld). Thor captures and frame times against bilinear and FSR 1 remain open.
+
 ### The NVN present crops by the vi layer crop
 
 - **Symptom:** in handheld mode the picture fills only two thirds of the screen's width and height, in the bottom-left corner (the top-left with the upper-left origin), the rest black.

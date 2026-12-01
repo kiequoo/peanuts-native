@@ -15,6 +15,7 @@
 #include "vka_present_rot.h"
 #include "vka_present_fsr.h"
 #include "vka_present_crt.h"   // PEANUTS: the CRT look
+#include "vka_present_sgsr.h"  // PEANUTS: SGSR 1 as the present's scaling step
 #if __has_include("game_profile.h")
 #include "game_profile.h"
 #endif
@@ -267,7 +268,8 @@ static void rot_copy(VkCommandBuffer cb, unsigned k, uint32_t idx, vka_img *im, 
 // each stop halves it; AMD's default 0.25). Both are live. The intermediate image has the picture's size on the window, one per frame in flight
 static struct { int state; VkFormat fmt; VkPipeline easu, rcas, easu_sc; VkPipelineLayout lay; VkDescriptorSetLayout dsl; VkDescriptorPool pool; VkDescriptorSet set[NFRAME][2]; VkSampler samp;
                 VkImage mid[NFRAME]; VkDeviceMemory mem[NFRAME]; VkImageView view[NFRAME]; uint32_t mw[NFRAME], mh[NFRAME]; } g_fsr;
-static int fsr_wanted(void) { return VKA_ENV("DM_VK_FSR", 0) != 0; }
+static int g_sgsr_failed;   // PEANUTS: SGSR 1's pipeline could not be made (sgsr_ready): DM_VK_PRESENT_SGSR then falls back to FSR 1, the upscale the SGSR 1 choice had before
+static int fsr_wanted(void) { return VKA_ENV("DM_VK_FSR", 0) != 0 || (g_sgsr_failed && VKA_ENV("DM_VK_PRESENT_SGSR", 0) != 0); }   // PEANUTS: the fallback
 static VkPipeline fsr_pipe_lay(const uint32_t *frag, size_t fsize, VkFormat fmt, VkPipelineLayout lay, const char *what);
 #define fsr_pipe(frag, fsize, fmt) fsr_pipe_lay(frag, fsize, fmt, g_fsr.lay, "FSR")
 // A covering-triangle pipeline (fsr.vert) with one fragment shader that writes its target as it is, for the layout lay (the FSR passes, the CRT look). PEANUTS: lay and what
@@ -435,6 +437,35 @@ static int fsr_copy(VkCommandBuffer cb, unsigned k, uint32_t idx, vka_img *im, i
     return 1;
 }
 
+// PEANUTS begin: the one-pass scaling steps (the CRT look, SGSR 1). letterbox_turn: the viewport of the letterbox [dx, dx + dw) x [dy, dy + dh) on the swapchain image turned
+// by g_pre, and m: the swapchain pixel q back to the letterbox's, q.x * m[0..1] + q.y * m[2..3] + m[4..5] (fsr_copy's RCAS pass turns the same way)
+static void letterbox_turn(int dx, int dy, int dw, int dh, VkViewport *v, int m[6]) {
+    int W = (int)g_ext.width, H = (int)g_ext.height;
+    switch (g_pre) {
+    case VK_SURFACE_TRANSFORM_ROTATE_90_BIT_KHR:  *v = (VkViewport){(float)(W - dy - dh), (float)dx, (float)dh, (float)dw, 0, 1}; memcpy(m, (int[6]){0, -1, 1, 0, -dx, W - 1 - dy}, 6 * sizeof *m); break;
+    case VK_SURFACE_TRANSFORM_ROTATE_270_BIT_KHR: *v = (VkViewport){(float)dy, (float)(H - dx - dw), (float)dh, (float)dw, 0, 1}; memcpy(m, (int[6]){0, 1, -1, 0, H - 1 - dx, -dy}, 6 * sizeof *m); break;
+    case VK_SURFACE_TRANSFORM_ROTATE_180_BIT_KHR: *v = (VkViewport){(float)(W - dx - dw), (float)(H - dy - dh), (float)dw, (float)dh, 0, 1}; memcpy(m, (int[6]){-1, 0, 0, -1, W - 1 - dx, H - 1 - dy}, 6 * sizeof *m); break;
+    default:                                      *v = (VkViewport){(float)dx, (float)dy, (float)dw, (float)dh, 0, 1}; memcpy(m, (int[6]){1, 0, 0, 1, -dx, -dy}, 6 * sizeof *m); break;
+    }
+}
+// One covering-triangle pass of pipe into the viewport v of swapchain image idx, the rest cleared black (the bars), the image left ready to present
+static void onepass_draw(VkCommandBuffer cb, uint32_t idx, VkPipeline pipe, VkPipelineLayout lay, VkDescriptorSet set, const void *pc, uint32_t pcsize, const VkViewport *v) {
+    VkRect2D sc = {{0, 0}, g_ext};
+    vka_img_barrier(cb, g_simg[idx], VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
+    VkRenderingAttachmentInfo ca = {VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO, .imageView = g_sview[idx], .imageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
+        .loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR, .storeOp = VK_ATTACHMENT_STORE_OP_STORE, .clearValue = {.color = {{0, 0, 0, 1}}}};   // the bars
+    VkRenderingInfo ri = {VK_STRUCTURE_TYPE_RENDERING_INFO, .renderArea = sc, .layerCount = 1, .colorAttachmentCount = 1, .pColorAttachments = &ca};
+    vk.vkCmdBeginRendering(cb, &ri);
+    rk.vkCmdBindPipeline(cb, VK_PIPELINE_BIND_POINT_GRAPHICS, pipe);
+    rk.vkCmdBindDescriptorSets(cb, VK_PIPELINE_BIND_POINT_GRAPHICS, lay, 0, 1, &set, 0, NULL);
+    rk.vkCmdPushConstants(cb, lay, VK_SHADER_STAGE_FRAGMENT_BIT, 0, pcsize, pc);
+    rk.vkCmdSetViewport(cb, 0, 1, v);
+    rk.vkCmdSetScissor(cb, 0, 1, &sc);
+    rk.vkCmdDraw(cb, 3, 1, 0, 0);
+    vk.vkCmdEndRendering(cb);
+    vka_img_barrier(cb, g_simg[idx], VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+}
+
 // ---------- The CRT look: the picture drawn into the letterbox as a CRT shows it (vka_present_crt.h, crt/crt.frag) ---------- PEANUTS
 // DM_VK_CRT (live; the launcher's Display › CRT filter): 0 off, 1 scanlines, 2 a flat CRT (scanlines, an aperture-grille mask, a light vignette), 3 a curved CRT.
 // It replaces the present's scaling step (the blit, the rotated copy or FSR), so it costs one full-screen pass with one bilinear sample per pixel. DM_VK_CRT_LINES (live,
@@ -480,14 +511,7 @@ static int crt_copy(VkCommandBuffer cb, unsigned k, uint32_t idx, vka_img *im, i
     VkDescriptorImageInfo ii = {g_crt.samp, src, VK_IMAGE_LAYOUT_GENERAL};
     VkWriteDescriptorSet w = {VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, .dstSet = g_crt.set[k], .descriptorCount = 1, .descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, .pImageInfo = &ii};
     vk.vkUpdateDescriptorSets(V.dev, 1, &w, 0, NULL);
-    int W = (int)g_ext.width, H = (int)g_ext.height, m[6];   // the swapchain pixel q to the letterbox's: as fsr_copy's RCAS pass
-    VkViewport v;
-    switch (g_pre) {
-    case VK_SURFACE_TRANSFORM_ROTATE_90_BIT_KHR:  v = (VkViewport){(float)(W - dy - dh), (float)dx, (float)dh, (float)dw, 0, 1}; memcpy(m, (int[6]){0, -1, 1, 0, -dx, W - 1 - dy}, sizeof m); break;
-    case VK_SURFACE_TRANSFORM_ROTATE_270_BIT_KHR: v = (VkViewport){(float)dy, (float)(H - dx - dw), (float)dh, (float)dw, 0, 1}; memcpy(m, (int[6]){0, 1, -1, 0, H - 1 - dx, -dy}, sizeof m); break;
-    case VK_SURFACE_TRANSFORM_ROTATE_180_BIT_KHR: v = (VkViewport){(float)(W - dx - dw), (float)(H - dy - dh), (float)dw, (float)dh, 0, 1}; memcpy(m, (int[6]){-1, 0, 0, -1, W - 1 - dx, H - 1 - dy}, sizeof m); break;
-    default:                                      v = (VkViewport){(float)dx, (float)dy, (float)dw, (float)dh, 0, 1}; memcpy(m, (int[6]){1, 0, 0, 1, -dx, -dy}, sizeof m); break;
-    }
+    int m[6]; VkViewport v; letterbox_turn(dx, dy, dw, dh, &v, m);   // the swapchain pixel q to the letterbox's: as fsr_copy's RCAS pass
     // The looks: scanlines over the height, scanline strength, mask strength, curvature; vignette, brightness (to make up for the dark between the lines and stripes)
     static const float looks[4][6] = {{0}, {360, 0.55f, 0, 0, 0, 1.20f}, {270, 0.70f, 0.30f, 0, 0.20f, 1.40f}, {270, 0.70f, 0.30f, 0.035f, 0.40f, 1.45f}};
     const float *L = looks[crt_mode()];
@@ -501,22 +525,65 @@ static int crt_copy(VkCommandBuffer cb, unsigned k, uint32_t idx, vka_img *im, i
     memcpy(&pc[0], m, sizeof m);
     float f[14] = {(float)dw, (float)dh, uv[0], uv[1], uv[2], uv[3], lines, L[1], L[2], L[3], L[4], L[5], mask_pitch, 0};
     memcpy(&pc[6], f, sizeof f);
-    VkRect2D sc = {{0, 0}, g_ext};
-    vka_img_barrier(cb, g_simg[idx], VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
-    VkRenderingAttachmentInfo ca = {VK_STRUCTURE_TYPE_RENDERING_ATTACHMENT_INFO, .imageView = g_sview[idx], .imageLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
-        .loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR, .storeOp = VK_ATTACHMENT_STORE_OP_STORE, .clearValue = {.color = {{0, 0, 0, 1}}}};   // the bars
-    VkRenderingInfo ri = {VK_STRUCTURE_TYPE_RENDERING_INFO, .renderArea = sc, .layerCount = 1, .colorAttachmentCount = 1, .pColorAttachments = &ca};
-    vk.vkCmdBeginRendering(cb, &ri);
-    rk.vkCmdBindPipeline(cb, VK_PIPELINE_BIND_POINT_GRAPHICS, g_crt.pipe);
-    rk.vkCmdBindDescriptorSets(cb, VK_PIPELINE_BIND_POINT_GRAPHICS, g_crt.lay, 0, 1, &g_crt.set[k], 0, NULL);
-    rk.vkCmdPushConstants(cb, g_crt.lay, VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof pc, pc);
-    rk.vkCmdSetViewport(cb, 0, 1, &v);
-    rk.vkCmdSetScissor(cb, 0, 1, &sc);
-    rk.vkCmdDraw(cb, 3, 1, 0, 0);
-    vk.vkCmdEndRendering(cb);
-    vka_img_barrier(cb, g_simg[idx], VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_PRESENT_SRC_KHR);
+    onepass_draw(cb, idx, g_crt.pipe, g_crt.lay, g_crt.set[k], pc, sizeof pc, &v);
     return 1;
 }
+
+// ---------- SGSR 1: the picture scaled up into the letterbox with Qualcomm's Snapdragon Game Super Resolution 1 (vka_present_sgsr.h, sgsr/sgsr_present.frag) ---------- PEANUTS
+// DM_VK_PRESENT_SGSR=1 (live; the launcher's Upscaler "SGSR 1") replaces the blit, the rotated copy or FSR when the picture is scaled up: one full-screen pass (a bilinear
+// sample, and on edges four gathers), its own sharpening, no intermediate image. Below the CRT look, above FSR. Qualcomm's shader is BSD-3-Clause (the notice in the source)
+static struct { int state; VkFormat fmt; VkPipeline pipe; VkPipelineLayout lay; VkDescriptorSetLayout dsl; VkDescriptorPool pool; VkDescriptorSet set[NFRAME]; VkSampler samp; } g_sgp;
+static int sgsr_wanted(void) { return VKA_ENV("DM_VK_PRESENT_SGSR", 0) != 0; }
+// The layout, sets and sampler once, the pipeline per swapchain format: 1 = ready. A failure is logged once and leaves the present's own scaling
+static int sgsr_ready(VkFormat fmt) {
+    if (g_sgp.state > 0 && g_sgp.fmt == fmt) return 1;
+    if (g_sgp.state < 0) return 0;
+    if (!g_sgp.state) {
+        if (!rk_load()) { g_sgp.state = -1; return 0; }
+        VkDescriptorSetLayoutBinding b = {0, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1, VK_SHADER_STAGE_FRAGMENT_BIT, NULL};
+        VkDescriptorSetLayoutCreateInfo dl = {VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO, .bindingCount = 1, .pBindings = &b};
+        VkPushConstantRange pc = {VK_SHADER_STAGE_FRAGMENT_BIT, 0, 20 * sizeof(uint32_t)};   // sgsr_present.frag's P: m, t, size, uv, ViewportInfo
+        VkDescriptorPoolSize ps = {VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, NFRAME};
+        VkDescriptorPoolCreateInfo pi = {VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO, .maxSets = NFRAME, .poolSizeCount = 1, .pPoolSizes = &ps};
+        VkSamplerCreateInfo si = {VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO, .magFilter = VK_FILTER_LINEAR, .minFilter = VK_FILTER_LINEAR, .addressModeU = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE,
+                                  .addressModeV = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE, .addressModeW = VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE, .maxLod = 0.25f};
+        VkResult r = vk.vkCreateDescriptorSetLayout(V.dev, &dl, NULL, &g_sgp.dsl);
+        VkPipelineLayoutCreateInfo li = {VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO, .setLayoutCount = 1, .pSetLayouts = &g_sgp.dsl, .pushConstantRangeCount = 1, .pPushConstantRanges = &pc};
+        if (!r) r = rk.vkCreatePipelineLayout(V.dev, &li, NULL, &g_sgp.lay);
+        if (!r) r = vk.vkCreateDescriptorPool(V.dev, &pi, NULL, &g_sgp.pool);
+        VkDescriptorSetLayout dsls[NFRAME]; for (int i = 0; i < NFRAME; i++) dsls[i] = g_sgp.dsl;
+        VkDescriptorSetAllocateInfo ai = {VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO, .descriptorPool = g_sgp.pool, .descriptorSetCount = NFRAME, .pSetLayouts = dsls};
+        if (!r) r = vk.vkAllocateDescriptorSets(V.dev, &ai, g_sgp.set);
+        if (!r) r = vk.vkCreateSampler(V.dev, &si, NULL, &g_sgp.samp);
+        if (r) { VRED("SGSR 1: descriptor set, layout or sampler: %d; FSR 1 instead", r); g_sgp.state = -1; g_sgsr_failed = 1; return 0; }
+    }
+    if (g_sgp.pipe) { vka_queue_idle(); rk.vkDestroyPipeline(V.dev, g_sgp.pipe, NULL); g_sgp.pipe = VK_NULL_HANDLE; }   // a new swapchain format: no pass in flight
+    if (!(g_sgp.pipe = fsr_pipe_lay(vka_sgsr_present_frag, sizeof vka_sgsr_present_frag, fmt, g_sgp.lay, "SGSR 1"))) { g_sgp.state = -1; g_sgsr_failed = 1; VRED("SGSR 1: no pipeline: FSR 1 instead"); return 0; }
+    g_sgp.state = 1; g_sgp.fmt = fmt;
+    VLOG("SGSR 1 upscale on (Snapdragon Game Super Resolution 1, BSD-3-Clause)");
+    return 1;
+}
+// The texture's crop [cx, cx + cw) x [cy, cy + ch) scaled with SGSR 1 into [dx, dx + dw) x [dy, dy + dh) of swapchain image idx (turned by g_pre as crt_copy), the rest black.
+// 0 = nothing recorded (the texture has no view to sample): the caller scales the picture as before
+static int sgsr_copy(VkCommandBuffer cb, unsigned k, uint32_t idx, vka_img *im, int cx, int cy, int cw, int ch, int dx, int dy, int dw, int dh) {
+    static const VkComponentMapping swz_rb = {.r = VK_COMPONENT_SWIZZLE_B, .g = VK_COMPONENT_SWIZZLE_G, .b = VK_COMPONENT_SWIZZLE_R, .a = VK_COMPONENT_SWIZZLE_A};
+    VkImageView src = vka_view(im, g_pfmt ? g_pfmt : raw_unorm_twin(im->f.vk), VK_IMAGE_VIEW_TYPE_2D, VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1, vka_swap_rb() ? &swz_rb : NULL);
+    if (!src) { VRED_ONCE("SGSR 1: window texture serial %llu (format %#x) has no view to sample: scaled without it", (unsigned long long)im->serial, im->d.format); return 0; }
+    vka_barrier(cb);   // the replay's writes to the window texture (earlier submissions, in submission order)
+    VkDescriptorImageInfo ii = {g_sgp.samp, src, VK_IMAGE_LAYOUT_GENERAL};
+    VkWriteDescriptorSet w = {VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET, .dstSet = g_sgp.set[k], .descriptorCount = 1, .descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, .pImageInfo = &ii};
+    vk.vkUpdateDescriptorSets(V.dev, 1, &w, 0, NULL);
+    int m[6]; VkViewport v; letterbox_turn(dx, dy, dw, dh, &v, m);
+    float tw = (float)im->w, th = (float)im->h, uv[4] = {cx / tw, cy / th, cw / tw, ch / th};
+    if (vka_present_origin_ll()) { uv[1] = (cy + ch) / th; uv[3] = -uv[3]; }   // lower-left origin: the window texture is stored bottom-up (PEANUTS: vka_present_origin_ll)
+    uint32_t pc[20];
+    memcpy(&pc[0], m, sizeof m);
+    float f[14] = {(float)dw, (float)dh, uv[0], uv[1], uv[2], uv[3], 1.0f / tw, 1.0f / th, tw, th, 0, 0, 0, 0};
+    memcpy(&pc[6], f, sizeof f);
+    onepass_draw(cb, idx, g_sgp.pipe, g_sgp.lay, g_sgp.set[k], pc, sizeof pc, &v);
+    return 1;
+}
+// PEANUTS end
 
 // ---------- The launcher's overlay, drawn into the swapchain image ----------
 // The launcher draws the overlay's text blocks (build tag, frame rate and the other items: Overlay.java) into bitmaps and hands them over (nxhost_overlay_set); each present
@@ -932,7 +999,14 @@ static int present_one(const pq_item *it) {
               && (fp.optimalTilingFeatures & VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_LINEAR_BIT) && g_sview[idx];
     if (crt_mode() && im && !crt) { static int told; if (!told++) VLOG("CRT wanted but not used: usage %#x, linear filter %d, attachment view %d", (unsigned)im->usage,
                                                                         (fp.optimalTilingFeatures & VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_LINEAR_BIT) != 0, g_sview[idx] != VK_NULL_HANDLE); }
+    // PEANUTS begin: SGSR 1 for a picture scaled up (sgsr_copy), on the same conditions as FSR; a texture it cannot sample keeps the present's own path
+    int sgsr = !crt && sgsr_wanted() && im && im->inited && im->aspect == VK_IMAGE_ASPECT_COLOR_BIT && im->f.kind == 0 && im->samples == 1 && (im->usage & VK_IMAGE_USAGE_SAMPLED_BIT)
+               && (dw > cw || dh > ch) && (fp.optimalTilingFeatures & VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_LINEAR_BIT) && g_sview[idx];
+    if (!crt && sgsr_wanted() && im && !sgsr && (dw > cw || dh > ch) && !g_sgsr_failed) { static int told; if (!told++) VLOG("SGSR 1 wanted but not used: picture %dx%d -> %dx%d, usage %#x, linear filter %d, attachment view %d", cw, ch, dw, dh,
+                                                                                (unsigned)im->usage, (fp.optimalTilingFeatures & VK_FORMAT_FEATURE_SAMPLED_IMAGE_FILTER_LINEAR_BIT) != 0, g_sview[idx] != VK_NULL_HANDLE); }
     if (crt && crt_ready(g_swap_fmt) && crt_copy(cb, k, idx, im, cx, cy, cw, ch, dx, dy, dw, dh)) {
+        blit = -1;
+    } else if (sgsr && sgsr_ready(g_swap_fmt) && sgsr_copy(cb, k, idx, im, cx, cy, cw, ch, dx, dy, dw, dh)) {   // PEANUTS end
         blit = -1;
     } else if (fsr && fsr_ready(g_swap_fmt) && fsr_mid(k, (uint32_t)dw, (uint32_t)dh) && fsr_copy(cb, k, idx, im, cx, cy, cw, ch, dx, dy, dw, dh)) {
         blit = -1;
