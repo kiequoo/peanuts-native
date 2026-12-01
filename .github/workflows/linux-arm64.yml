@@ -57,7 +57,10 @@ jobs:
             libsdl2-dev
 
       - name: Configure
-        run: cmake -S linux/host -B build/linux -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
+        # AVCODEC_STATIC=ON links ffmpeg statically so the binary runs on any distro
+        # regardless of which libavcodec.so.* version is installed (Fedora 43 ships .so.62,
+        # Ubuntu 24.04 ships .so.60).
+        run: cmake -S linux/host -B build/linux -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DAVCODEC_STATIC=ON
 
       - name: Build selftest_launcher
         run: cmake --build build/linux --target selftest_launcher

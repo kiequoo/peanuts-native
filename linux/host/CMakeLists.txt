@@ -156,10 +156,18 @@ target_link_libraries(dmhost PUBLIC ${WAYLAND_LIBRARIES})
 pkg_check_modules(PIPEWIRE REQUIRED libpipewire-0.3)
 target_include_directories(dmhost PUBLIC ${PIPEWIRE_INCLUDE_DIRS})
 target_link_libraries(dmhost PUBLIC ${PIPEWIRE_LIBRARIES})
-# libavcodec/libavutil for the AAC movie audio decoder (movie_aac_linux.c)
-pkg_check_modules(AVCODEC REQUIRED libavcodec libavutil)
-target_include_directories(dmhost PUBLIC ${AVCODEC_INCLUDE_DIRS})
-target_link_libraries(dmhost PUBLIC ${AVCODEC_LIBRARIES})
+# libavcodec/libavutil for the AAC movie audio decoder (movie_aac_linux.c).
+# AVCODEC_STATIC=ON links statically so the binary runs on distros with a different .so version.
+option(AVCODEC_STATIC "Link libavcodec/libavutil statically" OFF)
+if(AVCODEC_STATIC)
+  pkg_check_modules(AVCODEC REQUIRED libavcodec libavutil)
+  target_include_directories(dmhost PUBLIC ${AVCODEC_INCLUDE_DIRS})
+  target_link_libraries(dmhost PUBLIC ${AVCODEC_STATIC_LIBRARIES})
+else()
+  pkg_check_modules(AVCODEC REQUIRED libavcodec libavutil)
+  target_include_directories(dmhost PUBLIC ${AVCODEC_INCLUDE_DIRS})
+  target_link_libraries(dmhost PUBLIC ${AVCODEC_LIBRARIES})
+endif()
 
 # --- Stage 1 selftest launcher ---
 # Opens a Wayland window via SDL2, sets it on the replay, and runs NXHOST_VK_SELFTEST frames.
