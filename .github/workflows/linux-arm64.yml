@@ -68,21 +68,32 @@ jobs:
       - name: Build dmhost-linux
         run: cmake --build build/linux --target dmhost-linux
 
-      - name: Download linuxdeploy (arm64)
+      - name: Download appimagetool (arm64)
         run: |
-          curl -fsSL -o linuxdeploy-aarch64.AppImage \
-            https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-aarch64.AppImage
-          chmod +x linuxdeploy-aarch64.AppImage
-          # Extract rather than run as AppImage (no FUSE in CI)
-          ./linuxdeploy-aarch64.AppImage --appimage-extract
-          ln -s "$PWD/squashfs-root/AppRun" /usr/local/bin/linuxdeploy-aarch64
+          curl -fsSL -o appimagetool \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-aarch64.AppImage
+          chmod +x appimagetool
+          ./appimagetool --appimage-extract
+          ln -s "$PWD/squashfs-root/AppRun" /usr/local/bin/appimagetool
 
       - name: Package AppImage
         run: |
-          mkdir -p AppDir/usr/bin AppDir/usr/share/applications AppDir/usr/share/icons/hicolor/256x256/apps
+          mkdir -p AppDir/usr/bin AppDir/usr/lib AppDir/usr/share/applications AppDir/usr/share/icons/hicolor/256x256/apps
           cp build/linux/dmhost-linux AppDir/usr/bin/
-          # Minimal .desktop and icon required by linuxdeploy
-          cat > AppDir/usr/share/applications/dmhost-linux.desktop <<'EOF'
+          # Bundle ffmpeg libs that differ in version between Ubuntu 24.04 and Fedora 43 (Armada OS)
+          for lib in libavcodec libavutil libswresample; do
+            so=$(ldconfig -p | awk -v l="$lib" '$1 ~ l".so.[0-9]" {print $NF}' | head -1)
+            [ -n "$so" ] && cp "$so" AppDir/usr/lib/
+          done
+          # AppRun: forward all args to dmhost-linux with libs from $APPDIR
+          cat > AppDir/AppRun <<'EOF'
+          #!/bin/sh
+          export LD_LIBRARY_PATH="${APPDIR}/usr/lib:${LD_LIBRARY_PATH}"
+          exec "${APPDIR}/usr/bin/dmhost-linux" "$@"
+          EOF
+          chmod +x AppDir/AppRun
+          # Minimal .desktop and icon required by appimagetool
+          cat > AppDir/dmhost-linux.desktop <<'EOF'
           [Desktop Entry]
           Name=Peanuts Native
           Exec=dmhost-linux
@@ -90,15 +101,10 @@ jobs:
           Type=Application
           Categories=Game;
           EOF
-          # Placeholder icon (1×1 PNG)
+          # Placeholder 1×1 PNG icon
           printf '\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x02\x00\x00\x00\x90wS\xde\x00\x00\x00\x0cIDATx\x9cc\xf8\x0f\x00\x00\x01\x01\x00\x05\x18\xd8N\x00\x00\x00\x00IEND\xaeB`\x82' \
-            > AppDir/usr/share/icons/hicolor/256x256/apps/dmhost-linux.png
-          linuxdeploy-aarch64 --appdir AppDir \
-            --library $(ldconfig -p | awk '/libavcodec\.so\.[0-9]/{print $NF}' | head -1) \
-            --library $(ldconfig -p | awk '/libavutil\.so\.[0-9]/{print $NF}' | head -1) \
-            --library $(ldconfig -p | awk '/libswresample\.so\.[0-9]/{print $NF}' | head -1) \
-            --output appimage
-          find . -maxdepth 1 -name '*.AppImage' | head -1 | xargs -I{} mv {} dmhost-linux-arm64.AppImage
+            > AppDir/dmhost-linux.png
+          ARCH=aarch64 appimagetool AppDir dmhost-linux-arm64.AppImage
 
       - name: Upload AppImage
         uses: actions/upload-artifact@v4
