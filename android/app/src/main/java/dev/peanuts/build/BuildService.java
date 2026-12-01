@@ -772,18 +772,19 @@ public final class BuildService extends Service {
             } else {
                 for (NspDirect.Aoc a : cur.aoc.values()) if (a.file.isFile() && !desired.contains(a.file)) desired.add(a.file);
             }
-            if (NspDirect.upToDate(r.base, desired)) {
+            boolean takeOk = directTakes(r, desired);   // a choice that direct does not give (an older update, DLC left out): a .nup that honours it
+            if (takeOk && NspDirect.upToDate(r.base, desired)) {
                 log("import: direct NSP/XCI up to date: " + r.base);
                 progress("import", percent.skip(BuildPercent.IMPORT, SystemClock.elapsedRealtime()), "Game files ready");
                 return r.base;
             }
-            if (NspDirect.canDirect(desired)) {
+            if (takeOk && NspDirect.canDirect(desired)) {
                 try {
                     return runDirectExtract(r, desired, r.base);
                 } catch (CompressedDumpFallback e) {
                     log("import: direct NSP/XCI found compressed content (" + e.getMessage() + "); converting to .nup");
                 }
-            } else {
+            } else if (takeOk) {
                 log("import: direct NSP/XCI received compressed input; converting all files to .nup");
             }
             // Convert existing direct build + new (compressed) update/DLC inputs into a .nup and remove direct/ once complete.
@@ -812,7 +813,7 @@ public final class BuildService extends Service {
         File dir = again ? importDest : buildGameDir != null ? buildGameDir : new File(r.gameDir, r.fileName()), out = again ? replace : new File(dir, r.fileName() + ".nup");
         if (dir == null) throw new IOException("The app cannot tell where to save the imported game. " + Prepare.RETRY_SHARE + "\n" + out);
         // Direct NSP/XCI mode (zero RomFS copy): extracts only ExeFS + control + nsp-direct.tsv into <dir>/direct/
-        if (!again && dev.peanuts.PeanutsPrefs.directNsp(this) && NspDirect.canDirect(inputs)) {
+        if (!again && dev.peanuts.PeanutsPrefs.directNsp(this) && NspDirect.canDirect(inputs) && directTakes(r, inputs)) {
             File directDir = new File(dir, "direct");
             if (NspDirect.upToDate(directDir, inputs)) {
                 log("import: direct NSP/XCI already up to date: " + directDir);
@@ -867,6 +868,18 @@ public final class BuildService extends Service {
         boolean same = r.take.holds(Upstream.nupParts(nup), Importer.parts(inputs, r.titleId));
         if (!same) log("import: the .nup that is there does not hold what was chosen, so the game is imported again: " + nup);
         return same;
+    }
+
+    /**
+     * Whether direct NSP/XCI (it takes the newest update and every DLC of the files) gives what this build takes in (FileChoice.asAll); false when the files
+     * cannot be read with a choice, so the build imports a .nup that honours it
+     */
+    private boolean directTakes(BuildRequest r, List<File> inputs) {
+        if (r.take.all()) return true;
+        if (!Importer.available() || !dev.peanuts.ui.ImporterPort.ensureKeys(this)) return false;
+        boolean ok = r.take.asAll(Importer.parts(inputs, r.titleId));
+        if (!ok) log("import: the update/DLC choice needs a .nup (direct takes the newest update and every DLC)");
+        return ok;
     }
 
     /** Direct NSP/XCI ExeFS-only extraction under the import watchdog (zero RomFS bytes copied). */
