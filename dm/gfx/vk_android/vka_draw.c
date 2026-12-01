@@ -1737,6 +1737,11 @@ static void idecl_fallback(const vka_shader *sh, uint32_t binding, int tid, VkFo
 enum { CSA_MAX_OVR = 8 };
 static struct { uint16_t binding, elem; VkImageView view; VkFormat fmt; } g_csa[CSA_MAX_OVR];
 static int g_csa_n;
+// PEANUTS: the alias copy made for (binding, elem) in this dispatch, if any (#982)
+static int csa_find(uint16_t binding, uint16_t elem, VkImageView *v, VkFormat *fmt) {
+    for (int k = 0; k < g_csa_n; k++) if (g_csa[k].binding == binding && g_csa[k].elem == elem) { *v = g_csa[k].view; *fmt = g_csa[k].fmt; return 1; }
+    return 0;
+}
 // PEANUTS end
 static int stage_writes(const vka_dstate *d, int st, const vka_shader *sh, const vka_res *r, int n, int pool, c0_at *c0) {
     int tbuf_gw = vka_tex_gw_tbuf_pending(0, UINT64_MAX);   // PEANUTS(upstream-candidate)
@@ -1810,14 +1815,12 @@ static int stage_writes(const vka_dstate *d, int st, const vka_shader *sh, const
                     VRED("shader %016llx binding %u: buffer texture ID %d bound as a storage image: its stores go into its image of rows, not into the texture's memory (a read of that memory, or through a texel buffer, does not see them)", (unsigned long long)sh->key, r[i].binding, tid); }
                 if (tid && !storage && tbuf_gw && vka_tex_id_is_buffer(tid) && tbuf_img_gpu(tid, r[i].dim) && vktb_memo_bind_gpu(&g_tig, tid, r[i].dim) && (v = vka_tbuf_image_view(tid, r[i].dim, &fmt))) tid = 0;   // PEANUTS: sampler chosen by the view format
                 // PEANUTS end
+                // PEANUTS begin: cross-format compute storage image alias copy (#982): the dispatch's copy when one was made for this binding, ahead of the
+                // declared-format view (#1094), which would read the aliased original
+                else if (tid && storage && st == 5 && g_csa_n && csa_find(r[i].binding, r[i].elem, &v, &fmt)) tid = 0;
+                // PEANUTS end
                 else if (tid && storage && vkid_find(&sh->idecl, r[i].binding) && ((v = vka_tex_id_view_decl(tid, g_cb, r[i].dim, wbf_view_of_binding(storage, r[i].flags, DMSH_VK_BF_RW), (VkFormat)vkid_find(&sh->idecl, r[i].binding), &fmt))
                          || (idecl_fallback(sh, r[i].binding, tid, (VkFormat)vkid_find(&sh->idecl, r[i].binding)), 0))) {}   // PEANUTS: in the format the shader declares (vka_imgdecl.h); no such view: the texture's own view below
-                // PEANUTS begin: cross-format compute storage image alias copy
-                else if (tid && storage && st == 5 && g_csa_n) {
-                    for (int k = 0; k < g_csa_n; k++) if (g_csa[k].binding == r[i].binding && g_csa[k].elem == r[i].elem) { v = g_csa[k].view; fmt = g_csa[k].fmt; tid = 0; break; }
-                    if (tid) v = vka_tex_id_view_samp_rec(tid, 0, g_cb, r[i].dim, wbf_view_of_binding(storage, r[i].flags, DMSH_VK_BF_RW), &fmt);
-                }
-                // PEANUTS end
                 else if (tid) v = vka_tex_id_view_samp_rec(tid, storage ? 0 : r[i].sid, g_cb, r[i].dim, wbf_view_of_binding(storage, r[i].flags, DMSH_VK_BF_RW), &fmt);   // (a shader image only read: not a GPU write)   // PEANUTS(upstream-candidate): with the binding's sampler (vka_tex.c fb_view_levels); PEANUTS: report the final view format
                 if (tid && v) class_note(sh, st, &r[i], tid, storage);
                 if (tid) tex_peek(sh->key, st, &r[i], v, storage);
