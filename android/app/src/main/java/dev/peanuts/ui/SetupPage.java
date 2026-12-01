@@ -114,7 +114,7 @@ final class SetupPage {
      * A controller's focus stays on the same choice, or goes to the screen's target on another step
      */
     static void fill(Activity a, LinearLayout box) {
-        if (a != owner) { root = null; peanut = null; }   // another window: built for it
+        if (a != owner) { root = null; peanut = null; waitTimed = false; covering = false; }   // another window: built for it
         owner = a;
         chrome(box, false);
         holdPageFocus(box);
@@ -157,7 +157,7 @@ final class SetupPage {
         peanut.to(SetupSteps.crack(s, st), s == Step.DONE);
         if (s == Step.DONE && !waitTimed) {   // the end: its clock started with the peanut's, and the last wait comes when the kernels have fallen
             waitTimed = true;
-            UI.postDelayed(() -> { if (owner != null && needed(owner) && current(owner) == Step.DONE) lastWait(owner); }, SetupPeanut.endLeft() + 80);
+            UI.postDelayed(() -> { waitTimed = false; if (owner != null && needed(owner) && current(owner) == Step.DONE) lastWait(owner); }, SetupPeanut.endLeft() + 80);
         }
         moved = false;
     }
@@ -620,7 +620,7 @@ final class SetupPage {
         keysRejected = false;
         waitTimed = false;
         SetupPeanut.reset();
-        Library.changed(a);
+        Library.changed(owner != null ? owner : a);   // the window on screen now (a rotation during the cover)
     }
 
     /** Later on Keys or Firmware: the step is left, and the next one shows */
