@@ -68,8 +68,7 @@ void dm_guest_sleep_ns(int64_t ns);
 // the pacing sleep (hle_nvn.c sleep_until_ns) are: the thread cannot come back to game code from one while a stop of all threads holds (dm_guest_stop_all), so the stop
 // need not catch it in game code. Unbracketed, a thread that polls in a loop is in game code for microseconds between 100 ms waits, and the stop's signal, sent every
 // 100 us for at most 25 ms, never found it there: FINAL FANTASY RESONANCE's Unreal HttpManagerThread (Poll of its wakeup eventfd, 100 ms, from boot on) made all 40 tries
-// of a companion's load plan time out, so its guest helper was never installed. Eventfd waits hold g_efd_mu across the bracket, which is safe: g_efd_mu is taken only here,
-// never under G, and the threads that would take it are stopped
+// of a companion's load plan time out, so its guest helper was never installed. Eventfd waits leave the bracket without g_efd_mu (efd_wait), so a thread paused there cannot hold it.
 static void sk_sleep_ns(int64_t ns) { dm_thread_native_wait(1); dm_guest_sleep_ns(ns); dm_thread_native_wait(0); }
 // PEANUTS(upstream-candidate) end
 static int sk_idle(int64_t ms) { sk_sleep_ns((ms < 0 ? 100 : ms) * 1000000); return 0; }   // PEANUTS(upstream-candidate): sk_sleep_ns

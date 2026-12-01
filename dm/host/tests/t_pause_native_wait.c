@@ -1,13 +1,18 @@
 // PEANUTS(upstream-candidate): SetThreadActivity (SVC 0x32) and GetThreadContext3 (SVC 0x33) against a guest thread blocked in a native HLE wait
 // (h_oe_PopMsg / dm_thread_native_wait / dm_host_lock). Reproduces the startup stall where IL2CPP's GC suspends a worker waiting on an empty
 // system-notification queue: without the fix, SetThreadActivity loops forever waiting for SIGUSR2 to catch the thread in guest code.
+// Only a wait entered on the host big stack counts as paused (its guest registers were saved at the guest call, dm_bigstack_guest_ctx); the
+// test stands in for dm_bigstack_guest_ctx with a per-thread fake (the real one is checked on arm64 by t_bigstack.c).
 // Checked with real pthreads:
-//   1. Pausing a thread already blocked in h_oe_PopMsg returns promptly, GetThreadContext3 returns a valid stack/register context, and no notification is invented.
+//   1. Pausing a big-stack thread already blocked in h_oe_PopMsg returns promptly, GetThreadContext3 returns exactly the saved guest sp/fp/lr/x18/x19..x28,
+//      and no notification is invented.
 //   2. A notification arriving while the thread is paused does not deadlock dm_focus_set (g_mq_lock is not held during the pause wait), does not consume the
 //      notification, and does not let the thread return to guest code until SetThreadActivity(0) resumes it; after resume the real notification is returned.
 //   3. A pause requested while the thread is in host code just before entering h_oe_PopMsg completes as soon as it enters the native wait.
 //   4. Pausing a thread blocked in dm_host_lock does not deadlock the mutex when the holder unlocks it before resuming the paused waiter.
 //   5. dm_guest_stop_all / dm_guest_resume_all leaves a thread paused by SetThreadActivity in h_oe_PopMsg paused until SetThreadActivity(0).
+//   6. A wait not on the big stack is not reported paused by the native-wait path: the pause completes only once the thread is back in guest code,
+//      stopped there by the pause signal (context from the signal, pc in guest code).
 #define _GNU_SOURCE
 #include "../dm.h"
 #include "../hle.h"
@@ -54,6 +59,18 @@ static __thread void *t_slot18;
 
 #include "../hle_thread.c"
 #include "../hle_oe.c"
+
+// Fake big stack: a worker that sets t_fake_bs "waits on the big stack" with the guest sp, fp, lr and x19..x28 in t_fake_ctx
+static __thread int t_fake_bs;
+static __thread uint64_t t_fake_ctx[13];
+int dm_bigstack_guest_ctx(uintptr_t cur_sp, uint64_t *sp_out, uint64_t *fp_out, uint64_t *lr_out, uint64_t x19_28[10]) {
+    (void)cur_sp;
+    if (!t_fake_bs) return 0;
+    *sp_out = t_fake_ctx[0]; *fp_out = t_fake_ctx[1]; *lr_out = t_fake_ctx[2];
+    memcpy(x19_28, t_fake_ctx + 3, 10 * sizeof *x19_28);
+    return 1;
+}
+static void fake_ctx_fill(uint64_t *c, uint64_t seed) { for (int i = 0; i < 13; i++) c[i] = seed + (uint64_t)i * 0x10; }
 
 // ---- Host stubs ----
 struct dm_flags g_flag;
@@ -141,22 +158,31 @@ typedef struct {
     _Atomic uint64_t stack_probe;
     _Atomic int delay_enter;
     uint64_t slot18_val;
+    int bs;                    // wait on the (fake) big stack with guest context ctx
+    uint64_t ctx[13];
+    _Atomic int spin;          // after popping, stay in guest code until spin is cleared
 } pop_work_t;
 
 GUEST static void mark_guest_ran(pop_work_t *w) {
     atomic_store(&w->guest_ran, 1);
 }
+GUEST static void guest_spin(pop_work_t *w) {
+    while (atomic_load(&w->spin)) {}
+}
 
 static void t_pop_worker(uint64_t arg) {
     pop_work_t *w = (pop_work_t *)arg;
     t_slot18 = (void *)(uintptr_t)w->slot18_val;
+    t_fake_bs = w->bs; memcpy(t_fake_ctx, w->ctx, sizeof t_fake_ctx);
     atomic_store(&w->stack_probe, (uint64_t)(uintptr_t)__builtin_frame_address(0));
     atomic_store(&w->entered, 1);
     while (atomic_load(&w->delay_enter)) usleep(200);
     uint32_t m = h_oe_PopMsg();
     atomic_store(&w->msg, m);
     atomic_store(&w->popped, 1);
+    t_fake_bs = 0;
     mark_guest_ran(w);
+    guest_spin(w);
 }
 
 static int wait_native_wait_active(uint32_t handle, int timeout_ms) {
@@ -181,7 +207,9 @@ typedef struct {
 
 static void t_lock_worker(uint64_t arg) {
     lock_work_t *lw = (lock_work_t *)arg;
+    t_fake_bs = 1; fake_ctx_fill(t_fake_ctx, 0x7000);
     dm_host_lock(&lw->mu);
+    t_fake_bs = 0;
     atomic_store(&lw->acquired, 1);
     pthread_mutex_unlock(&lw->mu);
     atomic_store(&lw->done, 1);
@@ -191,6 +219,12 @@ static void *release_delay_later(void *arg) {
     pop_work_t *w = (pop_work_t *)arg;
     usleep(15000);
     atomic_store(&w->delay_enter, 0);
+    return NULL;
+}
+static void *notify_later(void *arg) {
+    (void)arg;
+    usleep(60000);
+    dm_focus_set(2);
     return NULL;
 }
 
@@ -205,6 +239,7 @@ int main(void) {
     // ---- Test 1 & 2: Pause while already blocked in h_oe_PopMsg, inspect context, send notification while paused, then resume ----
     pop_work_t w1 = {0};
     w1.slot18_val = 0x0000deadbeef1818ull;
+    w1.bs = 1; fake_ctx_fill(w1.ctx, 0x100000);
     uint32_t h1 = start_thr(t_pop_worker, &w1);
     assert(wait_native_wait_active(h1, 2000));
 
@@ -218,10 +253,10 @@ int main(void) {
     memset(&ctx, 0xaa, sizeof ctx);
     q[0] = (uint64_t)(uintptr_t)&ctx; q[1] = h1;
     assert(svc_thread(0x33, q));
-    uint64_t anchor = atomic_load(&w1.stack_probe);
-    int sp_near = ctx.sp != 0 && ctx.sp <= anchor && (anchor - ctx.sp) < 65536;
-    check(q[0] == 0 && sp_near && ctx.pc != 0 && ctx.lr != 0 && ctx.r[18] == w1.slot18_val,
-          "1b: GetThreadContext3 returns valid stack pointer, pc/lr and x18 for native-wait thread");
+    int regs_eq = 1;
+    for (int i = 0; i < 10; i++) regs_eq &= ctx.r[19 + i] == w1.ctx[3 + i];
+    check(q[0] == 0 && ctx.sp == w1.ctx[0] && ctx.fp == w1.ctx[1] && ctx.lr == w1.ctx[2] && ctx.pc == w1.ctx[2] && ctx.r[18] == w1.slot18_val && regs_eq,
+          "1b: GetThreadContext3 returns the saved big-stack guest sp/fp/lr, x18 and x19..x28 for the native-wait thread");
 
     uint32_t probe_msg = 0xdeadbeefu;
     check(!h_oe_TryPopMsg(&probe_msg) && probe_msg == 0xdeadbeefu && !atomic_load(&w1.popped),
@@ -239,8 +274,8 @@ int main(void) {
     memset(&ctx, 0, sizeof ctx);
     q[0] = (uint64_t)(uintptr_t)&ctx; q[1] = h1;
     assert(svc_thread(0x33, q));
-    check(q[0] == 0 && ctx.sp != 0 && ctx.sp <= anchor && (anchor - ctx.sp) < 65536,
-          "2b: GetThreadContext3 still returns valid context while paused at native-wait exit");
+    check(q[0] == 0 && ctx.sp == w1.ctx[0] && ctx.lr == w1.ctx[2] && ctx.r[19] == w1.ctx[3],
+          "2b: GetThreadContext3 still returns the saved context while paused at native-wait exit");
 
     // Resume worker: it must now finish h_oe_PopMsg and receive focus notification 15
     q[0] = h1; q[1] = 0;
@@ -255,6 +290,7 @@ int main(void) {
     oe_reset();
     pop_work_t w2 = {0};
     w2.slot18_val = 0x0000cafe00001818ull;
+    w2.bs = 1; fake_ctx_fill(w2.ctx, 0x200000);
     atomic_store(&w2.delay_enter, 1);
     uint32_t h2 = start_thr(t_pop_worker, &w2);
     while (!atomic_load(&w2.entered)) usleep(200);
@@ -302,6 +338,37 @@ int main(void) {
     while (!atomic_load(&lw.done) && now_ns() < wait_end) usleep(500);
     check(atomic_load(&lw.acquired) && atomic_load(&lw.done),
           "4c: after resume dm_host_lock waiter acquires mutex and finishes");
+
+    // ---- Test 6: a native wait not on the big stack is not reported paused; the pause signal stops the thread back in guest code ----
+    oe_reset();
+    pop_work_t w6 = {0};
+    w6.slot18_val = 0x0000600000001818ull;
+    atomic_store(&w6.spin, 1);
+    uint32_t h6 = start_thr(t_pop_worker, &w6);
+    assert(wait_native_wait_active(h6, 2000));
+    pthread_mutex_lock(&G);
+    thr_t *t6 = h_peek(h6, O_THREAD);
+    int not_exact = t6 && t6->native_wait > 0 && !t6->nat_ctx_ok;
+    pthread_mutex_unlock(&G);
+    check(not_exact, "6a: a native wait off the big stack has no saved context (nat_ctx_ok 0)");
+    pthread_t nt;
+    assert(pthread_create(&nt, NULL, notify_later, NULL) == 0);
+    t0 = now_ns();
+    q[0] = h6; q[1] = 1;
+    assert(svc_thread(0x32, q));
+    pause_ms = (now_ns() - t0) / 1000000ull;
+    pthread_join(nt, NULL);
+    int popped_first = atomic_load(&w6.popped);
+    memset(&ctx, 0, sizeof ctx);
+    q[0] = (uint64_t)(uintptr_t)&ctx; q[1] = h6;
+    assert(svc_thread(0x33, q));
+    int pc_guest = ctx.pc >= (uint64_t)(uintptr_t)__start_guestcode && ctx.pc < (uint64_t)(uintptr_t)__stop_guestcode;
+    check(pause_ms >= 40 && popped_first && atomic_load(&w6.msg) == 15,
+          "6b: SetThreadActivity(pause) does not count the off-big-stack native wait as paused (completes after the thread leaves it)");
+    check(q[0] == 0 && pc_guest && ctx.r[18] == w6.slot18_val, "6c: the context comes from the pause signal in guest code");
+    q[0] = h6; q[1] = 0;
+    assert(svc_thread(0x32, q));
+    atomic_store(&w6.spin, 0);
 
     printf(g_fail ? "FAILED: %d\n" : "all passed%.0d\n", g_fail);
     fflush(stdout);
