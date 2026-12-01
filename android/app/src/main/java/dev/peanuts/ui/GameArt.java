@@ -35,7 +35,7 @@ final class GameArt {
 
     private static final Handler UI = new Handler(Looper.getMainLooper());
     private static final Paint BITMAP = new Paint(Paint.FILTER_BITMAP_FLAG);
-    private static String focused, loading;
+    private static volatile String focused, loading;   // GamePictures calls pictureChanged from its worker
     private static Art now, was;
     private static long fadeAt;
 
@@ -49,6 +49,7 @@ final class GameArt {
 
     /** Game options › Pictures: a game's cover or banner changed; its picture is made again if it shows */
     static void pictureChanged(String titleId) {
+        if (Looper.myLooper() != Looper.getMainLooper()) { UI.post(() -> pictureChanged(titleId)); return; }   // GamePictures' worker: now/loading belong to the main thread
         Art a = now;
         if (a == null || !a.id.equalsIgnoreCase(titleId) || Themes.app == null) return;
         now = null;
