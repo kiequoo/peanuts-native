@@ -4854,6 +4854,11 @@ def split_once():   # PEANUTS: was main(); its outputs are written by save
         # Unreal Engine shader code archives decoded on the Mac (uepak.py): <version dir>/ue_shaders, or DM_UE_SHADERS; needed when the RomFS has Unreal paks
         ued = os.environ.get('DM_UE_SHADERS') or os.path.join(os.path.dirname(os.path.abspath(romfs)), 'ue_shaders')
         names = sorted(f for f in os.listdir(ued) if f.endswith('.ushaderbytecode') and not f.startswith('._')) if os.path.isdir(ued) else []   # PEANUTS(upstream-candidate): AppleDouble metadata, not decoded shader archives
+        v1_names = []
+        if not names:   # PEANUTS: version 1 archives (UE 4.20, Spyro Reignited Trilogy), zlib-compressed: decoded here, on the PC and on the phone alike (uepak.v1_archives)
+            v1 = uepak.v1_archives(romfs, mains=[mainnso])
+            for nm, b in v1: found += ue_shaders(b, f'/ue_shaders/{nm}')
+            names = v1_names = [nm for nm, _ in v1]
         if not names:
             # PEANUTS: test for the archive itself. IoStore can hold a library beside a pak containing only other assets.
             try: needs_archives = uepak.unreal_paks(romfs, inline=False, mains=[mainnso]) or uepak.io_shader_tocs(romfs)
@@ -4864,7 +4869,8 @@ def split_once():   # PEANUTS: was main(); its outputs are written by save
                 names = sorted(f for f in os.listdir(ued) if f.endswith('.ushaderbytecode') and not f.startswith('._'))
             if needs_archives and not names:
                 red(f'the RomFS has Unreal shader archives, but there are no decoded shader code archives in {ued} (the NSP script writes them)')
-        for nm in names: found += ue_shaders(open(os.path.join(ued, nm), 'rb').read(), f'/ue_shaders/{nm}')
+        for nm in names:
+            if nm not in v1_names: found += ue_shaders(open(os.path.join(ued, nm), 'rb').read(), f'/ue_shaders/{nm}')   # PEANUTS: v1_names were taken above
         results.append(('main', last_entries(found), var_pairs(found), {}))
     for romfs in dlc_v:
         name = os.path.basename(os.path.normpath(romfs))
