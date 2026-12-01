@@ -43,7 +43,7 @@
 #   · SNVN (Retro Studios, Donkey Kong Country: Tropical Freeze, Metroid Prime Remastered): zlib program records in the SNVN chunks of MaterialArchive.arc, of the MTRL resources in its
 #       .pak archives and of the startup material archive LZSS-compressed in main, see rfrm_shaders and retro_main_forms
 #   · REDengine 3 (The Witcher 3): GLSLC outputs in RDHS material caches and FZLC static caches, see rdhs_shaders and fzlc_shaders   PEANUTS(upstream-candidate): nxnative a4c82979
-#   · BERG (Snowdrop, Mario + Rabbids Sparks of Hope): shader objects in the individually zstd-compressed records of its SDF data slices, see snowdrop_shaders; older slices (South Park: The Fractured But Whole) store each shader cache file as a bare zlib stream, see snowdrop_zlib
+#   · BERG (Snowdrop, Mario + Rabbids Sparks of Hope): shader objects in the individually zstd-compressed records of its SDF data slices, see snowdrop_shaders; older slices (South Park: The Fractured But Whole) store each shader cache file as a bare zlib stream, see snowdrop_zlib   PEANUTS(upstream-candidate)
 #   · bnd2 (Criterion's Bundle 2, Need for Speed: Hot Pursuit Remastered): whole GLSLC outputs in the zlib resources of SHADERS.BNDL, see bnd2_resources and bnd2_shaders
 #   · Heaps (Dead Cells): whole GLSLC outputs in base64 after the GLSL of the engine's shader cache (shaders.cache.nx), inside its PAK archive, see heaps_pak_files and heaps_shaders
 #   · igArchive (Vicarious Visions' Alchemy, Crash Team Racing Nitro-Fueled): whole GLSLC outputs in the shader .igz files of its .pak archives (LZMA in 0x8000-byte blocks), see iga_entries and iga_shaders   PEANUTS(upstream-candidate)
@@ -689,7 +689,7 @@ def snowdrop_wrapped(d, label):
         yield h, pos - len(dec.unused_data), b''.join(parts)
 
 
-def snowdrop_objects(raw, where):
+def snowdrop_objects(raw, where):   # PEANUTS(upstream-candidate): the shader-object loop of snowdrop_shaders, shared with snowdrop_zlib
     """The shader objects of one decoded Snowdrop cache record: each GLSLC control section sits immediately before its code area; control +0x20 and +0x704 give their lengths"""
     out = []
     for cm in re.finditer(re.escape(CTL_MAGIC), raw):
@@ -743,9 +743,9 @@ def snowdrop_shaders(d, label, wrapped=True):
     Sparks of Hope's base shader slice has 17,931 records with 18,016 stages (85 hold a second stage), and its update slice adds 443 records. Other assets use bare zstd frames or
     uncompressed data without this header. Some cache records are wrapped in zstd chunks; only decoded frames starting with the cache header are shader assets. Shader programs hold one stage; pairs are selected at draw time.
     Scan by the record header and peek at decoded chunk headers, not by slice names: compressed bytes can contain a coincidental frame header, which is not another asset.
-    Older slices (South Park: The Fractured But Whole) store each cache file as a bare zlib stream instead, without the 20-byte header; snowdrop_zlib finds those by header and decoded head."""
+    Older slices (South Park: The Fractured But Whole) store each cache file as a bare zlib stream instead, without the 20-byte header; snowdrop_zlib finds those by header and decoded head (PEANUTS)."""
     chunks = list(snowdrop_wrapped(d, label)) if wrapped else []
-    out = [] if not wrapped else snowdrop_zlib(d, label); ci = 0
+    out = [] if not wrapped else snowdrop_zlib(d, label); ci = 0   # PEANUTS(upstream-candidate): the bare-zlib records first
     for m in re.finditer(SNOWDROP_RECORD, d):
         h = m.start()
         while ci < len(chunks) and h >= chunks[ci][1]: ci += 1
@@ -760,7 +760,7 @@ def snowdrop_shaders(d, label, wrapped=True):
         stored = d[h + 20:h + 20 + nstored]
         raw = zstd_mod().decompress(stored) if zstd else zlib.decompress(stored)
         if len(raw) != nraw: red(f'{label} Snowdrop record @{h:#x}: expected {nraw} raw bytes, got {len(raw)}')
-        out += snowdrop_objects(raw, f'{label}#SNOWDROP@{h:#x}')
+        out += snowdrop_objects(raw, f'{label}#SNOWDROP@{h:#x}')   # PEANUTS(upstream-candidate): snowdrop_objects
     for h, _, raw in chunks:
         out += snowdrop_shaders(raw, f'{label}#SDFZSTD@{h:#x}', wrapped=False)
     return out
