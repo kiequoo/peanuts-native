@@ -6,44 +6,63 @@ import java.io.RandomAccessFile;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
-import java.util.Map;
-import java.util.Set;
 
 /**
  * Which games get "Play together": every game whose main imports nn::ldn (the local wireless interface Pia and the other libraries use), read from the
  * built pack's main.patched.bin, the module image with its dynamic tables unchanged at 1:1 offsets (the same table dm/tools/nso_syms.py dynsyms reads;
- * the scan of five packs: the design's measure/imports.md); less the games in {@link #NO_LOCAL}, which import it without having local play. A game in
- * {@link #TESTED} is marked Tested, every other one "Not tested yet". Plain Java: LdnGamesJvmTest.
+ * the scan of five packs: the design's measure/imports.md). What a game's profile says decides the rest, its game.tsv local_play row (dm/games/README.md;
+ * build.gradle localPlayOf, upstream's Profile.localPlay, read here by reflection as dev.peanuts.ui.Upstream reads the profile): "0" leaves out a game that
+ * imports nn::ldn without local play, "tested" first marks it Tested (every other one "Not tested yet"), and the fields after it are the game's words for
+ * its local play. Plain Java: LdnGamesJvmTest, which replaces {@link #profile}.
  */
 public final class LdnGames {
     private LdnGames() {}
 
-    /** Games that import nn::ldn without local play: no Play together for them. Title ID, then why */
-    public static final Map<String, String> NO_LOCAL = Map.of(
-            "0100F7E00C70E000", "Hogwarts Legacy: no multiplayer; it imports nn::ldn anyway (its note, dm/games/0100F7E00C70E000/README.md)");
+    /** A game's local_play value ("" without the row, or without a profile): Profile.of(titleId).localPlay. The JVM test puts its own table here */
+    static java.util.function.Function<String, String> profile = LdnGames::localPlayOf;
 
-    /** Games played together between two devices and found working: title ID, then what was checked */
-    public static final Map<String, String> TESTED = Map.of(
-            "0100152000022000", "Mario Kart 8 Deluxe 4.0.1: a full race between two Android devices, each as host once (2026-11-29)");
+    private static String localPlayOf(String titleId) {
+        try {
+            java.lang.reflect.Method m = Class.forName("dev.nxnative.android.Profile").getDeclaredMethod("of", String.class);
+            m.setAccessible(true);
+            Object p = m.invoke(null, titleId);
+            if (p == null) return "";
+            java.lang.reflect.Field f = p.getClass().getDeclaredField("localPlay");
+            f.setAccessible(true);
+            Object v = f.get(p);
+            return v == null ? "" : v.toString();
+        } catch (Throwable t) { return ""; }
+    }
+
+    private static String value(String titleId) {
+        if (titleId == null) return "";
+        String v = profile.apply(titleId.toUpperCase(java.util.Locale.ROOT));
+        return v == null ? "" : v.trim();
+    }
 
     /**
-     * How a game names its local play, for the steps the Play together pages show (the canvas' P2, P7, T3 and T4): title ID, then {its short name, the
-     * mode, where the player's name shows}. Every other game gets the general words ("open its local play")
+     * How a game names its local play, for the steps the Play together pages show (the canvas' P2, P7, T3 and T4): {its short name, the mode, where the
+     * player's name shows}, from the profile's local_play words ('|' between them); null for the general words ("open its local play")
      */
-    public static final Map<String, String[]> PLAY = Map.of(
-            "0100152000022000", new String[] {"Mario Kart", "Wireless Play", "race"});
+    public static String[] play(String titleId) {
+        String v = value(titleId);
+        if (v.equals("0")) return null;
+        if (v.equals("tested") || v.startsWith("tested ")) v = v.substring("tested".length()).trim();
+        if (v.isEmpty()) return null;
+        String[] w = v.split("\\|", -1);
+        for (int i = 0; i < w.length; i++) w[i] = w[i].trim();
+        return w.length == 3 ? w : null;
+    }
 
-    /** The game's words for its local play (PLAY), null for the general ones */
-    public static String[] play(String titleId) { return titleId == null ? null : PLAY.get(titleId.toUpperCase(java.util.Locale.ROOT)); }
-
-    /** Whether the game gets Play together: main imports nn::ldn and the game is not in NO_LOCAL. Reads the pack's main image (a few small reads) */
+    /** Whether the game gets Play together: main imports nn::ldn and its profile's local_play is not "0". Reads the pack's main image (a few small reads) */
     public static boolean offered(String titleId, File packDir) throws IOException {
-        if (titleId == null || packDir == null || NO_LOCAL.containsKey(titleId.toUpperCase(java.util.Locale.ROOT))) return false;
+        if (titleId == null || packDir == null || value(titleId).equals("0")) return false;
         File main = new File(packDir, "main.patched.bin");
         return main.isFile() && importsLdn(main);
     }
 
-    public static boolean tested(String titleId) { return titleId != null && TESTED.containsKey(titleId.toUpperCase(java.util.Locale.ROOT)); }
+    /** Whether the game was played together between two devices and found working: its profile's local_play starts with "tested" */
+    public static boolean tested(String titleId) { String v = value(titleId); return v.equals("tested") || v.startsWith("tested "); }
 
     /** Whether the module image imports a function of nn::ldn: an undefined dynamic symbol whose name starts with _ZN2nn3ldn. IOException: not an image this reads */
     public static boolean importsLdn(File image) throws IOException {
@@ -88,13 +107,5 @@ public final class LdnGames {
         f.seek(at);
         f.readFully(b);
         return ByteBuffer.wrap(b).order(ByteOrder.LITTLE_ENDIAN);
-    }
-
-    /** The games of both tables, for the test (each a 16-hex title ID) */
-    static Set<String> listed() {
-        java.util.Set<String> s = new java.util.TreeSet<>(NO_LOCAL.keySet());
-        s.addAll(TESTED.keySet());
-        s.addAll(PLAY.keySet());
-        return s;
     }
 }

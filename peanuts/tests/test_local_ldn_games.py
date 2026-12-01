@@ -1,6 +1,7 @@
-"""Peanuts Local: which games get "Play together" (dev.peanuts.local.LdnGames): main imports nn::ldn, read from the pack's main.patched.bin, less the
-games that import it without local play; Mario Kart 8 Deluxe marked tested. LdnGamesJvmTest builds small module images and reads them; this runner reads
-the same files with the repository's own reader (dm/tools/nso_syms.py dynsyms) and checks both agree. The JVM part is skipped without a JDK."""
+"""Peanuts Local: which games get "Play together" (dev.peanuts.local.LdnGames): main imports nn::ldn, read from the pack's main.patched.bin; the
+profile's game.tsv local_play row (build.gradle localPlayOf, Profile.localPlay) leaves out a game that imports it without local play ("0"), marks a game
+tested and gives its words. LdnGamesJvmTest builds small module images and reads them; this runner reads the same files with the repository's own reader
+(dm/tools/nso_syms.py dynsyms) and checks both agree. The JVM part is skipped without a JDK."""
 import re
 import shutil
 import subprocess
@@ -18,10 +19,30 @@ import nso_syms  # noqa: E402
 
 
 class Tables(unittest.TestCase):
-    def test_listed_games_have_profiles(self):
-        src = CODE.read_text(encoding='utf-8')
-        for tid in re.findall(r'"([0-9A-F]{16})", "', src):
-            self.assertTrue((REPO / 'dm/games' / tid / 'game.tsv').is_file(), tid)
+    def test_no_title_ids_in_the_code(self):
+        # per-game facts are profile keys (dm/games/<id>/game.tsv local_play), not title IDs in the app's code
+        self.assertEqual(re.findall(r'"[0-9A-Fa-f]{16}"', CODE.read_text(encoding='utf-8')), [])
+
+    def test_profile_column(self):
+        gradle = (REPO / 'android/app/build.gradle').read_text(encoding='utf-8')
+        self.assertIn("def localPlayOf = { String game -> tsvRows(game, 'local_play')", gradle)
+        self.assertIn("optionGroupsOf(g), localPlayOf(g)].join", gradle)
+        profile = (APP / 'main/java/dev/nxnative/android/Profile.java').read_text(encoding='utf-8')
+        self.assertIn('p.optionGroups = parseOptionGroups(c.length > 44 ? c[44] : "");', profile)
+        self.assertIn('p.localPlay = c.length > 45 ? c[45] : "";', profile)
+        self.assertIn('getDeclaredField("localPlay")', CODE.read_text(encoding='utf-8'))
+
+    def test_game_tsv_rows_match_the_jvm_table(self):
+        src = TEST.read_text(encoding='utf-8')
+        table = dict(re.findall(r'"([0-9A-F]{16})", "([^"]*)"', src[src.index('PROFILES = '):src.index('public static void main')]))
+        self.assertEqual(set(table), {'0100152000022000', '0100F7E00C70E000'})
+        for tid, want in table.items():
+            rows = [l.split('\t') for l in (REPO / 'dm/games' / tid / 'game.tsv').read_text(encoding='utf-8').splitlines() if l.startswith('local_play\t')]
+            self.assertEqual(len(rows), 1, tid)
+            self.assertEqual(' '.join(f.strip() for f in rows[0][1:] if f.strip()), want, tid)   # as localPlayOf joins them
+
+    def test_key_documented(self):
+        self.assertIn('| `local_play` |', (REPO / 'dm/games/README.md').read_text(encoding='utf-8'))
 
 
 @unittest.skipUnless(shutil.which('javac') and shutil.which('java'), 'no JDK')

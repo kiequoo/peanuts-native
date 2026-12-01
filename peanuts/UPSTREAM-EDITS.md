@@ -5128,3 +5128,19 @@ player's lines join the environment; the player's typed lines still win. A start
 
 `DM_COOP_MODS` is read by the host's `c_mods` (`hle_coop.c`, H2 above). Peanuts-owned, no marker needed: `dev.peanuts.local.LocalStart`, `ArmedStart`, `PlayerId`, `ModsFingerprint`, `RoomCode` (new),
 `dev.peanuts.ui.GamePage` (Play clears an armed start); tests `peanuts/tests/test_local_start.py`, `ArmedStartJvmTest.java` (new). Upstream candidate: no.
+
+### Peanuts Local: which games get Play together, from the profile (2026-12-01, #1225)
+
+The per-game facts of `dev.peanuts.local.LdnGames` (Hogwarts Legacy left out, Mario Kart 8 Deluxe Tested and its words) were title IDs in the app's
+code; they are the profile key `local_play` now, the same way as `link_play`: game.tsv row, `build.gradle` column, `Profile` field, read by reflection.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `android/app/build.gradle` | 2 | `localPlayOf` (game.tsv `local_play`: its fields after the key, ' ' between them) and the profile line's column 45 after option groups | `PEANUTS` |
+| `android/app/src/main/java/dev/nxnative/android/Profile.java` | 2 | `localPlay` and its parse from column 45 | `PEANUTS` |
+| `dm/games/0100152000022000/game.tsv` | 1 | `local_play tested Mario Kart\|Wireless Play\|race` | `# PEANUTS begin`/`end` |
+| `dm/games/README.md` | 1 | the `local_play` key's row | `PEANUTS:` in the row |
+| `dm/tools/tests/test_android_profile_options.py` | 1 | the profile line's last columns: `optionGroupsOf(g), localPlayOf(g)` | `PEANUTS` |
+
+Peanuts-owned, no marker needed: `LdnGames.java`, `dm/games/0100F7E00C70E000/game.tsv` (`local_play 0`), `LdnGamesJvmTest.java`, `LocalTextJvmTest.java`,
+`peanuts/tests/test_local_ldn_games.py`.

@@ -43,6 +43,11 @@ public final class LdnGamesJvmTest {
         return b.array();
     }
 
+    /** Title ID -> the local_play value build.gradle localPlayOf writes from its game.tsv row */
+    static final java.util.Map<String, String> PROFILES = java.util.Map.of(
+            "0100152000022000", "tested Mario Kart|Wireless Play|race",
+            "0100F7E00C70E000", "0");
+
     public static void main(String[] args) throws IOException {
         File dir = args.length > 0 ? new File(args[0]) : Files.createTempDirectory("pn-ldn").toFile();
         String[][] names = {
@@ -68,16 +73,35 @@ public final class LdnGamesJvmTest {
         try { LdnGames.importsLdn(bad); throw new AssertionError("cut image read"); } catch (IOException expected) { /* refused */ }
         if (!bad.delete()) throw new AssertionError("delete");
 
-        // The tables: Hogwarts Legacy never, MK8D tested; every key a title ID
+        // The profiles' local_play values (their game.tsv rows, which test_local_ldn_games.py checks against PROFILES): Hogwarts Legacy never, MK8D tested
+        java.util.Map<String, String> profiles = new java.util.HashMap<>(PROFILES);
+        profiles.put("0100000000000001", "Some Game|Local Play|lobby");    // words, not tested
+        profiles.put("0100000000000002", "tested");                         // tested, the general words
+        profiles.put("0100000000000003", "tested Two|Fields");             // words that are not three: the general ones
+        LdnGames.profile = id -> profiles.getOrDefault(id, "");
         File pack = new File(dir, "pack");
         pack.mkdirs();
         Files.write(new File(pack, "main.patched.bin").toPath(), image(names[0], defined[0], true));
         eq(LdnGames.offered("0100152000022000", pack), true, "an nn::ldn game");
-        eq(LdnGames.offered("0100f7e00c70e000", pack), false, "Hogwarts Legacy: imports nn::ldn without local play");
+        eq(LdnGames.offered("0100f7e00c70e000", pack), false, "Hogwarts Legacy: imports nn::ldn without local play (local_play 0)");
+        eq(LdnGames.offered("01006F8002326000", pack), true, "no local_play row: offered when main imports nn::ldn");
         eq(LdnGames.offered("0100152000022000", new File(dir, "no pack")), false, "not built");
+        eq(LdnGames.offered(null, pack), false, "no title ID");
         eq(LdnGames.tested("0100152000022000"), true, "MK8D tested");
+        eq(LdnGames.tested("0100152000022000".toLowerCase(java.util.Locale.ROOT)), true, "MK8D tested, any case");
         eq(LdnGames.tested("01006F8002326000"), false, "ACNH not tested yet");
-        for (String id : LdnGames.listed()) eq(id.matches("[0-9A-F]{16}"), true, "title ID " + id);
+        eq(LdnGames.tested("0100F7E00C70E000"), false, "local_play 0: not tested");
+        eq(LdnGames.tested("0100000000000001"), false, "words alone: not tested");
+        eq(LdnGames.tested("0100000000000002"), true, "tested alone");
+        eq(LdnGames.tested(null), false, "no title ID: not tested");
+        eq(String.join("/", LdnGames.play("0100152000022000")), "Mario Kart/Wireless Play/race", "MK8D's words");
+        eq(String.join("/", LdnGames.play("0100000000000001")), "Some Game/Local Play/lobby", "words without tested");
+        eq(LdnGames.play("0100000000000002"), null, "tested alone: the general words");
+        eq(LdnGames.play("0100000000000003"), null, "two fields: the general words");
+        eq(LdnGames.play("0100F7E00C70E000"), null, "local_play 0: no words");
+        eq(LdnGames.play("01006F8002326000"), null, "no row: the general words");
+        LdnGames.profile = id -> null;
+        eq(LdnGames.tested("0100152000022000"), false, "no profile: not tested");
         new File(pack, "main.patched.bin").delete();
         pack.delete();
         System.out.println("ok");

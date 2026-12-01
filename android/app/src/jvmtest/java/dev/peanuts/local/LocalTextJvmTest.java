@@ -10,6 +10,7 @@ public final class LocalTextJvmTest {
     private static final String MK8D = "0100152000022000";
 
     public static void main(String[] args) {
+        LdnGames.profile = id -> MK8D.equals(id) ? "tested Mario Kart|Wireless Play|race" : "";   // its game.tsv local_play row (test_local_ldn_games.py checks it)
         String[] mk = LdnGames.play(MK8D);
 
         // P1: the sheet
