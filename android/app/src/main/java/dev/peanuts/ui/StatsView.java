@@ -153,6 +153,7 @@ public final class StatsView extends FrameLayout {
             Configuration cf = new Configuration(base.getResources().getConfiguration());
             cf.uiMode = (cf.uiMode & ~Configuration.UI_MODE_NIGHT_MASK) | Configuration.UI_MODE_NIGHT_YES;
             c = base.createConfigurationContext(cf);
+            Themes.apply(c);   // bn_* read theme attributes (Themes): this night context needs the chosen theme's colours too, else they resolve to magenta
         }
         boolean was = running;
         if (graph != null) graph.live(false);
