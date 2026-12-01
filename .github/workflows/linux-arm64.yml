@@ -85,10 +85,10 @@ jobs:
           cp build/linux/peanuts-native AppDir/usr/bin/
           # Bundle all transitive deps of the binary (excluding glibc/libm/libpthread/libdl
           # which must come from the host to avoid ABI issues).
-          SKIP='linux-vdso|libm\.so|libc\.so|libpthread\.so|libdl\.so|ld-linux'
+          SKIP='linux-vdso|libm\.so|libc\.so|libpthread\.so|libdl\.so|ld-linux|libgcc_s\.so'
           ldd AppDir/usr/bin/peanuts-native \
             | awk '/=>/{print $3}' \
-            | grep -v "$SKIP" \
+            | grep -Ev "$SKIP" \
             | sort -u \
             | while read so; do [ -f "$so" ] && cp "$so" AppDir/usr/lib/; done
           # AppRun: forward all args to peanuts-native with libs from $APPDIR
