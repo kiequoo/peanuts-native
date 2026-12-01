@@ -5378,3 +5378,15 @@ unchanged; the fence is one `vka_fence_queued()` took, so the `tl_queued` clamp 
 | `dm/gfx/vk_android/vka_mem.c` | 3 | stage each page once into `pg[512]` with a non-zero bitmap, copy only non-zero pages back to `dst`, and log sparse give-back stats | `// PEANUTS` / `// PEANUTS begin`/`end` |
 
 Upstream candidate: yes (general `unplace()` give-back speedup for every game).
+## Touch screen states fill every entry asked for (2026-11-30)
+
+`GetTouchScreenStates` fills every entry the game asks for (at most 16) from the last 16 reads, newest first, instead of entry 0 only. Brotato read 16 entries whatever the count and spun on stale stack bytes after its logos. [Reference](../docs/reference/services.md#touch-screen-states-fill-every-entry-asked-for).
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `dm/host/hle_touch.c` | 1 | `touch_history`: the ring of the last 16 reads | `PEANUTS begin`/`end` |
+| `dm/host/hle_hid.c` | 2 | `touch_states` calls `touch_history`; the `GetTouchScreenStates` overloads call `touch_states` | `PEANUTS` |
+| `dm/host/tests/t_touch_hist.c`, `dm/host/tests/Makefile` | new, 2 | the unit test; its rule and a marked `run:` prerequisite line | `PEANUTS` |
+| `docs/reference/services.md`, `docs/agents/symptoms.md` | 1 each | the entry and its symptom line (generated) | `<!-- PEANUTS -->` |
+
+Upstream candidate: yes (a host fix true for every game).
