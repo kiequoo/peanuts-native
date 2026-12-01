@@ -95,6 +95,8 @@ jobs:
           BUNDLE="$BUNDLE|libjxl\.so\.0\.7|libjxl_threads\.so\.0\.7"
           BUNDLE="$BUNDLE|libx264\.so\.164|libx265\.so\.199"
           BUNDLE="$BUNDLE|libFLAC\.so\.12|libSvtAv1Enc\.so\.1"
+          BUNDLE="$BUNDLE|libshine\.so\.3"               # not installed on Fedora 43
+          BUNDLE="$BUNDLE|libicudata\.so\.74|libicuuc\.so\.74"  # Fedora 43 has .so.77
           ldd AppDir/usr/bin/peanuts-native \
             | awk '/=>/{print $3}' \
             | grep -E "$BUNDLE" \
