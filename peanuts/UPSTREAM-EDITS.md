@@ -5090,6 +5090,7 @@ Local wireless between devices on the same network through the co-op module upst
 | `dm/tools/tests/test_android_hud.py` | 1 | the android.jar compile of `Bridge.java` takes `dev/peanuts/local/RoomState.java` along (`Bridge.localRoomSafe` parses with it) | `PEANUTS` |
 | `docs/env_switches.tsv`, `docs/advanced_settings.tsv` | 5, 5 | the switches Peanuts Co-op reads that the tables did not list (the scan covers `dm/peanuts`): `DM_COOP_JOIN`, `DM_COOP_RELAY` and `DM_COOP_TCP` (tier `developer`, as `DM_COOP_INTERNET`), `DM_COOP_DISCOVERY` and `DM_UID` (tier `internal`, "set by Play together") | `[PEANUTS]` in the env rows and in the reason of the internal rows |
 | `docs/env_switches.tsv`, `docs/advanced_settings.tsv` | 1, 1 | `DM_COOP_MODS` (the host's `c_mods`, H2; tier `internal`, "set by Play together") | `[PEANUTS]` in the row and in the reason |
+| `docs/advanced_settings.tsv` | 2 | `DM_COOP_INTERNET` and `DM_COOP_RELAY` tier `internal` ("LAN-only build: needs COOP_INTERNET_PLAY"): Peanuts Co-op ignores both unless built with `COOP_INTERNET_PLAY` (#1221) | `[PEANUTS]` in the reason |
 | `dm/games/0100152000022000/README.md` | 1 | "Found on this game": the three entries above, with the race between two devices | `<!-- PEANUTS -->` |
 | `android/NOTICE.md` | 1 | Peanuts Co-op's licence | `<!-- PEANUTS -->` |
 

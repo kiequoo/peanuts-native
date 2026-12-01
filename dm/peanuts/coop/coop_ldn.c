@@ -191,6 +191,11 @@ coop_node *coop_env_node(const coop_hooks *hooks) {
         done = 1;
         coop_cfg c; char err[320] = "", jm[96], msg[360];
         const char *mode = getenv("DM_COOP"), *inet = getenv("DM_COOP_INTERNET"), *room = getenv("DM_COOP_ROOM"), *relay = getenv("DM_COOP_RELAY");
+#ifndef COOP_INTERNET_PLAY
+        // LAN only unless built with COOP_INTERNET_PLAY: neither the app, the environment nor a game pack turns on unencrypted internet play or the relay.
+        if (inet && *inet && strcmp(inet, "0") && hooks && hooks->log) hooks->log(hooks->user, "DM_COOP_INTERNET ignored: this build plays on the LAN only");
+        inet = NULL; relay = NULL;
+#endif
         const char *join = getenv("DM_COOP_JOIN");   // the launcher's "Join address" under its Link Play switch: auto becomes join:<it>
         int joined = join && *join && mode && !strcmp(mode, "auto") && strlen(join) < 64;
         if (joined) { snprintf(jm, sizeof jm, "join:%s", join); mode = jm; }

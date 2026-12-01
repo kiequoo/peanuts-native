@@ -40,8 +40,8 @@ Peanuts Co-op carries a game's local wireless mode between devices on the same n
   advance; `ConnectPrivate` scans and joins the network of that session and local communication id,
   and waits up to 4 seconds (nn::ldn's connect timeout) when no host answers yet. `AddAcceptFilterEntry` lists devices for
   the BlackList and WhiteList policies: a station is matched by its MAC's first 4 bytes, which name the device in every network.
-- **Protection.** Links and packets only from loopback and LAN addresses, unless internet play is on (`DM_COOP_INTERNET=1`): then every link
-  proves the room code and every frame and datagram carries a tag. Through a relay, the relay UDP extension (marked in `coop_int.h` and
+- **Protection.** Links and packets only from loopback and LAN addresses, unless internet play is on (`DM_COOP_INTERNET=1`, only in a
+  build with `COOP_INTERNET_PLAY` defined; the APK plays on the LAN only and logs that it ignores the switch): then every link proves the room code and every frame and datagram carries a tag. Through a relay, the relay UDP extension (marked in `coop_int.h` and
   `coop_mpnet.c`) sends game datagrams over UDP when the host, the visitor and the relay all support it; on the LAN it does nothing.
 
 ## The passphrase hash
@@ -64,4 +64,4 @@ are zero hashes the same either way, so other builds of the protocol agree for s
   WhiteList and BlackList, and the datagram sockets' `connect`, `getpeername`, `FIONREAD`, `FIONBIO`, `O_NONBLOCK`, `SO_RCVTIMEO`,
   `SO_RCVBUF` and `MSG_TRUNC`.
 
-`LICENSE` is in this folder.
+`LICENSE` is in this folder. The relay UDP extension parts come from Recompia (GPL-3.0); the folder ships as part of the GPL-3.0-or-later APK.
