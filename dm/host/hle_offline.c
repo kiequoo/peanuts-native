@@ -72,13 +72,13 @@ HLE_FORCE("_ZN2nn3ldn6RejectENS0_11Ipv4AddressE", "local wireless: the co-op mod
 HLE_FORCE("_ZN2nn3ldn16GetNetworkConfigEPNS0_13NetworkConfigE", "local wireless: the co-op module's, else cut", Result, h_ldn_NetCfg, void *o) { LDN_N; int64_t r_ = cn ? (int64_t)coop_ldn_network_config(cn, o) : (int64_t)(RES_FAIL); dm_coop_trace(__func__, r_); return r_; }
 
 // ---------- socket: offline. Initialization succeeds (the network library's global init depends on it), every later operation fails with errno = ENETDOWN ----------
-enum { SK_ENETDOWN = 100, SK_EAI_FAIL = 4 };   // PEANUTS(upstream-candidate): Linux's ENETDOWN, as Horizon numbers socket errors (hle_net.c SK_ENETDOWN)
+enum { SK_ENETDOWN = 100, SK_ENETDOWN_OFF = 50, SK_EAI_FAIL = 4 };   // PEANUTS(upstream-candidate): Linux's ENETDOWN, as Horizon numbers socket errors (hle_net.c SK_ENETDOWN), only with a co-op node; SK_ENETDOWN_OFF without one   // PEANUTS
 // With a co-op node GetLastErrno reads the shared socket error code. Offline keeps the
 // legacy thread-error behavior (including eventfds) exactly as before.
 static int sk_plain_fail(void) { if (dm_coop_node()) dm_sk_seterr(SK_ENETDOWN); return -1; }
 HLE_FORCE("_ZN2nn6socket10InitializeEPvmmi", "connects to the bsd socket service; offline, creates no session (cut)", Result, h_sk_Init4, void *mem, uint64_t sz, uint64_t alloc, int conc) { (void)mem; (void)sz; (void)alloc; (void)conc; return RES_OK; }
 HLE_FORCE("_ZN2nn6socket8FinalizeEv", "pairs with Initialize (cut)", Result, h_sk_Fini, void) { return RES_OK; }
-HLE_FORCE("_ZN2nn6socket12GetLastErrnoEv", "offline: ENETDOWN", int, h_sk_Errno, void) { return dm_coop_node() ? dm_sk_geterr() : SK_ENETDOWN; }
+HLE_FORCE("_ZN2nn6socket12GetLastErrnoEv", "offline: ENETDOWN", int, h_sk_Errno, void) { return dm_coop_node() ? dm_sk_geterr() : SK_ENETDOWN_OFF; }   // PEANUTS: FreeBSD's 50 without a co-op node, as before (hle_net.c SK_ENETDOWN_OFF)
 HLE_FORCE("_ZN2nn6socket6SocketEiii", "offline (cut): -1", int, h_sk_Socket3i, int a, int b, int c) { coop_node *cn = dm_coop_node(); if (cn) return dm_coop_ret(coop_vnet_socket(cn, a, b, c)); return sk_plain_fail(); }
 HLE_FORCE("_ZN2nn6socket8ShutdownEii", "offline (cut)", int, h_sk_Shutdown, int s, int h) { (void)h; if (dm_coop_vfd(s)) return 0; return sk_plain_fail(); }
 HLE_FORCE("_ZN2nn6socket4BindEiPK8sockaddrj", "offline (cut)", int, h_sk_Bind, int s, const void *a, unsigned n) { if (dm_coop_vfd(s)) return dm_coop_ret(coop_vnet_bind(dm_coop_node(), s, a, n)); return sk_plain_fail(); }

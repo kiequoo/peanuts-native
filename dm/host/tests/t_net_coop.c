@@ -56,8 +56,9 @@ int main(int argc, char **argv) {
     coop_node *n = dm_coop_node();
     if (!enabled) {
         CHECK(n == NULL, "unset/off/0/empty/invalid yields no node");
-        CHECK(h_sk_Socket(2, 2, 17) == -1 && t_skerr == SK_ENETDOWN, "C++ socket stays offline");
-        CHECK(h_nsk_Socket(2, 2, 17) == -1 && t_skerr == SK_ENETDOWN, "C socket stays offline");
+        CHECK(h_sk_Socket(2, 2, 17) == -1 && t_skerr == SK_ENETDOWN_OFF, "C++ socket stays offline (ENETDOWN 50, as before)");   // PEANUTS: SK_ENETDOWN_OFF without a node
+        CHECK(h_nsk_Socket(2, 2, 17) == -1 && t_skerr == SK_ENETDOWN_OFF, "C socket stays offline (ENETDOWN 50, as before)");   // PEANUTS: SK_ENETDOWN_OFF without a node
+        CHECK(plain_h_sk_Errno() == 50, "GetLastErrno without a node: 50, as before");   // PEANUTS: hle_offline.c SK_ENETDOWN_OFF
         int fd = h_sk_EventFd(1, 4); sk_pollfd p = {fd, SK_POLLIN, 0};
         CHECK(fd >= EFD_BASE && dm_sk_poll(&p, 1, 0) == 1 && p.revents == SK_POLLIN, "eventfd still works offline");
         h_sk_Close(fd);
