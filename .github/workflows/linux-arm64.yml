@@ -80,11 +80,14 @@ jobs:
         run: |
           mkdir -p AppDir/usr/bin AppDir/usr/lib AppDir/usr/share/applications AppDir/usr/share/icons/hicolor/256x256/apps
           cp build/linux/dmhost-linux AppDir/usr/bin/
-          # Bundle ffmpeg libs that differ in version between Ubuntu 24.04 and Fedora 43 (Armada OS)
-          for lib in libavcodec libavutil libswresample; do
-            so=$(ldconfig -p | awk -v l="$lib" '$1 ~ l".so.[0-9]" {print $NF}' | head -1)
-            [ -n "$so" ] && cp "$so" AppDir/usr/lib/
-          done
+          # Bundle all transitive deps of the binary (excluding glibc/libm/libpthread/libdl
+          # which must come from the host to avoid ABI issues).
+          SKIP='linux-vdso|libm\.so|libc\.so|libpthread\.so|libdl\.so|ld-linux'
+          ldd AppDir/usr/bin/dmhost-linux \
+            | awk '/=>/{print $3}' \
+            | grep -v "$SKIP" \
+            | sort -u \
+            | while read so; do [ -f "$so" ] && cp "$so" AppDir/usr/lib/; done
           # AppRun: forward all args to dmhost-linux with libs from $APPDIR
           cat > AppDir/AppRun <<'EOF'
           #!/bin/sh
