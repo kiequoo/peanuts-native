@@ -48,7 +48,7 @@ class Wiring(unittest.TestCase):
     def test_folder_kind(self):
         kinds = read(JAVA / 'folders/FolderKinds.java')
         self.assertRegex(kinds, r'new FolderKind\("media", "Frontend pictures", "Frontend pictures", "picture",')
-        self.assertIn('Arrays.asList(GAMES, ADDONS, BUILDS, MEDIA)', kinds)
+        self.assertIn('Arrays.asList(GAMES, ADDONS, BUILDS, MEDIA, FRONTEND)', kinds)
         self.assertIn('PeanutsPrefs.mediaDirs(c)', kinds)
         lib = read(JAVA / 'ui/LibrarySettings.java')
         # a kind's request code may be past 70: the kinds are asked before the 60 to 70 range check
@@ -68,7 +68,7 @@ class Wiring(unittest.TestCase):
         self.assertIn('"Fetch from the frontend again"', src)
         self.assertIn('"From " + cf', src)
         # the player's own picture, "From the game" and "Remove" each stop the frontend's from replacing it
-        self.assertRegex(src, r'setBanner\(a, id, in\);\s*mark\(from\(a, id, request == REQ_COVER \? "cover" : "banner"\), null\);')
+        self.assertRegex(src, r'setBanner\(a, id, in\);\s*mark\(from\(a, id, request == REQ_COVER \? "cover" : "banner"\), "own"\);')
         self.assertIn('mark(from(c, id, "cover"), "game");', src)
         self.assertIn('mark(from(a, id, "banner"), "none");', src)
 

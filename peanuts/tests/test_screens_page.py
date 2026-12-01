@@ -47,7 +47,7 @@ class Page(unittest.TestCase):
     def test_card_first_and_the_missing_rows_last(self):
         col = body(read('SettingsPage.java'), 'private static LinearLayout column(')
         self.assertIn('if (screens) PUi.add(col, ScreensCard.card(a, kind, paneDp(a) >= 520), 14);', col)
-        self.assertLess(col.index('ScreensCard.card('), col.index('for (String label : SettingsSections.groupOrder(s))'))
+        self.assertLess(col.index('ScreensCard.card('), col.index('cards(a, s, groups, col, !screens'))   # the groups after the card (cards())
         self.assertGreater(col.index('ScreensCard.missing(a, kind)'), col.index('for (Item it : loose)'))
 
     def test_second_screen_rows_only_with_a_second_screen(self):

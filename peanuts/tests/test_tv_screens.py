@@ -175,9 +175,10 @@ class CompanionsWithoutASecondScreen(unittest.TestCase):
         self.assertIn('Display d = companionDisplay(game, dm);', show[:show.index('\n    }')])
         self.assertIn('public static Display second(Activity game, DisplayManager dm) { return secondDisplay(game, dm); }', src, "the bottom screen's menu stays on the device")
 
-    def test_companion_loads_and_installs_on_every_device(self):
+    def test_companion_loads_on_every_device_and_installs_by_default_with_a_second_display(self):
         self.assertIn('return v != null ? v : PHYSICAL;', read('dev/peanuts/settings/CompanionSection.java'))
-        self.assertIn('getBoolean(key(titleId, "install_companion"), true)', read('dev/peanuts/PeanutsPrefs.java'))
+        self.assertIn('return of(c).contains(k) ? of(c).getBoolean(k, true) : Companion.hasSecondDisplay(c);', read('dev/peanuts/PeanutsPrefs.java'),
+                      'not chosen: a phone downloads no companion it did not ask for')
         self.assertNotIn('scrplay', read('dev/peanuts/settings/CompanionSection.java'))
 
     def test_page_over_the_game_keeps_the_game_running(self):
