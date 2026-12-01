@@ -102,7 +102,8 @@ public final class LaunchLift {
         paused = false;
         watch = new Watch(launcher);
         launcher.registerActivityLifecycleCallbacks(watch);
-        layer.postDelayed(() -> { if (home == launcher && !paused) done(); }, NO_PAUSE_MS);
+        StartCover lifted = layer;
+        layer.postDelayed(() -> { if (layer == lifted && !paused) done(); }, NO_PAUSE_MS);   // this lift's, not a later one's
         return true;
     }
 
