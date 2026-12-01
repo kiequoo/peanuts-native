@@ -50,3 +50,7 @@ shader_note	BALL x PIT shaders
 # ---- Input ----
 # In a dive the right stick aims (ZR shoots): the 3D pad layout. It plays with the controller, so it stays docked
 # PEANUTS: no pad_layout: Android reads none (peanuts/docs/CONTRIBUTING.md); the Mac's layout was pad_layout full
+
+# ---- Graphics ----
+# PEANUTS: Qualcomm's own driver crashes or draws this game wrong (README.md); the launcher suggests Turnip there
+recommend	driver.id=8	driver=18

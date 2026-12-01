@@ -51,3 +51,7 @@ sys_resource	0x5000000
 # Each material's shaders inline in its cooked package, the packages in the IoStore container (Vermillion-Switch.utoc), the global shaders in the pak: shader_split.py ue_legacy_jobs
 shader_groups	GlobalShaderCache=global #Engine/=engine #Vermillion/=game
 shader_note	Mario & Luigi: Brothership shaders
+
+# ---- Graphics ----
+# PEANUTS: Qualcomm's own driver crashes or draws this game wrong (README.md); the launcher suggests Turnip there
+recommend	driver.id=8	driver=18
