@@ -5520,3 +5520,14 @@ undefined, as it does `_vka_env_gen`.
 | File | Hunks | Change | Marker |
 |---|---|---|---|
 | `dm/host/Makefile` | 1 | `-Wl,-U,_pn_audio_follow` | `# PEANUTS:` |
+
+### The Mac boot step builds libdav1d (2026-11-29)
+
+`build_mac_host` built libvpx before reading `make -n`'s link line for `dmhost`, but not libdav1d, which that line also links; on a clean tree the boot
+step failed on a missing `gen/dav1d/libdav1d.a`.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `scripts/build_ipa_from_nsp.py` | 1 | `gen/dav1d/libdav1d.a` in the first `make` | `# PEANUTS(upstream-candidate):` |
+
+Upstream candidate: yes.
