@@ -1942,7 +1942,7 @@ static int bc_sync_kept_locked(const vka_img *src, vka_img *const *keep, int nke
 int vka_tex_bc_sync_any_pending(void) { return atomic_load_explicit(&g_nbc_sync, memory_order_relaxed) != 0; }
 // PEANUTS end
 static void bc_sync_queue_rect_locked(vka_img *src, const bc_rect *rc) {
-    if (!src || compressed(&src->f) || !src->mem) return;
+    if (!src || compressed(&src->f) || !src->mem || !src->refs) return;   // PEANUTS: !refs: an image dropped during the pass is not queued
     for (int i = 0; i < g_nbc_sync; i++) if (g_bc_sync[i].im == src) {
         if (!rc) { g_bc_sync[i].full = 1; return; }
         if (g_bc_sync[i].full) return;
@@ -2040,7 +2040,7 @@ void vka_tex_bc_sync_flush_reads(VkCommandBuffer cb, const int *ids, int n, vka_
 }
 void vka_tex_bc_sync_queue_rect(vka_img *im, uint32_t lv, uint32_t l0, uint32_t nl, uint32_t x, uint32_t y, uint32_t w, uint32_t h) {
     if (!im || !w || !h || !nl) return;
-    while (im->par) { lv += im->lvk; im = im->par; }
+    if (im->par) { vka_tex_bc_sync_queue_full(im); return; }   // PEANUTS: a level child (its callers give the parent's level already): the whole image, as before
     if (im->is_video || compressed(&im->f) || !im->mem) return;
     bc_rect rc = {lv, l0, nl, x, y, w, h};
     pthread_mutex_lock(&g_tmu);
@@ -3017,9 +3017,7 @@ int vka_tex_b2t_mirror(VkCommandBuffer cb, const vka_img *im, const tex_t *t, un
 static void img_written_core(vka_img *im, int color_level, int bc_mode, const bc_rect *rc, const char *file, int line) {   // PEANUTS: bc_mode 0=full, 1=rect, 2=deferred
     if (!im) return;
     if (im->par) {
-        bc_rect prc;
-        if (rc) { prc = *rc; prc.lv += im->lvk; }
-        img_written_core(im->par, color_level >= 0 ? color_level + (int)im->lvk : -1, bc_mode, rc ? &prc : NULL, file, line);
+        img_written_core(im->par, color_level >= 0 ? color_level + (int)im->lvk : -1, rc ? 0 : bc_mode, NULL, file, line);   // PEANUTS: a level child's write syncs the parent whole (its rect's level is the parent's already)
         color_level = -1;   // the Vulkan subresource belongs to the parent
     }
     if (im->is_video) return;
@@ -3151,7 +3149,7 @@ static int mirror_mip_storage(const tex_t *t, vka_img *im, unsigned lv, unsigned
         uintptr_t lo = (uintptr_t)t->mem + off;
         if (dm_guest_unmapped(lo, len)) return 0;
         // WriteTexels of a different mip/layer (often the fine one that just streamed in) need not land before this copy. A write into this level+layer makes the CPU mirror ambiguous.
-        if (im->rw_pend) for (int i = 0; i < g_nreg_writes; i++) if (g_reg_writes[i].im == im && g_reg_writes[i].level == lv && g_reg_writes[i].layer == la) return 0;
+        if (im->rw_pend) for (int i = 0; i < g_nreg_writes; i++) if (g_reg_writes[i].im == im && g_reg_writes[i].level == lv && (!sp_all || g_reg_writes[i].layer == la)) return 0;   // PEANUTS: without sparse_plain_all any pending write on the level blocks, as before
         // A buffer write that prepare has not consumed can leave the image and storage with different bytes. An earlier buffer copy must not read our destination early.
         for (int i = 0; i < g_ngw; i++) {
             const gw_t *w_ = &g_gw[i];
