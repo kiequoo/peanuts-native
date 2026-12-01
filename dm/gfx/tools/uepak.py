@@ -485,6 +485,7 @@ def read_range_bytes(b, off, n, what):
 def v1_archives(romfs, mains=()):
     """The version 1 shader code archives in the RomFS's legacy paks (uepak.LEGACY): [(file name, the archive as version 2 with every shader decoded)], one per name, a patch pak's
     (_P.pak) copy over the others'. A pak that cannot be read is left out here: ue_legacy_jobs says so in red"""
+    import zlib
     keys, got = Keys(mains), {}
     for p in sorted(paks(romfs), key=lambda p: (p.endswith('_P.pak'), p)):
         try:
@@ -494,9 +495,14 @@ def v1_archives(romfs, mains=()):
         except (OSError, ValueError, struct.error): continue
         for name in pk.files:
             if not name.endswith('.ushaderbytecode'): continue
-            b = pk.read(name)
+            try: b = pk.read(name)   # PEANUTS: one unreadable member skips that member, not the split of every Unreal game on legacy paks
+            except (OSError, ValueError, struct.error, zlib.error): continue
             if len(b) >= 4 and struct.unpack_from('<I', b)[0] == ARCHIVE_V1: got[posixpath.basename(name)] = (p, name, b)
-    return [(nm, archive_v1_decoded(b, f'{p}: {name}')) for nm, (p, name, b) in sorted(got.items())]
+    out = []
+    for nm, (p, name, b) in sorted(got.items()):   # PEANUTS: an archive that does not decode is left out with a red line, the others still count
+        try: out.append((nm, archive_v1_decoded(b, f'{p}: {name}')))
+        except (ValueError, struct.error, zlib.error) as e: print(f'[RED] {p}: {name}: version 1 archive not decoded ({e}); its shaders are left out', flush=True)
+    return out
 # PEANUTS end
 
 LZ4_RATIO = 255   # the most an LZ4 block expands: a match-length byte of 255 adds 255 output bytes for one input byte, every other part of a sequence less

@@ -41,5 +41,33 @@ class V1Archive(unittest.TestCase):
         with self.assertRaises(ValueError): uepak.archive_v1_decoded(struct.pack('<5I', 2, 0, 0, 0, 0))
 
 
+class V1ArchivesSkip(unittest.TestCase):
+    """A truncated version 1 archive or an unreadable member in a legacy pak is skipped with a red line, not raised"""
+    def test_bad_archives_are_skipped(self):
+        good = archive_v1([(b'LSLG' + b'g' * 100, 3, True)])
+        short = archive_v1([(b'LSLG' + b'x' * 200, 3, True)])[:-20]
+        class FakePak:
+            files = ['a/Good.ushaderbytecode', 'a/Short.ushaderbytecode', 'a/Unreadable.ushaderbytecode']
+            def __init__(self, p, k): pass
+            def read(self, name):
+                if 'Unreadable' in name: raise ValueError('damaged entry')
+                return good if 'Good' in name else short
+        saved = uepak.paks, uepak.pak_version, uepak.Pak, uepak.Keys, uepak.open
+        try:
+            uepak.paks = lambda romfs: ['/r/pakchunk0-Switch.pak']
+            uepak.pak_version = lambda f: 7
+            uepak.Pak = FakePak
+            uepak.Keys = lambda mains: (lambda p: None)
+            uepak.open = lambda p, m: io.BytesIO(b'')
+            out = io.StringIO(); real = sys.stdout; sys.stdout = out
+            try: got = uepak.v1_archives('/r')
+            finally: sys.stdout = real
+        finally:
+            uepak.paks, uepak.pak_version, uepak.Pak, uepak.Keys, uepak.open = saved
+        self.assertEqual([nm for nm, _ in got], ['Good.ushaderbytecode'])
+        self.assertIn('[RED]', out.getvalue())
+        self.assertIn('Short.ushaderbytecode', out.getvalue())
+
+
 if __name__ == '__main__':
     unittest.main()
