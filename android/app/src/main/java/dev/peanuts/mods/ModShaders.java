@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
 public final class ModShaders {
     private ModShaders() {}
 
-    public static final String ENV = "DM_VK_SHLIB_MODS", TOOL = "dm/peanuts/mods/mod_shaders.py", LIB = "dmsh_vk.lib", NONE = "none";
+    public static final String ENV = "DM_VK_SHLIB_MODS", TOOL = "dm/peanuts/mods/mod_shaders.py", LIB = "dmsh_vk.lib", NONE = "none", FAILED_MARK = "failed";
     /** The packer's answers (PackService MSG_MOD_SHADERS_DONE): every mod done, a tool that failed, the packer busy with a build or another tool, stopped by the player */
     public static final int DONE = 0, FAILED = 1, BUSY = -2, STOPPED = 130;
     public static final String KEY_TITLE = "title", KEY_PACK = "pack", KEY_MODS = "mods", KEY_CODE = "code", KEY_LINE = "line";
@@ -33,7 +33,7 @@ public final class ModShaders {
     /** The mods of a start (ModRuntime.forStart) whose files the tool has not looked at for this version, first mod first */
     public static List<ModStore.Mod> todo(List<ModStore.Mod> mods, String chain) {
         List<ModStore.Mod> out = new ArrayList<>();
-        for (ModStore.Mod m : mods) if (m.enabled && m.hasRomfs() && !done(m.dir, chain)) out.add(m);
+        for (ModStore.Mod m : mods) if (m.enabled && m.hasRomfs() && !done(m.dir, chain) && !new File(dir(m.dir, chain), FAILED_MARK).isFile()) out.add(m);   // a mod the tool failed on is not asked again at this version
         return out;
     }
 

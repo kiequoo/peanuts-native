@@ -964,7 +964,10 @@ public final class PackService extends Service {
                     Files.write(log.toPath(), (dev.peanuts.mods.ModShaders.MOD_LINE + mod.getName() + "\n").getBytes(StandardCharsets.UTF_8), java.nio.file.StandardOpenOption.APPEND);
                     code = engine.run(dev.peanuts.mods.ModShaders.TOOL, new String[] {new File(mod, "romfs").getPath(), lib == null ? "-" : lib.getPath(), new File(mod, "shaders").getPath()}, log.getPath());
                     Log.i(TAG, "mod shaders: " + mod + ": exit " + code);
-                    if (code != 0) break;
+                    if (code != 0) {   // the tool failed on this mod: marked, so each start does not translate it again (a reinstall or a new shader version tries anew)
+                        if (code != PackEngine.INTERRUPTED) try { File shaders = dev.peanuts.mods.ModShaders.dir(mod, dev.nxnative.android.BuildConfig.NX_DMSH_VK_CHAIN); shaders.mkdirs(); new File(shaders, dev.peanuts.mods.ModShaders.FAILED_MARK).createNewFile(); } catch (java.io.IOException ignored) { }
+                        break;
+                    }
                     ok++;
                 }
                 line = code == 0 ? ok + " mod" + (ok == 1 ? "" : "s") + " done" : code == PackEngine.INTERRUPTED ? "stopped" : "the tool ended with code " + code;
