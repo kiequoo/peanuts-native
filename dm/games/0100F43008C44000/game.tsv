@@ -50,6 +50,9 @@ recommend	gpu.device=0x43050a01,driver.id=8,driver.version=0x802a4035	driver=18
 # The five-period table is copied to private writable storage. Its four fallback periods stay stock.
 # The code cave copies the host-maintained period at d0x30 (step_ticks_u32) into entry 0 and selects index 0.
 present_interval	display
+# PEANUTS: the "Experimental" badge and note on the frame rate cap stay: the period now follows the cap (#1247), but frame-counted movement (ladders, dodge, dash) is
+# reported wrong above 30 (GitHub issues #373, #588, #632, #634). With fps_limit set, this row only adds the badge and note (Prefs.presentOnly). The default stays 30.
+fps_limit_present	1
 fps_limit	30
 fps_limit_max	120
 fps_memory	b1f12fd919eae86ab8a978317677e64b	step_ticks_u32	%0x30	1	1000000000:1
