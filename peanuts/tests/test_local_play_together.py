@@ -79,6 +79,12 @@ class Wiring(unittest.TestCase):
         # whoever asks while the main is read is told too: a page that laid again meanwhile gets its tile (seen on the AYN Thor)
         self.assertIn('if (waiting != null) { waiting.add(known); return null; }', s)
         self.assertIn('for (Runnable r : READING.remove(key)) r.run();', s)
+        # one reader thread for every main image, not a thread each (#1225): a library of games read at once held one image's tables per thread
+        body = s[s.index('public static Boolean offered(String titleId, String packDir, Runnable known) {'):]
+        body = body[:body.index('\n    }\n')]
+        self.assertIn('READ.execute(() -> {', body)
+        self.assertNotIn('new Thread(', body)
+        self.assertIn('ExecutorService READ = java.util.concurrent.Executors.newSingleThreadExecutor(', s)
         self.assertNotIn('LdnGames.offered(', (PAGE.parent / 'CardRooms.java').read_text(encoding='utf-8'))
 
     def test_sheet_entry_stays(self):

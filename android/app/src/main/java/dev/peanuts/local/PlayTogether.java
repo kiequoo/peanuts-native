@@ -45,6 +45,8 @@ public final class PlayTogether {
     private static final Handler UI = new Handler(Looper.getMainLooper());
     private static final Map<String, Boolean> OFFERED = new HashMap<>();   // main image (path, size, time) to whether it imports nn::ldn
     private static final Map<String, java.util.List<Runnable>> READING = new HashMap<>();   // main image being read to whoever asked meanwhile
+    // one reader for every main image (LdnGames.importsLdn can hold tens of MB of dynamic tables): a library of games reads one image at a time, not one thread each
+    private static final java.util.concurrent.ExecutorService READ = java.util.concurrent.Executors.newSingleThreadExecutor(r -> new Thread(r, "pn-ldn"));
 
     /**
      * Whether the game gets Play together (its pack's main imports nn::ldn and LdnGames does not leave it out): for the game page's Peanuts Local tile and
@@ -61,12 +63,12 @@ public final class PlayTogether {
         if (waiting != null) { waiting.add(known); return null; }
         READING.put(key, waiting = new java.util.ArrayList<>());
         waiting.add(known);
-        new Thread(() -> {
+        READ.execute(() -> {
             boolean ldn;
             try { ldn = LdnGames.offered(titleId, new File(packDir)); } catch (java.io.IOException e) { ldn = false; android.util.Log.w(LocalStart.TAG, "nn::ldn imports: " + e); }
             boolean v = ldn;
             UI.post(() -> { OFFERED.put(key, v); for (Runnable r : READING.remove(key)) r.run(); });
-        }, "pn-ldn").start();
+        });
         return null;
     }
 
