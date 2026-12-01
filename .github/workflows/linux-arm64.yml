@@ -70,12 +70,12 @@ jobs:
 
       - name: Download linuxdeploy (arm64)
         run: |
-          curl -fsSL -o linuxdeploy \
+          curl -fsSL -o linuxdeploy-aarch64.AppImage \
             https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-aarch64.AppImage
-          chmod +x linuxdeploy
+          chmod +x linuxdeploy-aarch64.AppImage
           # Extract rather than run as AppImage (no FUSE in CI)
-          ./linuxdeploy --appimage-extract
-          echo "$PWD/squashfs-root/usr/bin" >> "$GITHUB_PATH"
+          ./linuxdeploy-aarch64.AppImage --appimage-extract
+          ln -s "$PWD/squashfs-root/AppRun" /usr/local/bin/linuxdeploy-aarch64
 
       - name: Package AppImage
         run: |
