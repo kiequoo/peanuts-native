@@ -187,6 +187,7 @@ static const int g_devinfo2[] = {
 // The NVN API version the game's own driver would report follows its SDK: games check it and create no device on a mismatch. SDK 10 and older are API 53 (Super Mario 3D World 10.4,
 // Age of Calamity 9.6, Link's Awakening 8, Odyssey 7.3, Three Houses 6.5); SDK 11 and later take 55.15
 __attribute__((weak)) int dm_sdk_major(void) { return 0; }   // loader.c; graphics unit tests have no loader
+__attribute__((weak)) int dm_ue_malloc_ue4_20(void) { return 0; }   // PEANUTS: hle_uemalloc.c; graphics unit tests have no host allocator
 __attribute__((weak)) int dm_sdk_ounce(void) { return 0; }
 __attribute__((weak)) int dm_sdk_nvn2_item(unsigned item, int *out) { (void)item; (void)out; return 0; }
 __attribute__((weak)) int dm_glslc_gpu_code(int *major, int *minor) { *major = *minor = 0; return 0; }   // hle_glslc.c: the game's own GLSLC's GPU code version
@@ -1401,7 +1402,7 @@ static void cmd_new_segment(cmd_t *o, uint8_t *mem, size_t n) {
 #define HOSTSEG_SMALL (4u << 10)
 #define HOSTSEG_CAP (1u << 30)
 uint64_t dm_nvn_frame_count(void);
-typedef struct { uint8_t *mem; size_t n; uint64_t frame; int busy; uintptr_t org_lo, org_hi; } hostseg_t;   // org: the guest range of the recording it hangs off (0 = unknown, never reclaimed)
+typedef struct { uint8_t *mem; size_t n; uint64_t frame; int busy; uintptr_t org_lo, org_hi; } hostseg_t;   // org: the guest range of the recording it hangs off (0 = unknown, never reclaimed; PEANUTS: except UE 4.20's age reuse in hostseg_take)
 static hostseg_t *g_hostseg; static int g_nhostseg, g_caphostseg; static uint64_t g_hostseg_bytes;
 static pthread_mutex_t g_hostseg_mu = PTHREAD_MUTEX_INITIALIZER;
 static size_t hostseg_size(const cmd_t *o, int empty_pool, size_t want) {
@@ -1422,7 +1423,7 @@ static uint8_t *hostseg_take(const cmd_t *o, size_t n) {
     // command buffer a frame and each starts with no command memory: one 256 KB segment each, never handed back by a guest range, reaching the 1 GB cap at ~4,000 frames.
     // Reusing the oldest such segment once it is 8 frames old is safe: the replay runs at most 1 frame behind (the segment's commands are consumed). A segment with a guest
     // origin stays governed by hostseg_release (SMBW's CALLed handles keep their range alive).
-    if (!m) for (int i = 0; i < g_nhostseg && !m; i++)
+    if (!m && dm_ue_malloc_ue4_20()) for (int i = 0; i < g_nhostseg && !m; i++)   // PEANUTS: UE 4.20 only; other games keep the rule above (origin 0 is never reclaimed)
         if (g_hostseg[i].busy && g_hostseg[i].n == n && !g_hostseg[i].org_lo && !g_hostseg[i].org_hi && g_hostseg[i].frame + 8 < f) {
             g_hostseg[i] = (hostseg_t){ g_hostseg[i].mem, n, f, 1, lo, hi }; m = g_hostseg[i].mem;
         }

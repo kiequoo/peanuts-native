@@ -160,7 +160,9 @@ void dm_ue_heap_why(uint64_t a, uint64_t n, char *buf, size_t len) {
 }
 
 // The host's vtable over the guest's (the trivial slots stay the guest's), and the zone behind it
+static int g_layout = -1;   // PEANUTS: the slot layout fill() installed (-1: none)
 static void fill(const uint8_t *vtable, int L, const char *what) {
+    g_layout = L;
     ue4_page_allocations = L == UE4_27 || L == UE4_20;   // PEANUTS: #236 (BORDERLANDS 3 measures the same virtual-page allocator with its own vtable)
     memcpy(g_vt, vtable, sizeof g_vt[0] * k_lay[L].nslot);
     bool s32 = k_lay[L].size32;
@@ -197,3 +199,6 @@ void dm_ue_malloc_install(void) {
         }
     }
 }
+
+// PEANUTS: whether the host allocator runs with the UE 4.20 layout (BORDERLANDS 3); set by host_preload before any guest code (hle_nvn.c hostseg_take)
+int dm_ue_malloc_ue4_20(void) { return g_layout == UE4_20; }
