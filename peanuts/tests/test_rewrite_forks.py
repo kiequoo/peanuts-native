@@ -259,10 +259,11 @@ class Wiring(unittest.TestCase):
         # the equivalent (scripts/pack_android.py EQUIV: a pack whose key was made with it counts as up to date) is the file in_forks was added to, and
         # nothing else: only then does a rewrite with it come out the same. main's PR #164 changed the rewriter under this branch (2026-11-20), and the file
         # kept here was still the one before #164: every pack rewritten before #164 would have counted as up to date, where main rewrites them. On dev 0.1.7
-        # #177 changed it again (its second pass, 2590f2d2), and 0.1.7 with #290's allocator cuts: the file kept was main's at 54b9ce16, and on dev 0.1.8 #481 changed the rewriter again (its worker processes on Windows) and keeps main's file as its own equivalent, so the one kept here is 0.1.8's at e13378e6.
+        # #177 changed it again (its second pass, 2590f2d2), and 0.1.7 with #290's allocator cuts: the file kept was main's at 54b9ce16, and on dev 0.1.8 #481 changed the rewriter again (its worker processes on Windows) and keeps main's file as its own equivalent, so the one kept here was 0.1.8's at e13378e6.
         # A later rewriter change of the same output (a rewrite census) keeps the file before it as its own equivalent (CHAIN, oldest first): e13378e6's
-        # file is then the first of them without in_forks, and each of them has the current file's in_forks spans, byte for byte
-        name = 'patch_nso.py.e13378e630c8'   # dev 0.1.8's file (e13378e6, #481); 0.1.7's, patch_nso.py.54b9ce16465e, is #481's equivalent and stays
+        # file is then the first of them without in_forks, and each of them has the current file's in_forks spans, byte for byte. On this
+        # branch 906d33ad added --target linux and the one kept here is now 906d33ad's; it follows every rewriter change on the branch this lands on
+        name = 'patch_nso.py.906d33ad54579735a115d0e71704bfef669feeff'   # this branch's file at 906d33ad (--target linux); 0.1.8's, patch_nso.py.e13378e630c8, stays
         last = 'patch_nso.py.d98ba837b4c1'   # the file with the forks before dev 0.1.10's speed round (d98ba837)
         equiv = REPO / 'dm/tools/rewriter_equiv' / name
         self.assertTrue(equiv.is_file())
@@ -279,8 +280,8 @@ class Wiring(unittest.TestCase):
 
     # the files before each later rewriter change of the same output, oldest first: #654 (scheduled offset jump tables through x18), #863 (the table base
     # between the check and the load in check_before_copy), #120's Round 65 (the spin wait search and the x18 scan decode each word once), Round 68 (the spin wait search
-    # in C through rwspin_native), #1310 (a br x18 table bounded by the same check on every path into it)
-    CHAIN = ('d98ba837b4c1', 'aa0f78aee5ab', '8e3599f57768', '5b7e6a2af704', '92ddfa4de33d')
+    # in C through rwspin_native), #1310 (a br x18 table bounded by the same check on every path into it); 906d33ad5457 is this branch's rewriter at 906d33ad (--target linux)
+    CHAIN = ('906d33ad5457', 'd98ba837b4c1', 'aa0f78aee5ab', '8e3599f57768', '5b7e6a2af704', '92ddfa4de33d')
 
     def test_the_pack_script_runs_it_in_the_worker(self):
         pack = (REPO / 'scripts/pack_android.py').read_text(encoding='utf-8')
