@@ -90,7 +90,7 @@ NXHOST_VK_SELFTEST=600 ./build/linux/selftest_launcher
 
 | Combo | Action |
 |---|---|
-| L3 + R3 | Toggle docked / handheld mode (1080p ↔ 720p). A toast notification confirms the new mode. |
+| L3 + R3 | Toggle docked / handheld mode. A toast notification confirms the new mode. |
 | Select + Start | Quit (EmuDeck standard) |
 
 ## Running a game
