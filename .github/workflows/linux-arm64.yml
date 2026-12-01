@@ -68,13 +68,16 @@ jobs:
       - name: Build dmhost-linux
         run: cmake --build build/linux --target dmhost-linux
 
-      - name: Download appimagetool (arm64)
+      - name: Download appimagetool and runtime (arm64)
         run: |
           curl -fsSL -o appimagetool \
             https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-aarch64.AppImage
           chmod +x appimagetool
           ./appimagetool --appimage-extract
           ln -s "$PWD/squashfs-root/AppRun" /usr/local/bin/appimagetool
+          curl -fsSL -o runtime-aarch64 \
+            https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-aarch64
+          chmod +x runtime-aarch64
 
       - name: Package AppImage
         run: |
@@ -107,7 +110,7 @@ jobs:
           # Placeholder 1×1 PNG icon
           printf '\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x02\x00\x00\x00\x90wS\xde\x00\x00\x00\x0cIDATx\x9cc\xf8\x0f\x00\x00\x01\x01\x00\x05\x18\xd8N\x00\x00\x00\x00IEND\xaeB`\x82' \
             > AppDir/dmhost-linux.png
-          ARCH=aarch64 appimagetool AppDir dmhost-linux-arm64.AppImage
+          ARCH=aarch64 appimagetool --runtime-file runtime-aarch64 AppDir dmhost-linux-arm64.AppImage
 
       - name: Upload AppImage
         uses: actions/upload-artifact@v4
