@@ -5274,6 +5274,7 @@ Jupiter's PICROSS game on Unity 2019.4 IL2CPP and NVN. The profile was first mad
 ## PICROSS S5: provisional profile for 1.3.2 (2026-11-28)
 ## PICROSS S8: provisional profile for 1.0.0 (2026-11-28)
 ## PICROSS S4: provisional profile for 1.4.2 (2026-11-28)
+## PICROSS S6: provisional profile for 1.3.0 (2026-11-28)
 
 Jupiter's PICROSS game on Unity 2019.4 IL2CPP and NVN. The profile was first made with nx2android's experimental port, its shader tables written again by this tree's `shader_split.py`, and the game run on an AYN Thor MAX through its first two puzzles with the `pdm` hook for the play statistics without a user.
 
@@ -5287,4 +5288,6 @@ Jupiter's PICROSS game on Unity 2019.4 IL2CPP and NVN. The profile was first mad
 | `dm/games/0100BA0003EEA000/shader_map.tsv`, `shader_map.tsv.conflicts.tsv`, `shader_facts.tsv`, `shader_pairs.tsv`, `pso_pairs.tsv`, `pso_manifest.tsv`, `bf_want.tsv`, `shader_files.tsv` | new | the generated tables | allow-listed in `peanuts/upstream-unmarked.txt` |
 | `dm/games/0100C250115DC000/game.tsv`, `README.md` | new | the profile and its note | `PEANUTS` in the first lines |
 | `dm/games/0100C250115DC000/shader_map.tsv`, `shader_map.tsv.conflicts.tsv`, `shader_facts.tsv`, `shader_pairs.tsv`, `pso_pairs.tsv`, `pso_manifest.tsv`, `bf_want.tsv`, `shader_files.tsv` | new | the generated tables | allow-listed in `peanuts/upstream-unmarked.txt` |
+| `dm/games/010025901432A000/game.tsv`, `README.md` | new | the profile and its note | `PEANUTS` in the first lines |
+| `dm/games/010025901432A000/shader_map.tsv`, `shader_map.tsv.conflicts.tsv`, `shader_facts.tsv`, `shader_pairs.tsv`, `pso_pairs.tsv`, `pso_manifest.tsv`, `bf_want.tsv`, `shader_files.tsv` | new | the generated tables | allow-listed in `peanuts/upstream-unmarked.txt` |
 | `dm/games/README.md` | 1 | the table row | `<!-- PEANUTS: ... -->` in the row's last cell |

@@ -191,6 +191,7 @@ One row per profile; the notes are each profile's `README.md`.
 <<<<<<< HEAD
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
 | [PICROSS S2](0100C9600A88E000/README.md) | `0100C9600A88E000` | 1.5.3 | 13.3.2 | Unity 2019.4.35f1 IL2CPP | NVN <!-- PEANUTS: Peanuts-only profile, provisional --> |
 =======
 | [PICROSS S5](0100AC30133EC000/README.md) | `0100AC30133EC000` | 1.3.2 | 13.3.2 | Unity 2019.4.35f1 IL2CPP | NVN <!-- PEANUTS: Peanuts-only profile, provisional --> |
@@ -204,6 +205,9 @@ One row per profile; the notes are each profile's `README.md`.
 =======
 | [PICROSS S4](0100C250115DC000/README.md) | `0100C250115DC000` | 1.4.2 | 13.3.2 | Unity 2019.4.35f1 IL2CPP | NVN <!-- PEANUTS: Peanuts-only profile, provisional --> |
 >>>>>>> 4d0d47a70 (PICROSS S4: provisional profile for 1.4.2)
+=======
+| [PICROSS S6](010025901432A000/README.md) | `010025901432A000` | 1.3.0 | 13.3.2 | Unity 2019.4.35f1 IL2CPP | NVN <!-- PEANUTS: Peanuts-only profile, provisional --> |
+>>>>>>> 3226deb12 (PICROSS S6: provisional profile for 1.3.0)
 | [Pikmin 4](0100B7C00933A000/README.md) | `0100B7C00933A000` | 1.1.1 | 10.4.8 | Unreal Engine 4.26.2 | NVN |
 | [Pokémon Brilliant Diamond](0100000011D90000/README.md) | `0100000011D90000` | 1.3.0 | 11.4.3 | Unity 2019.4.27f1 IL2CPP | NVN |
 | [Pokémon Legends: Arceus](01001F5010DFA000/README.md) | `01001F5010DFA000` | 1.1.1 | 11.4.0 | Game Freak's engine (between Sword's and Trinity) | NVN |
