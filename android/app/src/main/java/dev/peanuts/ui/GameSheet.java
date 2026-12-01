@@ -208,7 +208,7 @@ public final class GameSheet {
         if (q != null) {
             String place = BuildPipeline.queueNow() == null ? "" : BuildPipeline.queueNow().placeText(q);
             p.line = "Keeps its place" + (place.isEmpty() ? "" : ", " + place) + ", with the files chosen here";
-        } else p.line = toQueue ? queueLine() : differs(a, title) ? "Imports the game files again first" : estimate().words();
+        } else p.line = toQueue ? queueLine() : differs(a, title) ? "Imports the game files again first" : isDirectBuild() ? "Reads your NSP/XCI files directly, no .nup copy" : estimate().words();
         return p;
     }
 
@@ -216,6 +216,7 @@ public final class GameSheet {
     private String blocked() {
         if (title.base == null) return "No base game found";
         if (probing != null) return "Reading the update you picked";
+        if (!directMissing().isEmpty()) return "Put the missing NSP/XCI file back first";
         if (fileGone()) return "Pick the file again first";
         if (title.home == null) return "Add a game folder first in Settings › Library";
         if (chosenVersionState() == LibraryScanner.VersionState.UNSUPPORTED) return "Untested game version";
@@ -223,7 +224,76 @@ public final class GameSheet {
     }
 
     private boolean fileGone() {
-        return title.base != null && !title.base.file.exists() || chosenUpdate != null && !chosenUpdate.file.exists();
+        return title.base != null && !title.base.file.exists() || chosenUpdate != null && !chosenUpdate.file.exists() || !directMissing().isEmpty();
+    }
+
+    // ---- Direct NSP/XCI (Settings › Library › Space › Load NSP / XCI directly; dev.peanuts.build.NspDirect, BuildService.stepImport) ----
+
+    private List<File> directFor;      // the files canDirect last read (it reads their headers), and what it said: once per set of files a page
+    private boolean directCan;
+
+    /** A direct game's original NSP/XCI files that are no longer where they were (empty for any other base) */
+    private List<File> directMissing() {
+        LibraryScanner.Source b = title == null ? null : title.base;
+        return b != null && b.isDirect() && b.file.exists() ? dev.peanuts.build.NspDirect.missingFiles(b.file) : java.util.Collections.<File>emptyList();
+    }
+
+    /** A direct game's folder as it was written (nsp-direct.tsv), null when it cannot be read */
+    private dev.peanuts.build.NspDirect.Manifest directManifest() {
+        try { return dev.peanuts.build.NspDirect.read(title.base.file); } catch (java.io.IOException e) { return null; }
+    }
+
+    /** The files a build of the choices as they are now reads, as BuildService.stepImport puts them together (a direct game: its folder's files where none is chosen) */
+    private List<File> buildFiles(State s) {
+        java.util.LinkedHashSet<File> in = new java.util.LinkedHashSet<>();
+        if (title.base != null && title.base.isDirect()) {
+            dev.peanuts.build.NspDirect.Manifest m = directManifest();
+            if (m == null) return new ArrayList<>();
+            in.add(m.base);
+            if (s.update != null) in.add(s.update);
+            else if (m.update != null && m.update.isFile()) in.add(m.update);
+            if (!s.dlcs.isEmpty()) { for (File d : s.dlcs) if (d.isFile()) in.add(d); }
+            else for (dev.peanuts.build.NspDirect.Aoc x : m.aoc.values()) if (x.file.isFile()) in.add(x.file);
+        } else if (s.base != null) {
+            in.add(s.base);
+            if (s.update != null) in.add(s.update);
+            in.addAll(s.dlcs);
+        }
+        return new ArrayList<>(in);
+    }
+
+    /**
+     * Whether direct NSP/XCI (the newest update and every DLC in its files) gives what is chosen here, as FileChoice.asAll says in the build: none of its
+     * files holds an update newer than the one chosen (any, when none is chosen) or DLC left out. Else the build imports a .nup that honours the choice
+     */
+    private boolean directChoiceOk() {
+        State s = state();
+        if (s.take.all()) return true;
+        List<File> in = buildFiles(s);
+        long cap = s.take.update == FileChoice.ANY ? Long.MAX_VALUE : s.take.update;
+        for (LibraryScanner.Source u : title.updates) if (u.needsImport() && in.contains(u.file) && u.version > cap) return false;
+        for (LibraryScanner.Source d : title.dlcs) if (d.needsImport() && in.contains(d.file) && !s.take.dlc(d.titleId)) return false;
+        if (title.base != null && title.base.isDirect()) {
+            dev.peanuts.build.NspDirect.Manifest m = directManifest();
+            if (m == null) return false;
+            if (s.update == null && s.take.update == FileChoice.NONE && m.update != null && in.contains(m.update)) return false;
+            for (dev.peanuts.build.NspDirect.Aoc x : m.aoc.values()) if (in.contains(x.file) && !s.take.dlc(x.titleId)) return false;
+        }
+        return true;
+    }
+
+    /** Whether Build reads this game's NSP/XCI files directly (the setting on, uncompressed files, a choice direct gives) instead of importing a .nup */
+    private boolean isDirectBuild() {
+        if (title == null || !PeanutsPrefs.directNsp(a) || title.base == null || !title.base.needsImport() || !directChoiceOk()) return false;
+        List<File> in = buildFiles(state());
+        if (!in.equals(directFor)) { directFor = in; directCan = dev.peanuts.build.NspDirect.canDirect(in); }
+        return directCan;
+    }
+
+    /** The original base file's name of a direct game (its folder's name when nsp-direct.tsv cannot be read) */
+    private String directBaseName(LibraryScanner.Source b) {
+        dev.peanuts.build.NspDirect.Manifest m = directManifest();
+        return m != null && m.base != null ? m.base.getName() : b.file.getName();
     }
 
     /** "Builds 3rd, after Super Mario Odyssey and Tomodachi Life" */
@@ -565,8 +635,11 @@ public final class GameSheet {
         TextView built = PUi.small(a, "");
         built.setVisibility(View.GONE);
         PUi.add(c, built, 4);
-        PUi.add(c, PUi.small(a, "Makes again what no longer fits this app version, and updates the dual-screen companion. It keeps the game's .nup and is quick "
-                + "when little changed."), 4);
+        boolean direct = title.base != null && title.base.isDirect();
+        PUi.add(c, PUi.small(a, "Makes again what no longer fits this app version, and updates the dual-screen companion. "
+                + (direct ? "It reads your original NSP/XCI files directly, no .nup copy, and is quick when little changed."
+                + (directChoiceOk() ? "" : " The update or DLC chosen here needs a .nup: Rebuild makes one from your files first and removes the direct folder.")
+                : "It keeps the game's .nup and is quick when little changed.")), 4);
         Button b = PUi.button(a, BuildPipeline.queueing() ? "Add to queue" : "Rebuild", PUi.Kind.TONAL, Haptics.on(Haptics.Word.TICK, v -> startBuild()));
         b.setEnabled(blocked() == null && PeanutsPrefs.hasKeys(a) && PeanutsPrefs.hasFonts(a));
         PUi.add(c, b, 12, PUi.wrap());
@@ -610,18 +683,25 @@ public final class GameSheet {
         Object[] upMark = chosenUpdate != null && mark != null && probing == null ? new Object[] {mark, markColor} : null;
         // Base
         LibraryScanner.Source b = title.base;
-        boolean baseGone = b != null && !b.file.exists();
-        String baseValue = b == null ? "None found" : b.isDump() ? "Dump folder" : b.isNup() ? ".nup" : versionText(b.version);
-        String kind = b == null ? "" : b.isDump() ? "Used as it is" : b.isNup() ? "Made from your game files before" : (dev.peanuts.build.Compressed.kind(b.file).isEmpty()
-                ? "NSP or XCI" : dev.peanuts.build.Compressed.kind(b.file)) + ", imported first";
-        String baseLine = b == null ? "" : baseGone ? "No longer where it was found" : kind;
+        List<File> directMissing = directMissing();
+        boolean baseGone = b != null && (!b.file.exists() || !directMissing.isEmpty());
+        boolean directNew = isDirectBuild();
+        String baseName = b == null ? null : b.isDirect() ? directBaseName(b) : b.file.getName();
+        String baseValue = b == null ? "None found" : b.isDirect() ? "Direct NSP/XCI" : b.isDump() ? "Dump folder" : b.isNup() ? ".nup" : versionText(b.version);
+        String kind = b == null ? "" : b.isDirect() ? "Reads your original NSP/XCI files" : b.isDump() ? "Used as it is" : b.isNup() ? "Made from your game files before"
+                : directNew ? "NSP or XCI, read directly" : (dev.peanuts.build.Compressed.kind(b.file).isEmpty() ? "NSP or XCI" : dev.peanuts.build.Compressed.kind(b.file)) + ", imported first";
+        String baseLine = b == null ? "" : baseGone ? (directMissing.isEmpty() ? "No longer where it was found" : dev.peanuts.build.NspDirect.missingSummary(directMissing) + " missing") : kind;
         View base = fileCard(wide, "game", b != null && (b.isDump() || b.isNup()) && b.version > 0 ? "Base " + versionText(b.version) : "Base", wide ? baseValue : (b == null ? "None found" : baseLine),
-                wide ? baseLine : null, baseGone ? R.color.bn_danger : 0, b == null ? null : b.file.getName(), baseMark, null);
+                wide ? baseLine : null, baseGone ? R.color.bn_danger : 0, baseName, baseMark, null);
         place(row, list, base, 0);
         explain(base, () -> show(start("base", "game", "Base", b == null ? "No base game found. Only an update or DLC is in the folder."
+                : !directMissing.isEmpty() ? dev.peanuts.build.NspDirect.missingSummary(directMissing) + " is no longer where the app found it. "
+                        + "Put the missing original NSP/XCI file back before playing or rebuilding."
                 : baseGone ? b.file.getName() + " is no longer where the app found it. Rescan, or pick the game folder again in Settings › Library."
-                : (b.isDump() ? "A dump folder: the build uses it as it is." : b.isNup() ? "A .nup made from your game files: Build and Rebuild use it as it is. Import again makes it anew."
-                : "An NSP or XCI: the build imports it into one .nup file first.") , b == null ? null : b.file.getName()), keys(new String[] {"B", "Back"})));
+                : (b.isDirect() ? "Direct NSP/XCI: the game reads your original NSP/XCI files, with no .nup copy. Keep them where they are."
+                : b.isDump() ? "A dump folder: the build uses it as it is." : b.isNup() ? "A .nup made from your game files: Build and Rebuild use it as it is. Import again makes it anew."
+                : directNew ? "An NSP or XCI: the build reads it directly, with no .nup copy (Settings › Library › Load NSP / XCI directly). Keep the original files where they are."
+                : "An NSP or XCI: the build imports it into one .nup file first.") , baseName), keys(new String[] {"B", "Back"})));
         // Update
         boolean updateGone = chosenUpdate != null && !chosenUpdate.file.exists();
         LibraryScanner.Source newest = title.updates.isEmpty() ? null : title.updates.get(0);
@@ -978,9 +1058,10 @@ public final class GameSheet {
      * the need against what is free there as a bar under the words. A dump folder or .nup not yet measured says "Checking space…" and is measured on a thread
      */
     private void space(PUi.Setting row) {
-        boolean needsImport = title.base != null && title.base.needsImport();
+        boolean rawImport = title.base != null && title.base.needsImport();
+        boolean needsImport = rawImport && !isDirectBuild();   // direct NSP/XCI: no .nup copy, the pack is made from the files as they are
         long importBytes = 0, unpackBytes = 0;
-        if (needsImport) {
+        if (rawImport) {
             List<LibraryScanner.Source> in = new ArrayList<>();
             in.add(title.base);
             if (chosenUpdate != null && chosenUpdate.needsImport()) in.add(chosenUpdate);
@@ -989,8 +1070,12 @@ public final class GameSheet {
             for (LibraryScanner.Source s : in) { importBytes += s.importBytes(); unpackBytes += s.unpack; }
             for (File f : extraDlc) importBytes += f.length();
         }
-        Long cachedBasis = needsImport || title.base == null ? null : ON_DISK_CACHE.get(titleId);
-        if (!needsImport && title.base != null && cachedBasis == null) {
+        Long cachedBasis = rawImport || title.base == null ? null : ON_DISK_CACHE.get(titleId);
+        if (!rawImport && title.base != null && title.base.isDirect() && cachedBasis == null) {   // a direct game: the size of the files its folder names
+            dev.peanuts.build.NspDirect.Manifest m = directManifest();
+            if (m != null) { cachedBasis = m.referencedBytes(); ON_DISK_CACHE.put(titleId, cachedBasis); }
+        }
+        if (!rawImport && title.base != null && cachedBasis == null) {
             row.value("Checking space…");
             if (!computingSpace) {
                 computingSpace = true;
@@ -1003,18 +1088,20 @@ public final class GameSheet {
             }
             return;
         }
-        long packBasis = needsImport ? importBytes : (cachedBasis != null ? cachedBasis : 0L);
+        long packBasis = rawImport ? importBytes : (cachedBasis != null ? cachedBasis : 0L);
+        long copyBytes = needsImport ? importBytes + unpackBytes : 0L;
+        String unpack = needsImport ? SpaceEstimate.unpackSentence(unpackBytes) : "";
         // a build folder (Settings › Library › Build folder), when set, is where this title's .nup and pack both go instead: its volume, not the game folder's
         String root = PeanutsPrefs.chosenBuildDir(a, titleId);
         File buildGameDir = root == null ? PeanutsPrefs.buildGameDir(a, titleId) : PeanutsPrefs.buildGameDir(root, titleId);
         File importDest = buildGameDir != null ? buildGameDir : PeanutsPrefs.homeFor(a, title.base == null ? null : title.base.file);
         File packVolume = buildGameDir != null ? new File(buildGameDir, "pack") : a.getExternalFilesDir(null);
-        String warn = SpaceEstimate.warning(importBytes + unpackBytes, packBasis, needsImport, importDest, packVolume);
-        long need = SpaceEstimate.totalNeeded(importBytes + unpackBytes, packBasis, needsImport);
+        String warn = SpaceEstimate.warning(copyBytes, packBasis, needsImport, importDest, packVolume);
+        long need = SpaceEstimate.totalNeeded(copyBytes, packBasis, needsImport);
         long free = SpaceEstimate.freeBytes(packVolume);
         boolean known = free > 0 && free != Long.MAX_VALUE;   // (MAX_VALUE: the volume is not known)
         String words = "Needs about " + SpaceEstimate.words(need) + (known ? ". " + SpaceEstimate.words(free) + " are free there." : ", a rough estimate.");
-        row.value(warn != null ? warn + SpaceEstimate.unpackSentence(unpackBytes) + " Build still works, but it may run out of space part way." : words + SpaceEstimate.unpackSentence(unpackBytes));
+        row.value(warn != null ? warn + unpack + " Build still works, but it may run out of space part way." : words + unpack);
         if (warn != null) row.value.setTextColor(PUi.col(a, R.color.bn_danger));
         if (known) {
             ProgressBar bar = Strip.card(a);
@@ -1097,9 +1184,11 @@ public final class GameSheet {
         Primary p = primary();
         if (p == null || title == null) return;
         BottomScreen.Explain e = start("primary", "build", p.label, p.enabled ? (p.label.equals("Build") || p.label.equals("Add to queue")
-                ? "Makes one .nup file from these files, then the game. It goes on in the background and with the screens off." : p.line) : p.line, null);
+                ? (isDirectBuild() ? "Reads your NSP/XCI files directly (no .nup copy), then builds the game. Keep the original files where they are. "
+                        + "It goes on in the background and with the screens off."
+                        : "Makes one .nup file from these files, then the game. It goes on in the background and with the screens off.") : p.line) : p.line, null);
         e.rows = new ArrayList<>();
-        if (title.base != null) e.rows.add(new CharSequence[] {"Base", title.base.isDump() ? "Dump folder" : title.base.isNup() ? ".nup" : versionText(title.base.version)});
+        if (title.base != null) e.rows.add(new CharSequence[] {"Base", title.base.isDirect() ? "Direct NSP/XCI" : title.base.isDump() ? "Dump folder" : title.base.isNup() ? ".nup" : versionText(title.base.version)});
         if (chosenUpdate != null) e.rows.add(new CharSequence[] {"Update", versionWords(chosenUpdate.version)});
         int dlcs = dlcIn();
         if (dlcs > 0) e.rows.add(new CharSequence[] {"DLC", dlcs == 1 ? "1" : String.valueOf(dlcs)});
