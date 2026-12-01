@@ -77,7 +77,14 @@ public final class ModStore {
          *  files (Cobalt's plugins: engage/mods/&lt;mod&gt;/&lt;name&gt;.nro) and in romfs/skyline/plugins (Skyline's), in name order */
         public List<File> nros() {
             List<File> out = new ArrayList<>();
-            addNros(sdcard(), out);
+            File[] top = sdcard().listFiles();   // switch/ beside the game's folders holds homebrew apps, not the game's plugins
+            if (top != null) {
+                java.util.Arrays.sort(top);
+                for (File k : top) {
+                    if (k.isDirectory()) { if (!k.getName().equalsIgnoreCase("switch")) addNros(k, out); }
+                    else if (k.getName().toLowerCase(Locale.ROOT).endsWith(".nro")) out.add(k);
+                }
+            }
             addNros(new File(new File(romfs(), "skyline"), "plugins"), out);
             return out;
         }
