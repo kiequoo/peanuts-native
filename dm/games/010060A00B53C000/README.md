@@ -39,6 +39,8 @@ Neither run has a `[RED]` line besides the Mac-only counters that are not on And
 
 **Fast Prepare.** [`shader_files.tsv`](shader_files.tsv) names the 15 of 35 RomFS files that hold shaders. On a Mac, a full split of 1.1.3167 (with `DM_SPLIT_FILES`) took 2.8 s and a targeted one (`DM_SPLIT_TARGETED=1`) 2.6 s; both found the same 764 shaders and wrote the same `shader_map.tsv`, `shader_facts.tsv`, `shader_pairs.tsv` and `pso_pairs.tsv`, byte for byte, and they are the profile's.
 
+On the release list from 0.1.10 (`peanuts/release-titles.txt`, so in the default APK), with no readiness row. <!-- PEANUTS: on the 0.1.10 release list -->
+
 ## Open
 
 - **Android, not checked.** Game speed (the game shows no timer and the host has no speed line for it); the game without `mem_used`; levels past the first bruiser level; local co-op with more than one controller; Turnip or Qualcomm's driver on any other device; phones with less than 11.0 GiB `totalMem`; a run killed by Android and resumed; the touchscreen and remapped controls; the other languages.

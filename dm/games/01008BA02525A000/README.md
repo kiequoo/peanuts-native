@@ -27,6 +27,8 @@ Playable at a 30 fps cap set by hand (`DM_FPS_TARGET=30`; the profile sets no ca
 
 - `v720896` (`1.0.19657`): `main=ddf60d47bee8a51be9cf615b658196c3`
 
+On the release list from 0.1.10 (`peanuts/release-titles.txt`, so in the default APK), with no readiness row. <!-- PEANUTS: on the 0.1.10 release list -->
+
 ## Open
 
 - Qualcomm stock system driver (`E031.45.02.26`) crashes in `libllvm-qgl` at `+0x463ed4`; Qualcomm `886.6` (`E031.52.01.00`) boots and runs at `~29 fps` but leaks CPU memory maps until OOM (use Turnip).

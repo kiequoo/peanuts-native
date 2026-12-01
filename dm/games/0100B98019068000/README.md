@@ -44,6 +44,8 @@ The only `[RED]` line in each run is `vk: DrawTexture (op 51) is not on Vulkan y
 
 - **`mem_used` for a game that sizes its heap from the used memory** (the crash above): the NSP script writes it after the rewrite on the Mac; on Android only, it has to be set by hand from `profile_guess.py` `mem_used`.
 
+On the release list from 0.1.10 (`peanuts/release-titles.txt`, so in the default APK), with no readiness row. <!-- PEANUTS: on the 0.1.10 release list -->
+
 ## Open
 
 - **Android, not checked.** Game speed (the game shows no timer and the host has no speed line for it); what the one skipped `DrawTexture` draws (it is not drawn on Vulkan; nothing was seen missing); Turnip or Qualcomm's driver on any other device; phones with less than 11.0 GiB `totalMem`; a run killed by Android and resumed; the touchscreen and remapped controls; the other languages.

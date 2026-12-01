@@ -329,6 +329,17 @@ EXPECTED = {
     '0100713016CCC000': ('AI: THE SOMNIUM FILES - nirvanA Initiative', 'limit', '-', 'own,60', 'own,60', 'own,60', '-', '-'),
     '01006C300E9F0000': ('DRAGON QUEST XI S', 'limit', '-', 'own,60,45,40,30,20', 'own,90,60,45,40,30,20', 'own,120,90,60,45,40,30,20', '-', 'high'),
     '0100535012974000': ('Hades', 'limit', '-', 'own,60,45,40,30,20', 'own,90,60,45,40,30,20', 'own,120,90,60,45,40,30,20', '-', 'high'),
+    # PEANUTS: ten games on the 0.1.10 release list (2026-12-01)
+    '010012101468C000': ('Metroid Prime Remastered', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
+    '0100189018E56000': ('GrimGrimoire OnceMore', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
+    '010060A00B53C000': ('Broforce', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
+    '01006D0017F7A000': ('Mario & Luigi: Brothership', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
+    '010086A022444000': ('BALL x PIT', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
+    '01008BA02525A000': ('Dispatch', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
+    '01009D901BC56000': ('Donkey Kong Country Returns HD', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
+    '0100B8A026F14000': ('FINAL FANTASY RESONANCE (Asian release)', 'limit', '-', 'own,60,45,40,30,20', 'own,90,60,45,40,30,20', 'own,120,90,60,45,40,30,20', '-', 'high'),
+    '0100B98019068000': ('Pepper Grinder', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
+    '0100CAC01C2E4000': ("Mighty Morphin Power Rangers: Rita's Rewind", 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
 }
 
 if __name__ == '__main__':

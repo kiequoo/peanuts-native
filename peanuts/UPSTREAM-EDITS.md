@@ -5215,3 +5215,17 @@ Adds PAK version 6 compact 18-byte entry parsing (no SHA-1, fixed 64 KiB Oodle b
 | `dm/tools/tests/test_uepak_v7.py` | 1 | `test_pak_v6_compact_entries` | `PEANUTS` |
 
 Upstream candidate: yes (general UE 4.20 / PAK v6 shader split support).
+
+### 0.1.10 release list: ten more games (2026-12-01)
+
+The owner put ten more games on the release list (2026-12-01): Metroid Prime Remastered (#924, raptaml), GrimGrimoire OnceMore (#1155, ydorb-design),
+Broforce (#1242, rossmessing), Mario & Luigi: Brothership (#755, aaron4567891-prog), BALL x PIT (#1178, rossmessing), Dispatch (#1220, delusional-png),
+Donkey Kong Country Returns HD (#999, aaron4567891-prog), FINAL FANTASY RESONANCE (Asian release) (#1117, joonhyuk), Pepper Grinder (#1154, rossmessing) and
+Mighty Morphin Power Rangers: Rita's Rewind (#1209, Filip722). All of them play on Turnip; nine have no frame rate rows and offer the default caps. ANIMAL WELL
+stays off (a `.nup` with an empty RomFS cannot start). No readiness rows are added.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `android/app/gradle.properties` | 1 | `nxGames` = the release titles (136) | `# PEANUTS:` comment line above the row |
+| `dm/tools/tests/test_android_frame_rate_games.py` | 1 | the ten games' pinned caps, from their `game.tsv` frame rows | `# PEANUTS:` comment line above the rows |
+| `dm/games/<title ID>/README.md` (ten) | 1 each | on the release list | `<!-- PEANUTS: ... -->` |

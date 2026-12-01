@@ -127,7 +127,17 @@
     "010021C000B6A000",
     "0100713016CCC000",
     "01006C300E9F0000",
-    "0100535012974000"
+    "0100535012974000",
+    "010012101468C000",
+    "0100189018E56000",
+    "010060A00B53C000",
+    "01006D0017F7A000",
+    "010086A022444000",
+    "01008BA02525A000",
+    "01009D901BC56000",
+    "0100B8A026F14000",
+    "0100B98019068000",
+    "0100CAC01C2E4000"
   ],
   "games": [
     {
@@ -228,6 +238,32 @@
       "contributors": [],
       "profile": "dm/games/01007300020FA000/game.tsv",
       "note": "dm/games/01007300020FA000/README.md"
+    },
+    {
+      "title_id": "010086A022444000",
+      "name": "BALL x PIT",
+      "profile_name": "BALL x PIT",
+      "builds": [
+        {
+          "version": "v524288",
+          "number": 524288,
+          "display": "1.308"
+        },
+        {
+          "version": "v393216",
+          "number": 393216,
+          "display": "1.293"
+        }
+      ],
+      "readme_update": "1.293, 1.308",
+      "package": "v524288",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [
+        "rossmessing"
+      ],
+      "profile": "dm/games/010086A022444000/game.tsv",
+      "note": "dm/games/010086A022444000/README.md"
     },
     {
       "title_id": "0100ACD0163D0000",
@@ -354,6 +390,27 @@
       ],
       "profile": "dm/games/01008C2019598000/game.tsv",
       "note": "dm/games/01008C2019598000/README.md"
+    },
+    {
+      "title_id": "010060A00B53C000",
+      "name": "Broforce",
+      "profile_name": "Broforce",
+      "builds": [
+        {
+          "version": "v327680",
+          "number": 327680,
+          "display": "1.1.3167"
+        }
+      ],
+      "readme_update": "1.1.3167",
+      "package": "v327680",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [
+        "rossmessing"
+      ],
+      "profile": "dm/games/010060A00B53C000/game.tsv",
+      "note": "dm/games/010060A00B53C000/README.md"
     },
     {
       "title_id": "01009BF0072D4000",
@@ -632,6 +689,48 @@
       ],
       "profile": "dm/games/010062E01FE0C000/game.tsv",
       "note": "dm/games/010062E01FE0C000/README.md"
+    },
+    {
+      "title_id": "01008BA02525A000",
+      "name": "Dispatch",
+      "profile_name": "Dispatch",
+      "builds": [
+        {
+          "version": "v720896",
+          "number": 720896,
+          "display": "1.0.19657"
+        }
+      ],
+      "readme_update": "1.0.19657",
+      "package": "v720896",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [
+        "delusional-png"
+      ],
+      "profile": "dm/games/01008BA02525A000/game.tsv",
+      "note": "dm/games/01008BA02525A000/README.md"
+    },
+    {
+      "title_id": "01009D901BC56000",
+      "name": "Donkey Kong Country Returns HD",
+      "profile_name": "Donkey Kong Country Returns HD",
+      "builds": [
+        {
+          "version": "v65536",
+          "number": 65536,
+          "display": "1.1.0"
+        }
+      ],
+      "readme_update": "1.1.0",
+      "package": "v65536",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [
+        "aaron4567891-prog"
+      ],
+      "profile": "dm/games/01009D901BC56000/game.tsv",
+      "note": "dm/games/01009D901BC56000/README.md"
     },
     {
       "title_id": "01006AE02236C000",
@@ -932,6 +1031,27 @@
       "note": "dm/games/0100606026F12000/README.md"
     },
     {
+      "title_id": "0100B8A026F14000",
+      "name": "FINAL FANTASY RESONANCE (Asian release)",
+      "profile_name": "FINAL FANTASY RESONANCE (Asian release)",
+      "builds": [
+        {
+          "version": "v65536",
+          "number": 65536,
+          "display": "1.0.1"
+        }
+      ],
+      "readme_update": "1.0.1",
+      "package": "v65536",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [
+        "joonhyuk"
+      ],
+      "profile": "dm/games/0100B8A026F14000/game.tsv",
+      "note": "dm/games/0100B8A026F14000/README.md"
+    },
+    {
       "title_id": "0100EB100AB42000",
       "name": "FINAL FANTASY XII THE ZODIAC AGE",
       "profile_name": "FINAL FANTASY XII THE ZODIAC AGE",
@@ -989,6 +1109,27 @@
       "contributors": [],
       "profile": "dm/games/010055D009F78000/game.tsv",
       "note": "dm/games/010055D009F78000/README.md"
+    },
+    {
+      "title_id": "0100189018E56000",
+      "name": "GrimGrimoire OnceMore",
+      "profile_name": "GrimGrimoire OnceMore",
+      "builds": [
+        {
+          "version": "v0",
+          "number": 0,
+          "display": "1.0.0"
+        }
+      ],
+      "readme_update": "1.0.0",
+      "package": "v0",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [
+        "ydorb-design"
+      ],
+      "profile": "dm/games/0100189018E56000/game.tsv",
+      "note": "dm/games/0100189018E56000/README.md"
     },
     {
       "title_id": "0100535012974000",
@@ -1237,6 +1378,27 @@
       "note": "dm/games/0100DCA0064A6000/README.md"
     },
     {
+      "title_id": "01006D0017F7A000",
+      "name": "Mario & Luigi: Brothership",
+      "profile_name": "Mario & Luigi: Brothership",
+      "builds": [
+        {
+          "version": "v65536",
+          "number": 65536,
+          "display": "1.0.1"
+        }
+      ],
+      "readme_update": "1.0.1",
+      "package": "v65536",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [
+        "aaron4567891-prog"
+      ],
+      "profile": "dm/games/01006D0017F7A000/game.tsv",
+      "note": "dm/games/01006D0017F7A000/README.md"
+    },
+    {
       "title_id": "0100152000022000",
       "name": "Mario Kart 8 Deluxe",
       "profile_name": "Mario Kart 8 Deluxe",
@@ -1339,6 +1501,48 @@
       "contributors": [],
       "profile": "dm/games/010093801237C000/game.tsv",
       "note": "dm/games/010093801237C000/README.md"
+    },
+    {
+      "title_id": "010012101468C000",
+      "name": "Metroid Prime Remastered",
+      "profile_name": "Metroid Prime Remastered",
+      "builds": [
+        {
+          "version": "v0",
+          "number": 0,
+          "display": "1.0.0"
+        }
+      ],
+      "readme_update": "1.0.0",
+      "package": "v0",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [
+        "raptaml"
+      ],
+      "profile": "dm/games/010012101468C000/game.tsv",
+      "note": "dm/games/010012101468C000/README.md"
+    },
+    {
+      "title_id": "0100CAC01C2E4000",
+      "name": "Mighty Morphin Power Rangers: Rita's Rewind",
+      "profile_name": "Mighty Morphin Power Rangers: Rita's Rewind",
+      "builds": [
+        {
+          "version": "v458752",
+          "number": 458752,
+          "display": "1.0.7"
+        }
+      ],
+      "readme_update": "1.0.7",
+      "package": "v458752",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [
+        "Filip722"
+      ],
+      "profile": "dm/games/0100CAC01C2E4000/game.tsv",
+      "note": "dm/games/0100CAC01C2E4000/README.md"
     },
     {
       "title_id": "0100DCD01F306000",
@@ -1664,6 +1868,27 @@
       "contributors": [],
       "profile": "dm/games/01008DD013200000/game.tsv",
       "note": "dm/games/01008DD013200000/README.md"
+    },
+    {
+      "title_id": "0100B98019068000",
+      "name": "Pepper Grinder",
+      "profile_name": "Pepper Grinder",
+      "builds": [
+        {
+          "version": "v262144",
+          "number": 262144,
+          "display": "1.0.4"
+        }
+      ],
+      "readme_update": "1.0.4",
+      "package": "v262144",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [
+        "rossmessing"
+      ],
+      "profile": "dm/games/0100B98019068000/game.tsv",
+      "note": "dm/games/0100B98019068000/README.md"
     },
     {
       "title_id": "01005CA01580E000",

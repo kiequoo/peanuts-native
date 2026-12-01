@@ -66,6 +66,8 @@ Input was the Odin 2's built-in controls with the default mapping; the touchscre
 - The spin-wait search's store rule takes more loops here: `main` 87 → 94, and the movie library's thread loop in `subsdk0` is wider: [development.md, Power](../../../docs/development.md#power).
 
 <!-- PEANUTS begin: Android -->
+On the release list from 0.1.10 (`peanuts/release-titles.txt`, so in the default APK), with no readiness row. <!-- PEANUTS: on the 0.1.10 release list -->
+
 ## Open
 
 - **Qualcomm's driver 512.676 on the Odin 2 draws a grid of black or stale blocks** (Tested on Android). Push descriptors off and deferred uniform updates off do not fix it; the cause is not found. Turnip is not affected. Newer Qualcomm drivers (512.800 and later) were not tried.

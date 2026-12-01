@@ -28,7 +28,7 @@ too.
 
 <!-- PEANUTS begin: the Supported games table, written by peanuts/scripts/games_catalog.py from peanuts/games.tsv, peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->
 
-Peanuts Native 0.1.9 includes 87 games, and 39 more are coming in 0.1.10 (marked in the table). The Companion column shows whether a game appears in the Eden Duo Companions catalog, and the Contributor column the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
+Peanuts Native 0.1.9 includes 87 games, and 49 more are coming in 0.1.10 (marked in the table). The Companion column shows whether a game appears in the Eden Duo Companions catalog, and the Contributor column the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
 
 | Game | Title ID | Game update | Companion | Contributor |
 |---|---|---|---|---|
@@ -158,6 +158,16 @@ Peanuts Native 0.1.9 includes 87 games, and 39 more are coming in 0.1.10 (marked
 | AI: THE SOMNIUM FILES - nirvanA Initiative (coming in 0.1.10) | `0100713016CCC000` | 1.0.2 | No |  |
 | DRAGON QUEST XI S (coming in 0.1.10) | `01006C300E9F0000` | 1.0.4 | No |  |
 | Hades (coming in 0.1.10) | `0100535012974000` | 1.0.38233 | No |  |
+| Metroid Prime Remastered (coming in 0.1.10) | `010012101468C000` | 1.0.0 | No | ⭐<br><a href="https://github.com/raptaml"><img src="https://img.shields.io/badge/raptaml-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="raptaml"></a> |
+| GrimGrimoire OnceMore (coming in 0.1.10) | `0100189018E56000` | 1.0.0 | No | ⭐<br><a href="https://github.com/ydorb-design"><img src="https://img.shields.io/badge/ydorb--design-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="ydorb-design"></a> |
+| Broforce (coming in 0.1.10) | `010060A00B53C000` | 1.1.3167 | No | ⭐<br><a href="https://github.com/rossmessing"><img src="https://img.shields.io/badge/rossmessing-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="rossmessing"></a> |
+| Mario & Luigi: Brothership (coming in 0.1.10) | `01006D0017F7A000` | 1.0.1 | No | ⭐<br><a href="https://github.com/aaron4567891-prog"><img src="https://img.shields.io/badge/aaron4567891--prog-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="aaron4567891-prog"></a> |
+| BALL x PIT (coming in 0.1.10) | `010086A022444000` | 1.293, 1.308 | No | ⭐<br><a href="https://github.com/rossmessing"><img src="https://img.shields.io/badge/rossmessing-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="rossmessing"></a> |
+| Dispatch (coming in 0.1.10) | `01008BA02525A000` | 1.0.19657 | No | ⭐<br><a href="https://github.com/delusional-png"><img src="https://img.shields.io/badge/delusional--png-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="delusional-png"></a> |
+| Donkey Kong Country Returns HD (coming in 0.1.10) | `01009D901BC56000` | 1.1.0 | No | ⭐<br><a href="https://github.com/aaron4567891-prog"><img src="https://img.shields.io/badge/aaron4567891--prog-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="aaron4567891-prog"></a> |
+| FINAL FANTASY RESONANCE (Asian release) (coming in 0.1.10) | `0100B8A026F14000` | 1.0.1 | No | ⭐<br><a href="https://github.com/joonhyuk"><img src="https://img.shields.io/badge/joonhyuk-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="joonhyuk"></a> |
+| Pepper Grinder (coming in 0.1.10) | `0100B98019068000` | 1.0.4 | No | ⭐<br><a href="https://github.com/rossmessing"><img src="https://img.shields.io/badge/rossmessing-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="rossmessing"></a> |
+| Mighty Morphin Power Rangers: Rita's Rewind (coming in 0.1.10) | `0100CAC01C2E4000` | 1.0.7 | No | ⭐<br><a href="https://github.com/Filip722"><img src="https://img.shields.io/badge/Filip722-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Filip722"></a> |
 
 <!-- PEANUTS end: the Supported games table -->
 
