@@ -143,7 +143,7 @@ public final class ModImporter {
             Files.deleteIfExists(new File(dest, ModStore.INSTALLING).toPath());   // complete: the manifest below makes it a mod
             ModStore.save(m);
             return Result.ok(name, m.kind);
-        } catch (IOException | RuntimeException e) {
+        } catch (IOException | RuntimeException | OutOfMemoryError e) {   // a damaged archive in a port (Sarc, Msbt, Bntx) ends the install, not the app
             // RuntimeException too: a file name the file system does not take (InvalidPathException) or a walk that fails (UncheckedIOException) ended the
             // import's thread without a result, and the section showed "Installing a mod" until the app was closed. What was copied goes: a failed copy
             // (the storage is full, most often) left GBs in a folder without a manifest, which no list shows and no delete reaches

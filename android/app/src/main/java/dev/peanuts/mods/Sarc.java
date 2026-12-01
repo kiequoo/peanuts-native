@@ -95,6 +95,7 @@ public final class Sarc {
     public static byte[] yaz0(byte[] b) throws IOException {
         if (b.length < 16 || b[0] != 'Y' || b[1] != 'a' || b[2] != 'z' || b[3] != '0') return b;
         int size = ((b[4] & 0xff) << 24) | ((b[5] & 0xff) << 16) | ((b[6] & 0xff) << 8) | (b[7] & 0xff);
+        if (size < 0 || size > (256 << 20)) throw new IOException("Yaz0: a stream of " + size + " bytes");   // a damaged header must not size the buffer
         byte[] out = new byte[size];
         int s = 16, d = 0;
         try {
