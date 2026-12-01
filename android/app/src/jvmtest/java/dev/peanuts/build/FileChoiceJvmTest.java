@@ -48,6 +48,8 @@ public final class FileChoiceJvmTest {
         two.add(part(Reimport.UPDATE, "0100152000022800", 65536));
         check(new FileChoice(65536, Collections.<String>emptyList()).holds(game(65536), two) && !new FileChoice(65536, Collections.<String>emptyList()).holds(game(131072), two), "the older of two updates");
         check(FileChoice.ALL.holds(two, game(131072)), "an older update beside the newest one is no difference: the game starts the newest");
+        check(FileChoice.ALL.holds(game(131072, D1, D2), game(0, D1, D2)), "the update file gone since: the .nup stays, never the base");
+        check(FileChoice.ALL.holds(game(131072), game(65536)), "only an older update file left: the .nup's newer one stays");
         check(none.holds(game(131072), Collections.<Reimport.Part>emptyList()) && none.holds(Collections.<Reimport.Part>emptyList(), files), "files or a .nup that cannot be read: as it was");
 
         // one file that holds the game, its update and its DLC is one input

@@ -57,6 +57,8 @@ public final class FileChoice {
         for (Reimport.Part p : files) if (p.kind == Reimport.UPDATE && update(p.version)) want = Math.max(want, p.version);
         for (String id : dlc) if (!dlc(id)) return false;
         for (Reimport.Part p : files) if (p.kind == Reimport.DLC && !p.titleId.isEmpty() && dlc(p.titleId) && !dlc.contains(p.titleId)) return false;
-        return in == want;
+        // nothing picked (ANY): a .nup with a newer update than the files give stays (its file moved or deleted since), never a downgrade the
+        // player did not choose; only a newer update in the files imports again. A picked version or No update must match
+        return update == ANY ? want <= in : in == want;
     }
 }
