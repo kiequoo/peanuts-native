@@ -298,6 +298,8 @@ The games tested for 0.1.1 were Link's Awakening, Echoes of Wisdom, Fire Emblem:
 
 0.1.10 also adds Metroid Prime Remastered, GrimGrimoire OnceMore, Broforce, Mario & Luigi: Brothership, BALL x PIT, Dispatch, Donkey Kong Country Returns HD, FINAL FANTASY RESONANCE (Asian release), Pepper Grinder and Mighty Morphin Power Rangers: Rita's Rewind. Contributors played each on an Adreno phone with a Turnip driver. Use Turnip for Metroid Prime Remastered, Mario & Luigi: Brothership, BALL x PIT and Dispatch: Qualcomm's own driver crashes or draws them wrong.
 
+0.1.10 also adds Paper Mario: The Thousand-Year Door, TRIANGLE STRATEGY, DEAD OR ALIVE Xtreme 3 Scarlet, K-Pop Rising - Dream to Shine and six PICROSS games (S2, S5, S8, S, S4 and S6). Contributors played each on an Adreno phone, the PICROSS games for only a few puzzles and on Qualcomm's own driver alone. Use Turnip for TRIANGLE STRATEGY and K-Pop Rising: Qualcomm's own driver draws them wrong.
+
 The 0.1.5 verification build was checked on an AYN Thor with Turnip v26.2.0 R5. Demon Slayer 2 reached the playable rooftop fight against Daki at about 30 fps. Tears of the Kingdom reached the opening cave and responded to movement. Kirby and the Forgotten Land prepared all 418 pipeline keys on its first launch, then reused the cache on relaunch. The other six additions have earlier, game-specific device checks.
 
 Settings › **About** › **Games** lists the games of the app you have installed, each with the version it builds.

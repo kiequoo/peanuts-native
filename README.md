@@ -32,7 +32,7 @@ too.
 
 <!-- PEANUTS begin: the Supported games table, written by peanuts/scripts/games_catalog.py from peanuts/games.tsv, peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->
 
-Peanuts Native 0.1.9 includes 87 games, and 49 more are coming in 0.1.10 (marked in the table). The Companion column shows whether a game appears in the Eden Duo Companions catalog, and the Contributor column the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
+Peanuts Native 0.1.9 includes 87 games, and 59 more are coming in 0.1.10 (marked in the table). The Companion column shows whether a game appears in the Eden Duo Companions catalog, and the Contributor column the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
 
 | Game | Title ID | Game update | Companion | Contributor |
 |---|---|---|---|---|
@@ -172,6 +172,16 @@ Peanuts Native 0.1.9 includes 87 games, and 49 more are coming in 0.1.10 (marked
 | FINAL FANTASY RESONANCE (Asian release) (coming in 0.1.10) | `0100B8A026F14000` | 1.0.1 | No | ⭐<br><a href="https://github.com/joonhyuk"><img src="https://img.shields.io/badge/joonhyuk-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="joonhyuk"></a> |
 | Pepper Grinder (coming in 0.1.10) | `0100B98019068000` | 1.0.4 | No | ⭐<br><a href="https://github.com/rossmessing"><img src="https://img.shields.io/badge/rossmessing-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="rossmessing"></a> |
 | Mighty Morphin Power Rangers: Rita's Rewind (coming in 0.1.10) | `0100CAC01C2E4000` | 1.0.7 | No | ⭐<br><a href="https://github.com/Filip722"><img src="https://img.shields.io/badge/Filip722-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Filip722"></a> |
+| Paper Mario: The Thousand-Year Door (coming in 0.1.10) | `0100ECD018EBE000` | 1.0.1 | No | ⭐<br><a href="https://github.com/Filip722"><img src="https://img.shields.io/badge/Filip722-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Filip722"></a> |
+| TRIANGLE STRATEGY (coming in 0.1.10) | `0100CC80140F8000` | 1.1.1 | No | ⭐<br><a href="https://github.com/zelkibuilds"><img src="https://img.shields.io/badge/zelkibuilds-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="zelkibuilds"></a> |
+| DEAD OR ALIVE Xtreme 3 Scarlet (coming in 0.1.10) | `01009CC00C97C000` | 1.0.6 | No | ⭐<br><a href="https://github.com/marojiro"><img src="https://img.shields.io/badge/marojiro-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="marojiro"></a> |
+| K-Pop Rising - Dream to Shine (coming in 0.1.10) | `0100C9302832C000` | 1.0.6962 | No | ⭐<br><a href="https://github.com/Filip722"><img src="https://img.shields.io/badge/Filip722-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Filip722"></a> |
+| PICROSS S2 (coming in 0.1.10) | `0100C9600A88E000` | 1.5.3 | No | ⭐<br><a href="https://github.com/zeedif"><img src="https://img.shields.io/badge/zeedif-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="zeedif"></a> |
+| PICROSS S5 (coming in 0.1.10) | `0100AC30133EC000` | 1.3.2 | No | ⭐<br><a href="https://github.com/zeedif"><img src="https://img.shields.io/badge/zeedif-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="zeedif"></a> |
+| PICROSS S8 (coming in 0.1.10) | `01002CE017D26000` | 1.0.0 | No | ⭐<br><a href="https://github.com/zeedif"><img src="https://img.shields.io/badge/zeedif-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="zeedif"></a> |
+| PICROSS S (coming in 0.1.10) | `0100BA0003EEA000` | 1.6.2 | No | ⭐<br><a href="https://github.com/zeedif"><img src="https://img.shields.io/badge/zeedif-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="zeedif"></a> |
+| PICROSS S4 (coming in 0.1.10) | `0100C250115DC000` | 1.4.2 | No | ⭐<br><a href="https://github.com/zeedif"><img src="https://img.shields.io/badge/zeedif-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="zeedif"></a> |
+| PICROSS S6 (coming in 0.1.10) | `010025901432A000` | 1.3.0 | No | ⭐<br><a href="https://github.com/zeedif"><img src="https://img.shields.io/badge/zeedif-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="zeedif"></a> |
 
 <!-- PEANUTS end: the Supported games table -->
 

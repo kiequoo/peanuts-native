@@ -51,6 +51,8 @@ General changes first needed here; each applies to every game:
 - **The engine region's size set again after its store** (`dm/tools/ue_region.py`, `patch_nso.py`): [Unreal's engine address region and its options](../../../docs/reference/memory.md#unreals-engine-address-region-and-its-options).
 - **Movies into BGRA8 client textures** (`hle_movie.c`, `md_out_tex`): [A BGRA8 client texture gets its movie with red and blue swapped](../../../docs/reference/movies.md#a-bgra8-client-texture-gets-its-movie-with-red-and-blue-swapped). The title's great hall had blue torches and a blue floor circle before it, warm ones after.
 
+On the release list from 0.1.10 (`peanuts/release-titles.txt`, so in the default APK), with no readiness row. <!-- PEANUTS: on the 0.1.10 release list -->
+
 ## Android
 
 PEANUTS: this profile is Banana Native's. Android adds three `game.tsv` keys (`fps_modes 20,30,60`, `push_desc_qcom_old off`, and `recommend any pso_async=off`, all below) and `shader_files.tsv`; no shader table or code changed. Packed on macOS from update 1.1.1 (v262144) over the base game. The PC builder refuses the game (its map has `/ue_shaders/` rows and it is not in `PC_DECODE`), but its two shader code archives are LZ4 only (1,540 + 24,964 entries, no Oodle): `uepak.py job` and `finish` decode them in under a second, and with `DM_UE_SHADERS` set to that folder the full split (32 s, every RomFS file including the 6.3 GB pak) and the targeted split (4 s) both give the profile's `shader_map.tsv`, `shader_facts.tsv`, `shader_pairs.tsv` and `pso_pairs.tsv` byte for byte (25,887 shaders). `shader_files.tsv` holds no RomFS file: every shader comes from the decoded archives. The pack has no `[RED]` line and every SPIR-V module passes `spirv-val`.

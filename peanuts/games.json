@@ -137,7 +137,17 @@
     "01009D901BC56000",
     "0100B8A026F14000",
     "0100B98019068000",
-    "0100CAC01C2E4000"
+    "0100CAC01C2E4000",
+    "0100ECD018EBE000",
+    "0100CC80140F8000",
+    "01009CC00C97C000",
+    "0100C9302832C000",
+    "0100C9600A88E000",
+    "0100AC30133EC000",
+    "01002CE017D26000",
+    "0100BA0003EEA000",
+    "0100C250115DC000",
+    "010025901432A000"
   ],
   "games": [
     {
@@ -630,6 +640,27 @@
       ],
       "profile": "dm/games/0100646009FBE000/game.tsv",
       "note": "dm/games/0100646009FBE000/README.md"
+    },
+    {
+      "title_id": "01009CC00C97C000",
+      "name": "DEAD OR ALIVE Xtreme 3 Scarlet",
+      "profile_name": "DEAD OR ALIVE Xtreme 3 Scarlet",
+      "builds": [
+        {
+          "version": "v393216",
+          "number": 393216,
+          "display": "1.0.6"
+        }
+      ],
+      "readme_update": "1.0.6",
+      "package": "v393216",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [
+        "marojiro"
+      ],
+      "profile": "dm/games/01009CC00C97C000/game.tsv",
+      "note": "dm/games/01009CC00C97C000/README.md"
     },
     {
       "title_id": "0100AD80208A8000",
@@ -1231,6 +1262,27 @@
       "contributors": [],
       "profile": "dm/games/01002B00111A2000/game.tsv",
       "note": "dm/games/01002B00111A2000/README.md"
+    },
+    {
+      "title_id": "0100C9302832C000",
+      "name": "K-Pop Rising - Dream to Shine",
+      "profile_name": "K-Pop Rising - Dream to Shine",
+      "builds": [
+        {
+          "version": "v65536",
+          "number": 65536,
+          "display": "1.0.6962"
+        }
+      ],
+      "readme_update": "1.0.6962",
+      "package": "v65536",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [
+        "Filip722"
+      ],
+      "profile": "dm/games/0100C9302832C000/game.tsv",
+      "note": "dm/games/0100C9302832C000/README.md"
     },
     {
       "title_id": "01004D300C5AE000",
@@ -1870,6 +1922,27 @@
       "note": "dm/games/01008DD013200000/README.md"
     },
     {
+      "title_id": "0100ECD018EBE000",
+      "name": "Paper Mario: The Thousand-Year Door",
+      "profile_name": "Paper Mario: The Thousand-Year Door",
+      "builds": [
+        {
+          "version": "v65536",
+          "number": 65536,
+          "display": "1.0.1"
+        }
+      ],
+      "readme_update": "1.0.1",
+      "package": "v65536",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [
+        "Filip722"
+      ],
+      "profile": "dm/games/0100ECD018EBE000/game.tsv",
+      "note": "dm/games/0100ECD018EBE000/README.md"
+    },
+    {
       "title_id": "0100B98019068000",
       "name": "Pepper Grinder",
       "profile_name": "Pepper Grinder",
@@ -1908,6 +1981,132 @@
       "contributors": [],
       "profile": "dm/games/01005CA01580E000/game.tsv",
       "note": "dm/games/01005CA01580E000/README.md"
+    },
+    {
+      "title_id": "0100BA0003EEA000",
+      "name": "PICROSS S",
+      "profile_name": "Picross S",
+      "builds": [
+        {
+          "version": "v589824",
+          "number": 589824,
+          "display": "1.6.2"
+        }
+      ],
+      "readme_update": "1.6.2",
+      "package": "v589824",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [
+        "zeedif"
+      ],
+      "profile": "dm/games/0100BA0003EEA000/game.tsv",
+      "note": "dm/games/0100BA0003EEA000/README.md"
+    },
+    {
+      "title_id": "0100C9600A88E000",
+      "name": "PICROSS S2",
+      "profile_name": "Picross S2",
+      "builds": [
+        {
+          "version": "v524288",
+          "number": 524288,
+          "display": "1.5.3"
+        }
+      ],
+      "readme_update": "1.5.3",
+      "package": "v524288",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [
+        "zeedif"
+      ],
+      "profile": "dm/games/0100C9600A88E000/game.tsv",
+      "note": "dm/games/0100C9600A88E000/README.md"
+    },
+    {
+      "title_id": "0100C250115DC000",
+      "name": "PICROSS S4",
+      "profile_name": "Picross S4",
+      "builds": [
+        {
+          "version": "v655360",
+          "number": 655360,
+          "display": "1.4.2"
+        }
+      ],
+      "readme_update": "1.4.2",
+      "package": "v655360",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [
+        "zeedif"
+      ],
+      "profile": "dm/games/0100C250115DC000/game.tsv",
+      "note": "dm/games/0100C250115DC000/README.md"
+    },
+    {
+      "title_id": "0100AC30133EC000",
+      "name": "PICROSS S5",
+      "profile_name": "Picross S5",
+      "builds": [
+        {
+          "version": "v589824",
+          "number": 589824,
+          "display": "1.3.2"
+        }
+      ],
+      "readme_update": "1.3.2",
+      "package": "v589824",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [
+        "zeedif"
+      ],
+      "profile": "dm/games/0100AC30133EC000/game.tsv",
+      "note": "dm/games/0100AC30133EC000/README.md"
+    },
+    {
+      "title_id": "010025901432A000",
+      "name": "PICROSS S6",
+      "profile_name": "Picross S6",
+      "builds": [
+        {
+          "version": "v327680",
+          "number": 327680,
+          "display": "1.3.0"
+        }
+      ],
+      "readme_update": "1.3.0",
+      "package": "v327680",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [
+        "zeedif"
+      ],
+      "profile": "dm/games/010025901432A000/game.tsv",
+      "note": "dm/games/010025901432A000/README.md"
+    },
+    {
+      "title_id": "01002CE017D26000",
+      "name": "PICROSS S8",
+      "profile_name": "Picross S8",
+      "builds": [
+        {
+          "version": "v0",
+          "number": 0,
+          "display": "1.0.0"
+        }
+      ],
+      "readme_update": "1.0.0",
+      "package": "v0",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [
+        "zeedif"
+      ],
+      "profile": "dm/games/01002CE017D26000/game.tsv",
+      "note": "dm/games/01002CE017D26000/README.md"
     },
     {
       "title_id": "0100000011D90000",
@@ -2744,6 +2943,27 @@
       ],
       "profile": "dm/games/01007A2027548000/game.tsv",
       "note": "dm/games/01007A2027548000/README.md"
+    },
+    {
+      "title_id": "0100CC80140F8000",
+      "name": "TRIANGLE STRATEGY",
+      "profile_name": "TRIANGLE STRATEGY",
+      "builds": [
+        {
+          "version": "v262144",
+          "number": 262144,
+          "display": "1.1.1"
+        }
+      ],
+      "readme_update": "1.1.1",
+      "package": "v262144",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [
+        "zelkibuilds"
+      ],
+      "profile": "dm/games/0100CC80140F8000/game.tsv",
+      "note": "dm/games/0100CC80140F8000/README.md"
     },
     {
       "title_id": "010069401ADB8000",

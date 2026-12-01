@@ -58,3 +58,7 @@ pad_layout	full
 # The shader code archives of Newera-Switch.pak (ShaderArchive-*.ushaderbytecode), each shader LZ4-compressed (uepak.py lz4_shaders): the engine's global shaders and the game's material shaders
 shader_groups	ShaderArchive-Global-=global ShaderArchive-=game
 shader_note	TRIANGLE STRATEGY shaders
+
+# ---- Graphics ----
+# PEANUTS: Qualcomm's own driver crashes or draws this game wrong (README.md); the launcher suggests Turnip there
+recommend	driver.id=8	driver=18

@@ -147,10 +147,12 @@ class ReleaseGameCaps(unittest.TestCase):
         """Hold 60 fps (Prefs.steps): Age of Calamity only. Link's Awakening's patches.py names FRAME_STEP in its header comment only (it had the row, doing nothing);
         Astral Chain, Breath of the Wild, Metroid Dread and Tears of the Kingdom define a frame step but step by elapsed time or a clock plan"""
         got = run_harness(release())
-        self.assertEqual(sorted(t for t, v in got.items() if v[1] == 'steps'), ['01002B00111A2000'])
+        # PEANUTS: Paper Mario: The Thousand-Year Door defines a frame step too (its patches.py FRAME_STEP, on the release list 2026-12-01)
+        self.assertEqual(sorted(t for t, v in got.items() if v[1] == 'steps'), ['01002B00111A2000', '0100ECD018EBE000'])
         kinds = lock_kinds()
+        # PEANUTS: plus Paper Mario: The Thousand-Year Door (frame step, 2026-12-01)
         self.assertEqual(sorted(t for t in release() if columns(t, kinds)[18] == '1'),
-                         sorted(['01002B00111A2000', '01007300020FA000', '01007EF00011E000', '010093801237C000', '0100F2C0115B6000']))
+                         sorted(['01002B00111A2000', '01007300020FA000', '01007EF00011E000', '010093801237C000', '0100ECD018EBE000', '0100F2C0115B6000']))
 
     def test_b5_nothing_above_the_display(self):
         got = run_harness(release())
@@ -340,6 +342,17 @@ EXPECTED = {
     '0100B8A026F14000': ('FINAL FANTASY RESONANCE (Asian release)', 'limit', '-', 'own,60,45,40,30,20', 'own,90,60,45,40,30,20', 'own,120,90,60,45,40,30,20', '-', 'high'),
     '0100B98019068000': ('Pepper Grinder', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
     '0100CAC01C2E4000': ("Mighty Morphin Power Rangers: Rita's Rewind", 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
+    # PEANUTS: ten more games on the 0.1.10 release list (2026-12-01)
+    '0100ECD018EBE000': ('Paper Mario: The Thousand-Year Door', 'limit', 'steps', 'own,60,30', 'own,60,30', 'own,60,30', '-', '-'),
+    '0100CC80140F8000': ('TRIANGLE STRATEGY', 'target', '-', 'own,60,30,20', 'own,60,30,20', 'own,60,30,20', 'profile 60', '-'),
+    '01009CC00C97C000': ('DEAD OR ALIVE Xtreme 3 Scarlet', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
+    '0100C9302832C000': ('K-Pop Rising - Dream to Shine', 'limit', '-', 'own,60', 'own,60', 'own,60', '-', '-'),
+    '0100C9600A88E000': ('PICROSS S2', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
+    '0100AC30133EC000': ('PICROSS S5', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
+    '01002CE017D26000': ('PICROSS S8', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
+    '0100BA0003EEA000': ('PICROSS S', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
+    '0100C250115DC000': ('PICROSS S4', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
+    '010025901432A000': ('PICROSS S6', 'target', '-', 'own,60,30,20,15', 'own,60,30,20,15', 'own,60,30,20,15', '60', '-'),
 }
 
 if __name__ == '__main__':

@@ -81,6 +81,8 @@ The game sets a 3.00 GB heap in the profile's 3.25 GB heap region (`[mem] heap 3
 
 - **Tip: pieces of a scene the first time it appears.** A character or place drawn in parts on its first appearance is a pipeline made in the background (8 of them took about 1 s on Turnip); later runs make them ahead from the device's prewarm list.
 
+On the release list from 0.1.10 (`peanuts/release-titles.txt`, so in the default APK), with no readiness row. <!-- PEANUTS: on the 0.1.10 release list -->
+
 ## Open
 
 - **Stutter at 30 fps.** About 7 % (Turnip) and 9 % (Qualcomm) of frames stay on screen for 1 or 3 display refreshes instead of 2. Scene changes hold a frame for up to 1.3 s (Turnip) while `main` loads and the host places about 900 memory pools. No long frame made a pipeline, so a prewarm seed does not change either.

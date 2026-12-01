@@ -5291,3 +5291,18 @@ Jupiter's PICROSS game on Unity 2019.4 IL2CPP and NVN. The profile was first mad
 | `dm/games/010025901432A000/game.tsv`, `README.md` | new | the profile and its note | `PEANUTS` in the first lines |
 | `dm/games/010025901432A000/shader_map.tsv`, `shader_map.tsv.conflicts.tsv`, `shader_facts.tsv`, `shader_pairs.tsv`, `pso_pairs.tsv`, `pso_manifest.tsv`, `bf_want.tsv`, `shader_files.tsv` | new | the generated tables | allow-listed in `peanuts/upstream-unmarked.txt` |
 | `dm/games/README.md` | 1 | the table row | `<!-- PEANUTS: ... -->` in the row's last cell |
+
+### 0.1.10 release list: ten more games, Paper Mario to PICROSS (2026-12-01)
+
+The owner put ten more games on the release list (2026-12-01), on Tier A or Tier B evidence: Paper Mario: The Thousand-Year Door (#1271, Filip722), TRIANGLE STRATEGY
+(#1153, zelkibuilds), DEAD OR ALIVE Xtreme 3 Scarlet (#941, marojiro), K-Pop Rising - Dream to Shine (#1227, Filip722) and PICROSS S2, S5, S8, S, S4 and S6 (#1066, #1069, #1072,
+#1065, #1068, #1070, zeedif). No readiness rows are added. TRIANGLE STRATEGY and K-Pop Rising get `recommend driver.id=8 driver=18`, since their notes report Qualcomm's own driver
+drawing them wrong.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `android/app/gradle.properties` | 1 | `nxGames` = the release titles (146) | `# PEANUTS:` comment line above the row |
+| `dm/tools/tests/test_android_frame_rate_games.py` | 1 | the ten games' pinned caps, from the module's own harness | `# PEANUTS:` comment line above the rows |
+| `dm/games/<title ID>/README.md` (ten) | 1 each | on the release list | `<!-- PEANUTS: ... -->` |
+| `dm/games/0100CC80140F8000/game.tsv`, `dm/games/0100C9302832C000/game.tsv` | 1 each | `recommend driver.id=8 driver=18` | `# PEANUTS:` |
+
