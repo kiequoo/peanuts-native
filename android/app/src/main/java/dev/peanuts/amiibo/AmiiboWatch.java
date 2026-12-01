@@ -84,6 +84,8 @@ public final class AmiiboWatch {
             @Override public void onActivityPaused(Activity x) { if (x == act) { resumed = false; UI.removeCallbacks(tick); } }
             @Override public void onActivityDestroyed(Activity x) {
                 if (x != act) return;
+                if (lit && host != null) host.lit(false);   // the tab's breathing animator holds the old screen
+                lit = false;
                 resumed = false; open = false; UI.removeCallbacks(tick); act = null; root = null; host = null; listeners.clear();
                 waiter = null;   // the waiting thread ends at its next wake (WAIT_MS at most)
             }

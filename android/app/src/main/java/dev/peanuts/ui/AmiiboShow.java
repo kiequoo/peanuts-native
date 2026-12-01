@@ -102,7 +102,7 @@ public final class AmiiboShow extends View {
     public void skip() {
         if (ending) return;
         if (!cracked) crack();
-        if (anim != null) anim.cancel();
+        if (anim != null) { anim.removeAllListeners(); anim.cancel(); }   // its end would start the slow fade before ours
         if (t < DIM_IN) dimHeld = smooth(t / DIM_IN);   // the dim goes on from where it was, never jumps to its fullest
         t = END;
         invalidate();
