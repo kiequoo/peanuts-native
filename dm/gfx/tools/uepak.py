@@ -660,8 +660,8 @@ def inline_shaders(path, key=None):
             d = read_range(f, ioff, isz, path)
             if USB_A in d or USB_W in d: return False
             if b'.uexp\0' not in d and '.uexp\0'.encode('utf-16-le') not in d: return None   # movie and sound paks (pakchunk1, pakchunk10): nothing to scan
-        if ver in LEGACY and ver != 9:
-            # PEANUTS(upstream-candidate): legacy paks (e.g. PAK v6 base) can still carry .ushaderbytecode archives; check their index.
+        if ver == 6:
+            # PEANUTS(upstream-candidate): a v6 pak (BORDERLANDS 3 base) can still carry .ushaderbytecode archives; check its index. Other legacy versions keep True (dev)
             if enc and not key: return True
             b = read_range(f, ioff, (isz + 15) & ~15 if enc else isz, path)
             return False if b'.ushaderbytecode\0' in (aes_decrypt(key, b)[:isz] if enc else b) else True

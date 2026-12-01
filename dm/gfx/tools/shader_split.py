@@ -2978,7 +2978,7 @@ def ue_legacy_jobs(files, parts=64, mains=(), names=None):   # PEANUTS(upstream-
     for p, r in sorted(paks, key=lambda x: (x[1].endswith('_P.pak'), x[1])):   # patch paks last, so they replace; one view per pak folder (one per version given)
         try:   # all of a pak's names or none: a patch pak read halfway would still replace the base pak's files
             keys[p] = key_of(p); pk = uepak.Pak(p, keys[p]); mounts[p] = pk.mount
-            view.update({(os.path.dirname(p), posixpath.normpath(pk.mount + name)): (p, r, name, pk.entry(name)['raw']) for name in pk.files if os.path.splitext(name)[1].lower() not in UE_LEGACY_SKIP_EXTS})   # PEANUTS(upstream-candidate): posixpath, pak paths use '/' on every host; skip pure non-shader asset extensions
+            view.update({(os.path.dirname(p), posixpath.normpath(pk.mount + name)): (p, r, name, pk.entry(name)['raw']) for name in pk.files if pk.version != 6 or os.path.splitext(name)[1].lower() not in UE_LEGACY_SKIP_EXTS})   # PEANUTS(upstream-candidate): posixpath, pak paths use '/' on every host; skip pure non-shader asset extensions
             for name in pk.deleted: view.pop((os.path.dirname(p), posixpath.normpath(pk.mount + name)), None)   # PEANUTS(upstream-candidate): a patch pak's deletion records hide the older copy, as in the engine (uepak.DELETED)
         except (OSError, ValueError) as e: print(f'[RED] /{r}: the pak cannot be read ({e}); its shaders are left out', flush=True)
     if names:   # PEANUTS(upstream-candidate): targeted UE legacy pak scan: read only the members named by shader_map.tsv (profile_differs falls back to full scan if anything differs)
@@ -3014,13 +3014,13 @@ def ue_legacy_jobs(files, parts=64, mains=(), names=None):   # PEANUTS(upstream-
     return jobs, taken
 
 _PAKS = {}
-def ue_packages(items, out, shown=8):
+def ue_packages(items, out, shown=8, oodle_inline=False):   # PEANUTS: oodle_inline (ue_legacy_shaders: v6 paks)
     """Cooked packages [(label, read() → bytes)] of one job, each scanned on its own: one that does not read costs that package, not the rest of its job (a job is about 1/64 of a pak's bytes, up to
     thousands of files), and only the first few of a job get a line, as a host that is gone fails every package after it, each with its output.
     → extra for scan_file's result: ('unreadable', the first reason, how many), or None"""
     first, lost = '', 0
     for label, read in items:
-        try: ue_inline_shaders(read(), label, out)
+        try: ue_inline_shaders(read(), label, out, oodle_inline)   # PEANUTS: oodle_inline
         except (Exception, SystemExit) as e:   # red() is a SystemExit
             why = unreadable_why(e, label); first = first or why; lost += 1
             if lost <= shown: print(f'[RED] {why} (its shaders are left out)', flush=True)
@@ -3031,7 +3031,7 @@ def ue_legacy_shaders(path, rel, names, out, key=None):
     for the shader records the engine keeps inline; key: the AES key of a pak whose index and entries are encrypted (ue_legacy_jobs) → ue_packages's extra"""
     pk = _PAKS.get(path) or _PAKS.setdefault(path, uepak.Pak(path, key))
     label = lambda name: re.sub(r"^(\.\./)+", "", posixpath.normpath(pk.mount + name))   # PEANUTS(upstream-candidate): posixpath: pak paths use '/' on every host
-    return ue_packages(((f'/{rel}#{label(name)}', lambda name=name: pk.read(name, decode=oodle)) for name in names), out)
+    return ue_packages(((f'/{rel}#{label(name)}', lambda name=name: pk.read(name, decode=oodle)) for name in names), out, oodle_inline=pk.version == 6)   # PEANUTS(upstream-candidate): UE 4.20's inline Oodle records only in v6 paks (BORDERLANDS 3)
 
 def ue_io_shaders(path, rel, chunks, out, key=None):
     """Export bundles of an IoStore container (ue_legacy_jobs), decoded with the game's own decoder as far as its blocks need it, and scanned as a pak's cooked packages are; labelled by the package's
@@ -3040,7 +3040,7 @@ def ue_io_shaders(path, rel, chunks, out, key=None):
     return ue_packages(((f'/{rel}#{names.get(i) or t.ids[i].hex()}', lambda i=i: t.read(i, decode=oodle)) for i in chunks), out)
 
 ZLIB_HEAD = re.compile(b'\x78[\x01\x5e\x9c\xda]')
-def ue_inline_shaders(d, label, out):
+def ue_inline_shaders(d, label, out, oodle_inline=False):   # PEANUTS: oodle_inline: also scan for UE 4.20's {u64 raw, u32 comp, Oodle} records (v6 paks only)
     """Shaders kept inline in cooked Unreal packages (UE 4.18, DRAGON QUEST XI S: each material's shader map in its .uexp, 38 to 87 shaders in the ones looked at, and the engine's global shaders in
     Engine/GlobalShaderCache-GLSL_SWITCH.bin, 945): each shader's code is a byte array (i32 length, then the bytes) holding one zlib stream, which inflates to an LSLG record as in the shader code
     archives (uepak.lslg). Found by the zlib header and the length in front of it: a stream that inflates whole from exactly that many bytes and starts with LSLG (every such stream in the files
@@ -3088,7 +3088,7 @@ def ue_inline_shaders(d, label, out):
         if s is None or (n == raw and not (uepak.lslg(s) or uepak.sage_record(s))): return False
         first[at] = s
         return True
-    map_rows = uepak.shader_map_entries(d, proved)   # PEANUTS(upstream-candidate): skip UE 4.20 inline Oodle scan when a newer shader-map table already matched
+    map_rows = uepak.shader_map_entries(d, proved)   # PEANUTS(upstream-candidate): the blind UE 4.20 Oodle scan below skips the offsets these rows took
     for at, n, raw, f in map_rows:
         s = first.pop(at, None)
         if s is None: s = d[at:at + n] if n == raw else oodle(bytes(d[at:at + n]), raw)
@@ -3104,7 +3104,7 @@ def ue_inline_shaders(d, label, out):
     # PEANUTS(upstream-candidate): UE 4.20 inline Oodle-compressed LSLG shaders (Borderlands 3 update v196608: GlobalShaderCache-GLSL_SWITCH.bin and material .uexp):
     # each shader is {u64 raw_size, u32 comp_size, Oodle stream → LSLG}. Guard against offsets already taken by shader_map_entries above and check the Oodle quantum size.
     taken_at = {at for at, _, _, _ in map_rows}
-    for m in uepak.OODLE_BLOCK.finditer(d):
+    for m in (uepak.OODLE_BLOCK.finditer(d) if oodle_inline else ()):   # PEANUTS: v6 paks only (ue_legacy_shaders); every other game keeps dev's scan
         i = m.start()
         if i < 12 or i in taken_at or i + 6 > len(d): continue
         raw, comp = struct.unpack_from('<QI', d, i - 12)
@@ -3112,7 +3112,9 @@ def ue_inline_shaders(d, label, out):
         qsz = ((d[i + 2] << 16) | (d[i + 3] << 8) | d[i + 4]) & 0x3ffff
         if not ((raw <= 0x40000 and 5 <= comp - qsz <= 9) or (raw > 0x40000 and 0 < qsz < comp)): continue
         s = oodle_supposed(bytes(d[i:i + comp]), raw)
-        if s is not None and s[:4] == b'LSLG' and uepak.lslg(s): take(s, i)
+        if s is not None and s[:4] == b'LSLG' and uepak.lslg(s):
+            try: take(s, i)
+            except SystemExit: continue   # PEANUTS: a blind hit that is no valid shader is skipped, it does not cost the package
 
 # PEANUTS begin: nxnative ARH2 / mixed Maxwell-NVN2 HCPS reader for Xenoblade X DE.
 def arh_entries(d):
