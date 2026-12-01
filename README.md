@@ -19,13 +19,13 @@
 
 ## Contents <!-- PEANUTS -->
 
-[Supported games](#supported-games) | [Features](#features) | [What you need](#what-you-need) | [Getting started](#getting-started) | [Settings](#settings-worth-knowing) | [Companions](#companions) | [FAQ](#faq) | [Contributing](#contributing) | [Credits](#credits-and-license) <!-- PEANUTS -->
+[Supported games](#supported-games) | [Features](#features) | [Linux/arm64](#linuxarm64) | [Android](#android) | [FAQ](#faq) | [Contributing](#contributing) | [Credits](#credits-and-license) <!-- PEANUTS -->
 
 ## What it is
 
-Peanuts Native turns a dump of a Switch 1 game you own into an Android app on your phone. It is not an emulator. The
-game's own ARM64 code is rewritten to run directly on the phone's CPU, its graphics are replayed on Vulkan, and its
-shaders are translated on the device. Everything happens on the phone: you pick the game file, tap Build, and play.
+Peanuts Native turns a dump of a Switch 1 game you own into a native app on arm64 hardware. It is not an emulator. The
+game's own ARM64 code is rewritten to run directly on the CPU, its graphics are replayed on Vulkan, and its
+shaders are translated ahead of time to SPIR-V. No Nintendo firmware is involved.
 
 On a dual-screen handheld such as the AYN Thor, the game plays on the top screen and the bottom screen shows a
 companion for that game: a map, your party, items or quests, read live from the running game and touchable. Companions
@@ -280,62 +280,12 @@ What Peanuts Native has beyond running a game, and who made it. Everyone's work 
 
 </details> <!-- PEANUTS: folded -->
 
-## What you need
+## Android
 
-- A dual-screen Android handheld. Peanuts Native is developed and tested on the AYN Thor. On a single-screen phone the
-  game still runs, without the companion.
-- Android 13 or later, a Snapdragon GPU with Vulkan 1.3, and 12 GB of RAM or more. A Turnip Vulkan driver is
-  recommended; the app can download one.
-- Android 12 (experimental): the app installs and opens, and the library, settings, imports and saves work, but games
-  need Android 13. Starting a game says so. <!-- PEANUTS: Android 12 support (app only) -->
-- Free storage for the game and its build. Plan for the size of the game plus a few GB.
-- Your own `prod.keys`, your own firmware dump (a folder or a `.zip`) and your own game dump (NSP, XCI, either compressed
-  as NSZ or XCZ, or a dump folder), with its update. <!-- PEANUTS: .nsz and .xcz (issue #149) -->
-
-## Your keys and games
-
-Peanuts Native only runs games you dumped from your own console, with keys from that console. It contains no Nintendo
-code, firmware or keys, never downloads any, and does not link to places that offer them. Nobody from this project
-will ever ask you for money, keys or game files.
-
-## Getting started
-
-1. Install the APK and allow All files access when asked.
-2. On the first screen, add your **Keys** (`prod.keys`), pick your **Game folder**, and add your **Firmware**. Both
-   keys and firmware are needed before the first build. A build folder is optional (Settings, Library, **Build
-   folder**): pick one, on the phone or the microSD card, to keep every build there, organized by title ID.
-3. Open a game from the library and tap **Build**. The app imports the game, rewrites its code, translates its
-   shaders and installs its companion. Most games take 5 to 40 minutes on the Thor.
-4. Tap the game to play. The companion starts on the bottom screen.
-
-Hold a game's cover to open its own page: picture and speed settings, mods, the companion, saves and storage.
-After an app update, rebuilding every game is strongly recommended: hold the cover, open **Storage**, tap
-**Build again**, then **Rebuild**.
-
-## Settings worth knowing
-
-- **Console mode**: Docked or Handheld, for all games in Settings and per game on its page. It can also be changed
-  while the game runs, from the in-game panel.
-- **Resolution scale** (first version): 0.5x to 2x of the size the game draws at. Not every effect follows it.
-- **Mods & Cheats**: hold the cover, then **Mods & Cheats**. Add cheats or mods from a file, zip or folder; each one
-  has its own switch, also in the in-game panel's **Mods** tab. A mod that changes the game's code gets its own build,
-  and **Play** waits for it, so a modded save never opens without its mod. <!-- PEANUTS: issue #514 -->
-- **Saves**: back up, restore, import and **Delete save data** on the game's **Saves** tab.
-
-A game can also be built on a computer and pushed to the device: see [BUILDER.md](peanuts/docs/BUILDER.md). The builder is tested
-on macOS and Linux. <!-- PEANUTS: builder paragraph trimmed -->
-
-## Companions
-
-Open Settings, then Screens, then Dual-screen companions, to see every companion and every release of it. You can install, update, remove or
-roll back to an earlier release, and each download is checked against its published checksum before it is used.
-Without the internet, **Install from file** there takes a companion's `.dsmod.zip` from the device, with the same checks. A
-game without a companion shows its live stats on the bottom screen, or its cover, or leaves the screen to Android
-(Settings, Screens, **Games without a companion**). Companion screens give haptic feedback when you
-tap them.
-
-The companions themselves are published in
-[eden-duo-companions](https://github.com/igawa6/eden-duo-companions), with screenshots and what each one shows.
+The Android launcher (dual-screen handhelds, Snapdragon GPU, Android 13+) is maintained upstream at
+[igawa6/peanuts-native](https://github.com/igawa6/peanuts-native). Refer there for the Android APK, its getting
+started guide, companions, and Android-specific settings. The game profiles and the core host in this fork stay in
+sync with upstream and work on Android too.
 
 ## FAQ
 
