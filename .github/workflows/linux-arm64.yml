@@ -1,7 +1,7 @@
 # Build check for the Linux/arm64 native host (linux/host/CMakeLists.txt).
 # Runs on GitHub's arm64 Ubuntu runner so the build is native — no cross-compilation.
 # The selftest binary is built but not executed (no Vulkan or display in CI).
-# Produces dmhost-linux-arm64.AppImage — a self-contained executable that runs on any
+# Produces peanuts-native-arm64.AppImage — a self-contained executable that runs on any
 # arm64 Linux distro regardless of installed library versions (libavcodec, SDL2, etc.).
 name: linux-arm64
 
@@ -42,7 +42,7 @@ defaults:
 
 jobs:
   build:
-    name: Build dmhost-linux (arm64)
+    name: Build peanuts-native (arm64)
     runs-on: ubuntu-24.04-arm
 
     steps:
@@ -65,8 +65,8 @@ jobs:
       - name: Build selftest_launcher
         run: cmake --build build/linux --target selftest_launcher
 
-      - name: Build dmhost-linux
-        run: cmake --build build/linux --target dmhost-linux
+      - name: Build peanuts-native
+        run: cmake --build build/linux --target peanuts-native
 
       - name: Download appimagetool and runtime (arm64)
         run: |
@@ -82,39 +82,39 @@ jobs:
       - name: Package AppImage
         run: |
           mkdir -p AppDir/usr/bin AppDir/usr/lib AppDir/usr/share/applications AppDir/usr/share/icons/hicolor/256x256/apps
-          cp build/linux/dmhost-linux AppDir/usr/bin/
+          cp build/linux/peanuts-native AppDir/usr/bin/
           # Bundle all transitive deps of the binary (excluding glibc/libm/libpthread/libdl
           # which must come from the host to avoid ABI issues).
           SKIP='linux-vdso|libm\.so|libc\.so|libpthread\.so|libdl\.so|ld-linux'
-          ldd AppDir/usr/bin/dmhost-linux \
+          ldd AppDir/usr/bin/peanuts-native \
             | awk '/=>/{print $3}' \
             | grep -v "$SKIP" \
             | sort -u \
             | while read so; do [ -f "$so" ] && cp "$so" AppDir/usr/lib/; done
-          # AppRun: forward all args to dmhost-linux with libs from $APPDIR
+          # AppRun: forward all args to peanuts-native with libs from $APPDIR
           cat > AppDir/AppRun <<'EOF'
           #!/bin/sh
           export LD_LIBRARY_PATH="${APPDIR}/usr/lib:${LD_LIBRARY_PATH}"
-          exec "${APPDIR}/usr/bin/dmhost-linux" "$@"
+          exec "${APPDIR}/usr/bin/peanuts-native" "$@"
           EOF
           chmod +x AppDir/AppRun
           # Minimal .desktop and icon required by appimagetool
-          cat > AppDir/dmhost-linux.desktop <<'EOF'
+          cat > AppDir/peanuts-native.desktop <<'EOF'
           [Desktop Entry]
           Name=Peanuts Native
-          Exec=dmhost-linux
-          Icon=dmhost-linux
+          Exec=peanuts-native
+          Icon=peanuts-native
           Type=Application
           Categories=Game;
           EOF
           # Placeholder 1×1 PNG icon
           printf '\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x02\x00\x00\x00\x90wS\xde\x00\x00\x00\x0cIDATx\x9cc\xf8\x0f\x00\x00\x01\x01\x00\x05\x18\xd8N\x00\x00\x00\x00IEND\xaeB`\x82' \
-            > AppDir/dmhost-linux.png
-          ARCH=aarch64 appimagetool --runtime-file runtime-aarch64 AppDir dmhost-linux-arm64.AppImage
+            > AppDir/peanuts-native.png
+          ARCH=aarch64 appimagetool --runtime-file runtime-aarch64 AppDir peanuts-native-arm64.AppImage
 
       - name: Upload AppImage
         uses: actions/upload-artifact@v4
         with:
-          name: dmhost-linux-arm64
-          path: dmhost-linux-arm64.AppImage
+          name: peanuts-native-arm64
+          path: peanuts-native-arm64.AppImage
           retention-days: 7
