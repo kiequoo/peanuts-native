@@ -461,6 +461,7 @@ public final class Companion {
                 if (id == home) home = Display.INVALID_DISPLAY;   // the clip-on screen or the TV came off: the game stays where Android puts it (the built-in display)
                 if (allowed && shown != null && shown.getDisplay().getDisplayId() == id) { shown = null; show(game, gameName, dm); }
                 if (!allowed) { GameScreen.close(); if (!away) openPage(game); }
+                CompanionBeside.update();   // the TV that had the companion went: beside the game again at once
                 ui.postDelayed(() -> { if (decidingGame == game) place(game); }, DISPLAY_SETTLE_MS);   // Android moves the game's task off that display: CompanionScreen must not stay under it
             }
             @Override public void onDisplayChanged(int id) {}
@@ -606,6 +607,7 @@ public final class Companion {
     public static String notHere(Activity game) {
         if (game != decidingGame || stopped || away || game.isFinishing()) return "Not now";
         if (shown != null) return "On the TV";   // Companion on a TV
+        if (CompanionBeside.on()) return "Beside the game";
         if (screenUp && screenPage) return "On the device's screen";   // the game is on the TV
         if (!allowed) return Bridge.rtStateSafe() == Bridge.RT_PENDING ? "Still loading" : "Did not load";
         return null;
