@@ -68,7 +68,7 @@ Configure and build from the repository root:
 
 ```bash
 cmake -S linux/host -B build/linux -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
-cmake --build build/linux --target dmhost-linux
+cmake --build build/linux --target peanuts-native
 ```
 
 The selftest target (Vulkan bringup only, no game required) is built the same way:
@@ -100,7 +100,7 @@ The pack directory must contain `*.patched.bin`, `*.fixups.tsv`, `pack.tsv`, `ga
 and `shaders/v-<chain>/dmsh_vk.lib`.
 
 ```bash
-./build/linux/dmhost-linux /path/to/pack-dir
+./build/linux/peanuts-native /path/to/pack-dir
 ```
 
 Useful environment variables:
@@ -124,7 +124,7 @@ Many games run uncapped (and hot) on Linux by default. For games whose engine is
 chosen rate **at the correct speed** — no slowdown.
 
 ```bash
-DM_FPS_TARGET=30 DM_SAVE=~/saves/botw ./build/linux/dmhost-linux /path/to/botw-pack
+DM_FPS_TARGET=30 DM_SAVE=~/saves/botw ./build/linux/peanuts-native /path/to/botw-pack
 ```
 
 Games that benefit from `DM_FPS_TARGET=30`:
