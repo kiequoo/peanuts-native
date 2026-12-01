@@ -258,7 +258,7 @@ public final class GamePictures {
             try (InputStream in = a.getContentResolver().openInputStream(uri)) {
                 if (in == null) throw new IOException("no stream");
                 if (request == REQ_COVER) setCover(a, id, in); else setBanner(a, id, in);
-                mark(from(a, id, request == REQ_COVER ? "cover" : "banner"), null);   // the player's own: the frontend's no longer replaces it
+                mark(from(a, id, request == REQ_COVER ? "cover" : "banner"), "own");   // the player's own: the frontend's no longer replaces it
             }
         }, "That file is not a picture this phone can read.");
         return true;
