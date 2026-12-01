@@ -83,18 +83,21 @@ jobs:
         run: |
           mkdir -p AppDir/usr/bin AppDir/usr/lib AppDir/usr/share/applications AppDir/usr/share/icons/hicolor/256x256/apps
           cp build/linux/peanuts-native AppDir/usr/bin/
-          # Bundle codec/media libs that have version mismatches on the target distro.
-          # Exclude everything the host kernel/GPU driver brings — wrong versions cause
-          # vkCreateInstance failures or audio init failures at runtime.
-          SKIP='linux-vdso|libc\.so|libm\.so|libpthread\.so|libdl\.so|ld-linux'  # glibc
-          SKIP="$SKIP|libgcc_s\.so|libstdc\+\+\.so"                              # C++ runtime
-          SKIP="$SKIP|libdrm\.so|libgbm\.so|libOpenCL\.so"                       # DRM/GPU
-          SKIP="$SKIP|libva[.\-]|libvdpau\.so|libwayland-egl\.so"                # video accel
-          SKIP="$SKIP|libpipewire|libspa-"                                        # PipeWire (needs host module path)
-          SKIP="$SKIP|libasound\.so|libpulse|libsystemd\.so|libapparmor\.so"     # system services
+          # Bundle ONLY the libs whose SONAME differs between the Ubuntu 24.04 CI runner
+          # and the target (Fedora 43 / Armada OS on the AYN Odin 3).  Everything else
+          # (SDL2, Wayland, X11, xcb, Vulkan-adjacent, etc.) uses the host system's version.
+          # Confirmed SONAME mismatches (CI → Odin):
+          #   libavcodec .so.60 → .so.62   libavutil .so.58 → .so.60
+          #   libswresample .so.4 → .so.6  libjxl .so.0.7 → .so.0.11
+          #   libx264 .so.164 → .so.165    libx265 .so.199 → .so.216
+          #   libFLAC .so.12 → .so.14      libSvtAv1Enc .so.1 → .so.3
+          BUNDLE='libavcodec\.so\.60|libavutil\.so\.58|libswresample\.so\.4'
+          BUNDLE="$BUNDLE|libjxl\.so\.0\.7|libjxl_threads\.so\.0\.7"
+          BUNDLE="$BUNDLE|libx264\.so\.164|libx265\.so\.199"
+          BUNDLE="$BUNDLE|libFLAC\.so\.12|libSvtAv1Enc\.so\.1"
           ldd AppDir/usr/bin/peanuts-native \
             | awk '/=>/{print $3}' \
-            | grep -Ev "$SKIP" \
+            | grep -E "$BUNDLE" \
             | sort -u \
             | while read so; do [ -f "$so" ] && cp "$so" AppDir/usr/lib/; done
           # AppRun: forward all args to peanuts-native with libs from $APPDIR
