@@ -364,5 +364,35 @@ class NspDirectJavaTests(unittest.TestCase):
             self.assertRegex(r.stdout.strip(), r'^ok \d+$')
 
 
+class NspDirectWiring(unittest.TestCase):
+    """Source checks: direct NSP/XCI only for a choice it gives (FileChoice.asAll, #1183), and every mods home through NspDirect.gameHome"""
+
+    def read(self, p):
+        return Path(p).read_text(encoding='utf-8')
+
+    def test_the_choice(self):
+        svc = self.read(BUILD / 'BuildService.java')
+        self.assertIn('boolean ok = r.take.asAll(Importer.parts(inputs, r.titleId));', svc)
+        self.assertIn('NspDirect.canDirect(inputs) && directTakes(r, inputs)) {', svc, 'a fresh build goes direct only for a choice direct gives')
+        self.assertIn('boolean takeOk = directTakes(r, desired);', svc)
+        self.assertIn('if (takeOk && NspDirect.upToDate(r.base, desired)) {', svc, 'a direct game rebuilt with another choice becomes a .nup')
+        self.assertIn('File nup = runNupImport(r, desired, dir, out, false, dir, packVolume);', svc, "the .nup from the direct folder's files, with the choice")
+        self.assertIn('public boolean asAll(Collection<Reimport.Part> files) { return all() || !files.isEmpty() && holds(files, files); }',
+                      self.read(BUILD / 'FileChoice.java'))
+        g = self.read(MAIN / 'dev/peanuts/ui/GameSheet.java')
+        self.assertIn('|| !title.base.needsImport() || !directChoiceOk()) return false;', g, "the page says direct only when the build goes direct")
+        self.assertIn('getBoolean("direct_nsp", false)', self.read(MAIN / 'dev/peanuts/PeanutsPrefs.java'), 'off unless the player turns it on')
+
+    def test_mods_home(self):
+        old = 'isDirectory() ? game : game.getParentFile()'
+        files = [UP / 'CheatsBridge.java', UP / 'GameActivity.java', UP / 'MainActivity.java',
+                 *sorted((MAIN / 'dev/peanuts/mods').glob('*.java')), *sorted((MAIN / 'dev/peanuts/local').glob('*.java'))]
+        for f in files:
+            text = self.read(f)
+            self.assertNotIn(old, text, f'{f.name}: the mods home is NspDirect.gameHome (a direct game keeps its mods beside direct/)')
+            self.assertNotIn('gd.isDirectory() ? gd : gd.getParentFile()', text, f.name)
+            self.assertNotIn('gameDir.isDirectory() ? gameDir : gameDir.getParentFile()', text, f.name)
+
+
 if __name__ == '__main__':
     unittest.main()
