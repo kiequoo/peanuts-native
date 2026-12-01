@@ -172,13 +172,13 @@ target_include_directories(selftest_launcher PRIVATE ${SDL2_INCLUDE_DIRS})
 target_link_libraries(selftest_launcher PRIVATE dmhost ${SDL2_LIBRARIES})
 target_compile_options(selftest_launcher PRIVATE -O1 -g -Wall -Wno-unused-function -Wno-format)
 
-# --- dmhost-linux: full game launcher (Stage 3) ---
+# --- peanuts-native: full game launcher (Stage 3) ---
 # dmhost_main.c: SDL2 window + input pump (defines main()).
 # dm/host/main.c: host init / game dispatch, compiled as dm_host_main_impl() so it
 # does not collide with dmhost_main.c's main(). front_linux.c's nxhost_main() calls it.
-add_executable(dmhost-linux dmhost_main.c ${HOST}/main.c)
+add_executable(peanuts-native dmhost_main.c ${HOST}/main.c)
 set_source_files_properties(${HOST}/main.c PROPERTIES
   COMPILE_DEFINITIONS "main=dm_host_main_impl")
-target_include_directories(dmhost-linux PRIVATE ${SDL2_INCLUDE_DIRS} ${PROFILE_INC})
-target_link_libraries(dmhost-linux PRIVATE -Wl,--whole-archive dmhost -Wl,--no-whole-archive ${SDL2_LIBRARIES})
-target_compile_options(dmhost-linux PRIVATE -O1 -g -Wall -Wno-unused-function -Wno-format)
+target_include_directories(peanuts-native PRIVATE ${SDL2_INCLUDE_DIRS} ${PROFILE_INC})
+target_link_libraries(peanuts-native PRIVATE -Wl,--whole-archive dmhost -Wl,--no-whole-archive ${SDL2_LIBRARIES})
+target_compile_options(peanuts-native PRIVATE -O1 -g -Wall -Wno-unused-function -Wno-format)

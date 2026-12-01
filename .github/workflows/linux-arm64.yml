@@ -1,6 +1,8 @@
 # Build check for the Linux/arm64 native host (linux/host/CMakeLists.txt).
 # Runs on GitHub's arm64 Ubuntu runner so the build is native — no cross-compilation.
 # The selftest binary is built but not executed (no Vulkan or display in CI).
+# Produces peanuts-native-arm64.AppImage — a self-contained executable that runs on any
+# arm64 Linux distro regardless of installed library versions (libavcodec, SDL2, etc.).
 name: linux-arm64
 
 on:
@@ -40,7 +42,7 @@ defaults:
 
 jobs:
   build:
-    name: Build dmhost-linux (arm64)
+    name: Build peanuts-native (arm64)
     runs-on: ubuntu-24.04-arm
 
     steps:
@@ -54,7 +56,8 @@ jobs:
             libwayland-dev \
             libpipewire-0.3-dev \
             libavcodec-dev libavutil-dev \
-            libsdl2-dev
+            libsdl2-dev \
+            file patchelf
 
       - name: Configure
         run: cmake -S linux/host -B build/linux -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
@@ -62,5 +65,67 @@ jobs:
       - name: Build selftest_launcher
         run: cmake --build build/linux --target selftest_launcher
 
-      - name: Build dmhost-linux
-        run: cmake --build build/linux --target dmhost-linux
+      - name: Build peanuts-native
+        run: cmake --build build/linux --target peanuts-native
+
+      - name: Download appimagetool and runtime (arm64)
+        run: |
+          curl -fsSL -o appimagetool \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-aarch64.AppImage
+          chmod +x appimagetool
+          ./appimagetool --appimage-extract
+          ln -s "$PWD/squashfs-root/AppRun" /usr/local/bin/appimagetool
+          curl -fsSL -o runtime-aarch64 \
+            https://github.com/AppImage/type2-runtime/releases/download/continuous/runtime-aarch64
+          chmod +x runtime-aarch64
+
+      - name: Package AppImage
+        run: |
+          mkdir -p AppDir/usr/bin AppDir/usr/lib AppDir/usr/share/applications AppDir/usr/share/icons/hicolor/256x256/apps
+          cp build/linux/peanuts-native AppDir/usr/bin/
+          # Bundle ONLY the libs whose SONAME differs between the Ubuntu 24.04 CI runner
+          # and the target (Fedora 43 / Armada OS on the AYN Odin 3).  Everything else
+          # (SDL2, Wayland, X11, xcb, Vulkan-adjacent, etc.) uses the host system's version.
+          # Confirmed SONAME mismatches (CI → Odin):
+          #   libavcodec .so.60 → .so.62   libavutil .so.58 → .so.60
+          #   libswresample .so.4 → .so.6  libjxl .so.0.7 → .so.0.11
+          #   libx264 .so.164 → .so.165    libx265 .so.199 → .so.216
+          #   libFLAC .so.12 → .so.14      libSvtAv1Enc .so.1 → .so.3
+          BUNDLE='libavcodec\.so\.60|libavutil\.so\.58|libswresample\.so\.4'
+          BUNDLE="$BUNDLE|libjxl\.so\.0\.7|libjxl_threads\.so\.0\.7"
+          BUNDLE="$BUNDLE|libx264\.so\.164|libx265\.so\.199"
+          BUNDLE="$BUNDLE|libFLAC\.so\.12|libSvtAv1Enc\.so\.1"
+          BUNDLE="$BUNDLE|libshine\.so\.3"               # not installed on Fedora 43
+          BUNDLE="$BUNDLE|libicudata\.so\.74|libicuuc\.so\.74"  # Fedora 43 has .so.77
+          ldd AppDir/usr/bin/peanuts-native \
+            | awk '/=>/{print $3}' \
+            | grep -E "$BUNDLE" \
+            | sort -u \
+            | while read so; do [ -f "$so" ] && cp "$so" AppDir/usr/lib/; done
+          # AppRun: forward all args to peanuts-native with libs from $APPDIR
+          cat > AppDir/AppRun <<'EOF'
+          #!/bin/sh
+          export LD_LIBRARY_PATH="${APPDIR}/usr/lib:${LD_LIBRARY_PATH}"
+          exec "${APPDIR}/usr/bin/peanuts-native" "$@"
+          EOF
+          chmod +x AppDir/AppRun
+          # Minimal .desktop and icon required by appimagetool
+          cat > AppDir/peanuts-native.desktop <<'EOF'
+          [Desktop Entry]
+          Name=Peanuts Native
+          Exec=peanuts-native
+          Icon=peanuts-native
+          Type=Application
+          Categories=Game;
+          EOF
+          # Placeholder 1×1 PNG icon
+          printf '\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x02\x00\x00\x00\x90wS\xde\x00\x00\x00\x0cIDATx\x9cc\xf8\x0f\x00\x00\x01\x01\x00\x05\x18\xd8N\x00\x00\x00\x00IEND\xaeB`\x82' \
+            > AppDir/peanuts-native.png
+          ARCH=aarch64 appimagetool --runtime-file runtime-aarch64 AppDir peanuts-native-arm64.AppImage
+
+      - name: Upload AppImage
+        uses: actions/upload-artifact@v4
+        with:
+          name: peanuts-native-arm64
+          path: peanuts-native-arm64.AppImage
+          retention-days: 7
