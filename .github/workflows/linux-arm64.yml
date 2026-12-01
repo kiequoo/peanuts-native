@@ -1,6 +1,8 @@
 # Build check for the Linux/arm64 native host (linux/host/CMakeLists.txt).
 # Runs on GitHub's arm64 Ubuntu runner so the build is native — no cross-compilation.
 # The selftest binary is built but not executed (no Vulkan or display in CI).
+# Produces dmhost-linux-arm64.AppImage — a self-contained executable that runs on any
+# arm64 Linux distro regardless of installed library versions (libavcodec, SDL2, etc.).
 name: linux-arm64
 
 on:
@@ -54,13 +56,11 @@ jobs:
             libwayland-dev \
             libpipewire-0.3-dev \
             libavcodec-dev libavutil-dev \
-            libsdl2-dev
+            libsdl2-dev \
+            file patchelf
 
       - name: Configure
-        # AVCODEC_STATIC=ON links ffmpeg statically so the binary runs on any distro
-        # regardless of which libavcodec.so.* version is installed (Fedora 43 ships .so.62,
-        # Ubuntu 24.04 ships .so.60).
-        run: cmake -S linux/host -B build/linux -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DAVCODEC_STATIC=ON
+        run: cmake -S linux/host -B build/linux -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo
 
       - name: Build selftest_launcher
         run: cmake --build build/linux --target selftest_launcher
@@ -68,9 +68,41 @@ jobs:
       - name: Build dmhost-linux
         run: cmake --build build/linux --target dmhost-linux
 
-      - name: Upload dmhost-linux
+      - name: Download linuxdeploy (arm64)
+        run: |
+          curl -fsSL -o linuxdeploy \
+            https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-aarch64.AppImage
+          chmod +x linuxdeploy
+          # Extract rather than run as AppImage (no FUSE in CI)
+          ./linuxdeploy --appimage-extract
+          echo "$PWD/squashfs-root/usr/bin" >> "$GITHUB_PATH"
+
+      - name: Package AppImage
+        run: |
+          mkdir -p AppDir/usr/bin AppDir/usr/share/applications AppDir/usr/share/icons/hicolor/256x256/apps
+          cp build/linux/dmhost-linux AppDir/usr/bin/
+          # Minimal .desktop and icon required by linuxdeploy
+          cat > AppDir/usr/share/applications/dmhost-linux.desktop <<'EOF'
+          [Desktop Entry]
+          Name=Peanuts Native
+          Exec=dmhost-linux
+          Icon=dmhost-linux
+          Type=Application
+          Categories=Game;
+          EOF
+          # Placeholder icon (1×1 PNG)
+          printf '\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x02\x00\x00\x00\x90wS\xde\x00\x00\x00\x0cIDATx\x9cc\xf8\x0f\x00\x00\x01\x01\x00\x05\x18\xd8N\x00\x00\x00\x00IEND\xaeB`\x82' \
+            > AppDir/usr/share/icons/hicolor/256x256/apps/dmhost-linux.png
+          linuxdeploy-aarch64 --appdir AppDir \
+            --library $(ldconfig -p | awk '/libavcodec\.so\.[0-9]/{print $NF}' | head -1) \
+            --library $(ldconfig -p | awk '/libavutil\.so\.[0-9]/{print $NF}' | head -1) \
+            --library $(ldconfig -p | awk '/libswresample\.so\.[0-9]/{print $NF}' | head -1) \
+            --output appimage
+          mv dmhost-linux-aarch64.AppImage dmhost-linux-arm64.AppImage
+
+      - name: Upload AppImage
         uses: actions/upload-artifact@v4
         with:
           name: dmhost-linux-arm64
-          path: build/linux/dmhost-linux
+          path: dmhost-linux-arm64.AppImage
           retention-days: 7
