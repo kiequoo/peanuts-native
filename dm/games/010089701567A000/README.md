@@ -36,6 +36,8 @@ The display version is 1.1.0, `v65536`; the profile's `build`, `package` and `sh
 
 - **Memory.** `mem_reserve 0x340000000` and `mem_alias 0x318000000`: 8 GB more alias region than the survey guessed. Without it the game's Unity allocator was refused (`AllocateAddressRegion` 0x1803) and it crashed before its first frame.
 
+On the release list from 0.1.10 (`peanuts/release-titles.txt`, so in the default APK), with no readiness row. <!-- PEANUTS: on the 0.1.10 release list -->
+
 ## Open
 
 - In one earlier session on the system driver the pixel-art picture at the left of the puzzle was drawn garbled. It was right in the runs of 2026-11-28, so the cause is not known.

@@ -32,7 +32,7 @@ too.
 
 <!-- PEANUTS begin: the Supported games table, written by peanuts/scripts/games_catalog.py from peanuts/games.tsv, peanuts/release-titles.txt and the profiles. Edit peanuts/games.tsv, not this table -->
 
-Peanuts Native 0.1.9 includes 87 games, and 59 more are coming in 0.1.10 (marked in the table). The Companion column shows whether a game appears in the Eden Duo Companions catalog, and the Contributor column the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
+Peanuts Native 0.1.9 includes 87 games, and 64 more are coming in 0.1.10 (marked in the table). The Companion column shows whether a game appears in the Eden Duo Companions catalog, and the Contributor column the community members who brought a game to Peanuts Native. Updates are shown as version numbers or numeric update IDs.
 
 | Game | Title ID | Game update | Companion | Contributor |
 |---|---|---|---|---|
@@ -182,6 +182,11 @@ Peanuts Native 0.1.9 includes 87 games, and 59 more are coming in 0.1.10 (marked
 | PICROSS S (coming in 0.1.10) | `0100BA0003EEA000` | 1.6.2 | No | ⭐<br><a href="https://github.com/zeedif"><img src="https://img.shields.io/badge/zeedif-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="zeedif"></a> |
 | PICROSS S4 (coming in 0.1.10) | `0100C250115DC000` | 1.4.2 | No | ⭐<br><a href="https://github.com/zeedif"><img src="https://img.shields.io/badge/zeedif-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="zeedif"></a> |
 | PICROSS S6 (coming in 0.1.10) | `010025901432A000` | 1.3.0 | No | ⭐<br><a href="https://github.com/zeedif"><img src="https://img.shields.io/badge/zeedif-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="zeedif"></a> |
+| PICROSS S3 (coming in 0.1.10) | `010079200D330000` | 1.5.3 | No | ⭐<br><a href="https://github.com/zeedif"><img src="https://img.shields.io/badge/zeedif-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="zeedif"></a> |
+| PICROSS S7 (coming in 0.1.10) | `01009B2016104000` | 1.2.0 | No | ⭐<br><a href="https://github.com/zeedif"><img src="https://img.shields.io/badge/zeedif-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="zeedif"></a> |
+| PICROSS S9 (coming in 0.1.10) | `010021A0197BA000` | 1.0.0 | No | ⭐<br><a href="https://github.com/zeedif"><img src="https://img.shields.io/badge/zeedif-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="zeedif"></a> |
+| PICROSS S GENESIS & Master System edition (coming in 0.1.10) | `010089701567A000` | 1.1.0 | No | ⭐<br><a href="https://github.com/zeedif"><img src="https://img.shields.io/badge/zeedif-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="zeedif"></a> |
+| ASTLIBRA Revision (coming in 0.1.10) | `0100F8D01A06E000` | 1.1.0 | No | ⭐<br><a href="https://github.com/ydorb-design"><img src="https://img.shields.io/badge/ydorb--design-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="ydorb-design"></a> |
 
 <!-- PEANUTS end: the Supported games table -->
 

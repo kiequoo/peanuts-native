@@ -5319,3 +5319,13 @@ drawing them wrong.
 | `dm/games/010089701567A000/game.tsv`, `README.md` | new | the profile and its note | `PEANUTS` in the first lines |
 | `dm/games/010089701567A000/shader_map.tsv`, `shader_map.tsv.conflicts.tsv`, `shader_facts.tsv`, `shader_pairs.tsv`, `pso_pairs.tsv`, `pso_manifest.tsv`, `bf_want.tsv`, `shader_files.tsv` | new | the generated tables | allow-listed in `peanuts/upstream-unmarked.txt` |
 | `dm/games/README.md` | 1 | the table row | `<!-- PEANUTS: ... -->` in the row's last cell |
+
+### 0.1.10 release list: five more games, PICROSS S3 to ASTLIBRA Revision (2026-12-01)
+
+The owner put five more games on the release list (2026-12-01), on Tier A evidence: PICROSS S3 (#1067), PICROSS S7 (#1071), PICROSS S9 (#1073) and PICROSS S GENESIS & Master System edition (#1074), all zeedif, and ASTLIBRA Revision (#896, ydorb-design). No readiness rows are added and no `recommend` rows (no note reports a Qualcomm draw or crash problem).
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `android/app/gradle.properties` | 1 | `nxGames` = the release titles (151) | `# PEANUTS:` comment line above the row |
+| `dm/tools/tests/test_android_frame_rate_games.py` | 1 | the five games' pinned caps, from the module's own harness | `# PEANUTS:` comment line above the rows |
+| `dm/games/<title ID>/README.md` (five) | 1 each | on the release list | `<!-- PEANUTS: ... -->` |
