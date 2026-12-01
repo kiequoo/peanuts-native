@@ -64,3 +64,10 @@ jobs:
 
       - name: Build dmhost-linux
         run: cmake --build build/linux --target dmhost-linux
+
+      - name: Upload dmhost-linux
+        uses: actions/upload-artifact@v4
+        with:
+          name: dmhost-linux-arm64
+          path: build/linux/dmhost-linux
+          retention-days: 7
