@@ -276,7 +276,7 @@ public final class LocalStart {
     private static void beaconStart(Activity a, Host host) {
         Context app = a.getApplicationContext();
         new Thread(() -> {
-            RoomCompat.Local here = host.build != null && host.display != null ? null : RoomBrowser.local(app, host.titleId);
+            RoomCompat.Local here = host.build != null && host.display != null ? null : RoomBrowser.local(app, host.titleId, false);   // build and display only: the start's own mods value is in host
             String build = host.build != null ? host.build : here.build, display = host.display != null ? host.display : here.display;
             RoomBeacon.start(app, host.titleId, build, display, host.mods, host.nickname);
         }, "pn-local-beacon").start();
