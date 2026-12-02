@@ -28,7 +28,9 @@ public final class AmiiboFiles {
     /** A folder the player picked (a document tree), with its subfolders; off the main thread */
     public static AmiiboImport.Result folder(Context c, Uri tree) {
         AmiiboImport.Result r = new AmiiboImport.Result();
-        walk(c, tree, DocumentsContract.getTreeDocumentId(tree), 0, r);
+        String root;
+        try { root = DocumentsContract.getTreeDocumentId(tree); } catch (RuntimeException e) { return r; }   // not a folder (IllegalArgumentException): nothing found
+        walk(c, tree, root, 0, r);
         return r;
     }
 
