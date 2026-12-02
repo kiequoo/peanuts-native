@@ -5615,3 +5615,13 @@ it now ([UPDATES.md](docs/UPDATES.md)); upstream's `Updater` keeps the check, it
 | `android/README.md` | 1 | a line that names UPDATES.md | `<!--PEANUTS-->` |
 
 Upstream candidate: no (Peanuts' own updater).
+
+### 0.1.10 release list: Hades II and Tiebreak (2026-12-02)
+
+The owner put Hades II (#1324, update 1.0, v655360) and Tiebreak: Official Game of the ATP and WTA (#1335) on the release list (2026-12-02). Both were played on an AYN Thor with Turnip 27.0.0-R2; Qualcomm's own driver was not run. No readiness rows are added.
+
+| File | Hunks | Change | Marker |
+|---|---|---|---|
+| `android/app/gradle.properties` | 1 | `nxGames` = the release titles (153) | `# PEANUTS:` comment line above the row |
+| `dm/tools/tests/test_android_frame_rate_games.py` | 1 | the two games' pinned caps, from their `game.tsv` frame rows | `# PEANUTS:` comment line above the rows |
+| `dm/games/0100A00019DE0000/README.md`, `dm/games/010008301AA96000/README.md` | 1 each | on the release list | `<!-- PEANUTS: ... -->` |

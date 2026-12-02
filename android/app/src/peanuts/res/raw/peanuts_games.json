@@ -152,7 +152,9 @@
     "01009B2016104000",
     "010021A0197BA000",
     "010089701567A000",
-    "0100F8D01A06E000"
+    "0100F8D01A06E000",
+    "0100A00019DE0000",
+    "010008301AA96000"
   ],
   "games": [
     {
@@ -1206,6 +1208,30 @@
       "contributors": [],
       "profile": "dm/games/0100535012974000/game.tsv",
       "note": "dm/games/0100535012974000/README.md"
+    },
+    {
+      "title_id": "0100A00019DE0000",
+      "name": "Hades II",
+      "profile_name": "Hades II",
+      "builds": [
+        {
+          "version": "v655360",
+          "number": 655360,
+          "display": "1.0.141667"
+        },
+        {
+          "version": "v0",
+          "number": 0,
+          "display": "0.0.126424"
+        }
+      ],
+      "readme_update": "0.0.126424, 1.0.141667",
+      "package": "v655360",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [],
+      "profile": "dm/games/0100A00019DE0000/game.tsv",
+      "note": "dm/games/0100A00019DE0000/README.md"
     },
     {
       "title_id": "0100F7E00C70E000",
@@ -2984,6 +3010,25 @@
       "contributors": [],
       "profile": "dm/games/01003D100E9C6000/game.tsv",
       "note": "dm/games/01003D100E9C6000/README.md"
+    },
+    {
+      "title_id": "010008301AA96000",
+      "name": "Tiebreak: Official Game of the ATP and WTA",
+      "profile_name": "Tiebreak: Official Game of the ATP and WTA",
+      "builds": [
+        {
+          "version": "v327680",
+          "number": 327680,
+          "display": "1.5.0"
+        }
+      ],
+      "readme_update": "1.5.0",
+      "package": "v327680",
+      "companion": false,
+      "since": "0.1.10",
+      "contributors": [],
+      "profile": "dm/games/010008301AA96000/game.tsv",
+      "note": "dm/games/010008301AA96000/README.md"
     },
     {
       "title_id": "010051F0207B2000",

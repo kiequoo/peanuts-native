@@ -318,6 +318,8 @@ The games tested for 0.1.1 were Link's Awakening, Echoes of Wisdom, Fire Emblem:
 
 0.1.10 also adds four more PICROSS games (S3, S7, S9 and the GENESIS & Master System edition) and ASTLIBRA Revision. Contributors played each on an Adreno phone, the PICROSS games for only a few puzzles on Qualcomm's own driver alone, ASTLIBRA Revision for about 20 minutes on both Qualcomm's own driver and Turnip.
 
+0.1.10 also adds Hades II and Tiebreak: Official Game of the ATP and WTA, both played on an AYN Thor with a Turnip driver.
+
 The 0.1.5 verification build was checked on an AYN Thor with Turnip v26.2.0 R5. Demon Slayer 2 reached the playable rooftop fight against Daki at about 30 fps. Tears of the Kingdom reached the opening cave and responded to movement. Kirby and the Forgotten Land prepared all 418 pipeline keys on its first launch, then reused the cache on relaunch. The other six additions have earlier, game-specific device checks.
 
 Settings › **About** › **Games** lists the games of the app you have installed, each with the version it builds.
