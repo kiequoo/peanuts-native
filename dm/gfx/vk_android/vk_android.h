@@ -14,6 +14,12 @@ __attribute__((visibility("default"))) void nxhost_prewarm_skip(void);   // PEAN
 // Without a window, presents are counted and dropped.
 #if defined(__ANDROID__)
 struct ANativeWindow;
+// PEANUTS: opt-in guest Vulkan. A WSI call holds its window generation until it returns.
+void *vka_guest_import(const char *name);
+int vka_guest_enabled(void);
+struct ANativeWindow *vka_guest_acquire_window(uint64_t *epoch);
+struct ANativeWindow *vka_guest_begin_wsi(uint64_t epoch);
+void vka_guest_end_wsi(void);
 __attribute__((visibility("default"))) void nxhost_set_window(struct ANativeWindow *w);
 __attribute__((visibility("default"))) int nxhost_vk_selftest(struct ANativeWindow *w, int frames);
 #else
