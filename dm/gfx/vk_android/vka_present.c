@@ -78,6 +78,7 @@ void nxhost_set_window(void *win) { plat_win_t *w = (plat_win_t *)win;
 }
 
 // PEANUTS: guest WSI borrows the window only while NVN does not own presentation.
+#if defined(__ANDROID__)
 ANativeWindow *vka_guest_acquire_window(uint64_t *epoch) {
     pthread_mutex_lock(&g_pmu);
     *epoch = g_guest_window.epoch;
@@ -93,6 +94,7 @@ ANativeWindow *vka_guest_begin_wsi(uint64_t epoch) {
     pthread_mutex_unlock(&g_pmu);
     return w;
 }
+#endif
 
 void vka_guest_end_wsi(void) {
     pthread_mutex_lock(&g_pmu);
