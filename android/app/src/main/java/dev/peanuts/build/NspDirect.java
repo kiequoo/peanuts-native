@@ -433,11 +433,6 @@ public final class NspDirect {
         }
     }
 
-    /** True when path is a direct NSP/XCI RomFS spec or Python manifest selector. */
-    public static boolean isDirectSpec(String path) {
-        return path != null && (path.startsWith("nsp:") || path.contains(MARKER));
-    }
-
     private static void addPath(Set<String> out, File f) {
         if (f != null) out.add(canon(f));
     }

@@ -276,11 +276,6 @@ final class Winter {
         }
     }
 
-    /** Whether a puff is still falling: the view draws again until it is gone (a still picture otherwise) */
-    static boolean puffing() {
-        synchronized (PUFFS) { return !PUFFS.isEmpty(); }
-    }
-
     // ---- The scene's shapes, made once for a field's size ----
 
     /** The scenes made for the last few field sizes: the screens and the Theme page's previews */

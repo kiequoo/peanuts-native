@@ -1287,12 +1287,6 @@ public final class Library {
         return c;
     }
 
-    /** A game the queue stopped (not the build card's): its build card, as the card of a stopped build, with Dismiss */
-    private View stoppedCard(BuildQueue.Item i) {
-        Build b = stoppedBuild(i);
-        return buildCard(b);
-    }
-
     /** A stopped item as the build card's Build: its message, code and step, as the build reported them */
     private static Build stoppedBuild(BuildQueue.Item i) {
         Build b = new Build(i.id, i.titleId(), i.name());

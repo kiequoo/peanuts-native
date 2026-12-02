@@ -103,9 +103,6 @@ public final class BuildPipeline {
         return history;
     }
 
-    /** The history when it was read already, else null (for a caller without a Context) */
-    public static BuildHistory historyNow() { return history; }
-
     /** The queue when it was read already, else null (for a caller without a Context) */
     public static BuildQueue queueNow() { return queue; }
 
@@ -231,9 +228,6 @@ public final class BuildPipeline {
             return t;
         }
     }
-
-    /** The shader count the running build reported (0: not yet) */
-    public static int stageShaders() { synchronized (CLOCK) { return shaders; } }
 
     /** A build of the queue ended (ready, or stopped for good: not a pause that put it back): into the history, with its steps' times when it ran here */
     private static void record(int id) {
