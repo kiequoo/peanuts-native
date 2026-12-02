@@ -360,9 +360,7 @@
       "package": "v65536",
       "companion": false,
       "since": "0.1.10",
-      "contributors": [
-        "codetz7"
-      ],
+      "contributors": [],
       "profile": "dm/games/010076F0049A2000/game.tsv",
       "note": "dm/games/010076F0049A2000/README.md"
     },
@@ -381,9 +379,7 @@
       "package": "v131072",
       "companion": false,
       "since": "0.1.10",
-      "contributors": [
-        "codetz7"
-      ],
+      "contributors": [],
       "profile": "dm/games/01007960049A0000/game.tsv",
       "note": "dm/games/01007960049A0000/README.md"
     },
@@ -402,9 +398,7 @@
       "package": "v131072",
       "companion": false,
       "since": "0.1.10",
-      "contributors": [
-        "codetz7"
-      ],
+      "contributors": [],
       "profile": "dm/games/01004A4010FEA000/game.tsv",
       "note": "dm/games/01004A4010FEA000/README.md"
     },
@@ -1948,9 +1942,7 @@
       "package": "v1179648",
       "companion": false,
       "since": "0.1.9",
-      "contributors": [
-        "codetz7"
-      ],
+      "contributors": [],
       "profile": "dm/games/01008FE00E2F6000/game.tsv",
       "note": "dm/games/01008FE00E2F6000/README.md"
     },

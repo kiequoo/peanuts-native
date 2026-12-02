@@ -93,7 +93,6 @@ DM_VK_CUBE_VIEW_FIX=1 through Extra Environment.
 - Main build: 1f4a4708615f76f7cad4f12b5c417806
 - Android host: 4ba6f3840b6f
 - Validation APK: peanuts-native-0.1.9-dev
-- CI run: codetz7/peanuts-native/actions/runs/46103601357
 - Depends on Vulkan renderer PR #970.
 
 ### Open

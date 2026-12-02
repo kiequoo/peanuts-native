@@ -49,9 +49,9 @@ Peanuts Native 0.1.10 includes 153 games. The Companion column shows whether a g
 | BALL x PIT | `010086A022444000` | 1.293, 1.308 | No | <a href="https://github.com/rossmessing"><img src="https://img.shields.io/badge/rossmessing-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="rossmessing"></a> |
 | Batman: Arkham Knight | `0100ACD0163D0000` | 1.0.5 | No | <a href="https://github.com/tapionallanaire"><img src="https://img.shields.io/badge/tapionallanaire-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="tapionallanaire"></a> |
 | Battle Brothers | `0100C5000F294000` | 1.14.0 | No | <a href="https://github.com/marojiro"><img src="https://img.shields.io/badge/marojiro-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="marojiro"></a> |
-| Bayonetta | `010076F0049A2000` | 1.1 | No | <a href="https://github.com/codetz7"><img src="https://img.shields.io/badge/codetz7-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="codetz7"></a> |
-| Bayonetta 2 | `01007960049A0000` | 1.2 | No | <a href="https://github.com/codetz7"><img src="https://img.shields.io/badge/codetz7-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="codetz7"></a> |
-| Bayonetta 3 | `01004A4010FEA000` | 1.2.0 | No | <a href="https://github.com/codetz7"><img src="https://img.shields.io/badge/codetz7-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="codetz7"></a> |
+| Bayonetta | `010076F0049A2000` | 1.1 | No |  |
+| Bayonetta 2 | `01007960049A0000` | 1.2 | No |  |
+| Bayonetta 3 | `01004A4010FEA000` | 1.2.0 | No |  |
 | Bluey: The Videogame | `01008C2019598000` | 1.0.13 | No | <a href="https://github.com/Filip722"><img src="https://img.shields.io/badge/Filip722-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Filip722"></a> |
 | Broforce | `010060A00B53C000` | 1.1.3167 | No | <a href="https://github.com/rossmessing"><img src="https://img.shields.io/badge/rossmessing-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="rossmessing"></a> |
 | Captain Toad: Treasure Tracker | `01009BF0072D4000` | 1.4.2 | No | <a href="https://github.com/intermission88"><img src="https://img.shields.io/badge/intermission88-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="intermission88"></a> |
@@ -126,7 +126,7 @@ Peanuts Native 0.1.10 includes 153 games. The Companion column shows whether a g
 | OCTOPATH TRAVELER II | `0100A3501946E000` | 1.1.1 | No | <a href="https://github.com/zelkibuilds"><img src="https://img.shields.io/badge/zelkibuilds-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="zelkibuilds"></a> |
 | Ōkami HD | `0100276009872000` | 1.0.0 | No | <a href="https://github.com/darth0n3"><img src="https://img.shields.io/badge/darth0n3-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="darth0n3"></a> |
 | One Piece Odyssey Deluxe Edition | `0100D9601A994000` | 1.0.0 | No |  |
-| One Piece: Pirate Warriors 4 | `01008FE00E2F6000` | 1.0.0, 1.8.7 | No | <a href="https://github.com/codetz7"><img src="https://img.shields.io/badge/codetz7-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="codetz7"></a> |
+| One Piece: Pirate Warriors 4 | `01008FE00E2F6000` | 1.0.0, 1.8.7 | No |  |
 | Ori and the Will of the Wisps | `01008DD013200000` | 1.2.1 | No |  |
 | Paper Mario: The Thousand-Year Door | `0100ECD018EBE000` | 1.0.1 | No | <a href="https://github.com/Filip722"><img src="https://img.shields.io/badge/Filip722-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Filip722"></a> |
 | Pepper Grinder | `0100B98019068000` | 1.0.4 | No | <a href="https://github.com/rossmessing"><img src="https://img.shields.io/badge/rossmessing-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="rossmessing"></a> |
@@ -226,7 +226,7 @@ What Peanuts Native has beyond running a game, and who made it. Everyone's work 
 | Crash-safe saves | A save is written in place with a recovery journal, and only changed files are copied. | [vhoxha08](https://github.com/vhoxha08) | #732, #733 |
 | CTGP Deluxe in Mario Kart 8 Deluxe | Converts the original download on the device: all 64 tracks, 16 extra cups beside the game's own, title screen, speedometer, second music, song titles, records and trophies of their own. | [davdxpx](https://github.com/davdxpx) | #1135, #1256 |
 | DLC mods and the order of mods | A mod for a DLC changes that DLC, and you choose which mod wins. | [davdxpx](https://github.com/davdxpx) | #1091, #1253 |
-| EGL and OpenGL ES | Forwarded on Android and shared with NVN, from codetz7's first version, for STORM CONNECTIONS. | [tapionallanaire](https://github.com/tapionallanaire) | #843, #844, #847, #850, #853 |
+| EGL and OpenGL ES | Forwarded on Android and shared with NVN, for STORM CONNECTIONS. | [tapionallanaire](https://github.com/tapionallanaire) | #843, #844, #847, #850, #853 |
 | Faster shader split and rewrite | Yaz0 in C (Mario Kart 8 Deluxe's split from 8:09 to 16 s on the phone), the walk of a .nup by its nodes, and the code rewrite on the fast cores. | [davdxpx](https://github.com/davdxpx) | #150 |
 | First-run setup | One question at a time, and the peanut cracks open as you go. | [davdxpx](https://github.com/davdxpx) | #698 |
 | From the big app to the small one | Built games keep playing without a kit and without internet, and the first build asks in plain words. | [davdxpx](https://github.com/davdxpx) | #1346 |
@@ -454,7 +454,7 @@ Everyone who brought code, games and tools to Peanuts Native, with what they mad
 - **Brought to Peanuts Native:** Batman: Arkham Knight, CRISIS CORE –FINAL FANTASY VII– REUNION, Double Dragon Revive, DRAGON QUEST VII Reimagined, FANTASIAN Neo Dimension, FANTASY LIFE i: The Girl Who Steals Time, Hogwarts Legacy, NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS, NARUTO X BORUTO Ultimate Ninja STORM CONNECTIONS (US release), The Legend of Heroes: Trails through Daybreak II, Trails in the Sky 1st Chapter, Trails in the Sky 2nd Chapter, Xenoblade Chronicles 2, Xenoblade Chronicles 3, Xenoblade Chronicles: Definitive Edition
 - **Load NSP and XCI directly:** Uncompressed files build and play in place, without a second copy. (#1183)
 - **Guest Vulkan:** The presentation path for games that bring their own Vulkan renderer. (#996)
-- **EGL and OpenGL ES:** Forwarded on Android and shared with NVN, from codetz7's first version, for STORM CONNECTIONS. (#843, #844, #847, #850, #853)
+- **EGL and OpenGL ES:** Forwarded on Android and shared with NVN, for STORM CONNECTIONS. (#843, #844, #847, #850, #853)
 - **Xenoblade Chronicles:** Definitive Edition, 2 and 3 on Android. (#639 to #642, #645)
 - **Graphics:** Texture and sampler handles against the executing pools, bindless handles from local memory, 64 KB packaged tiles, small layered targets that wait for their pipeline, cheaper texel buffers, and no NaN in FINAL FANTASY RESONANCE's light. (#567, #572, #785, #838, #1079, #1172)
 - **Games:** Hogwarts Legacy with its thermal cap and Hogsmeade at 60 fps, the Trails games, FANTASY LIFE i, Batman: Arkham Knight's roads, and groundwork for Trails beyond the Horizon and Borderlands 3. (#513, #580, #657, #1157 to #1159, #1173)
@@ -659,18 +659,6 @@ Everyone who brought code, games and tools to Peanuts Native, with what they mad
 
 - **Brought to Peanuts Native:** Battle Brothers, DEAD OR ALIVE Xtreme 3 Scarlet
 - **Tools:** KTGL archives that carry their index. (#1244)
-
-</details>
-
-<details>
-<summary><b>codetz7</b></summary>
-
-[github.com/codetz7](https://github.com/codetz7)
-
-- **Brought to Peanuts Native:** Bayonetta, Bayonetta 2, Bayonetta 3, One Piece: Pirate Warriors 4
-- **Graphics:** Six-face cubemap views, and the first version of OpenGL ES for STORM CONNECTIONS. (#637, #970)
-- **Import:** Files that are no DLC are refused by name. (#968)
-- **Tools:** Unreal pak version 7 and an exact file read, groundwork for MY HERO ONE'S JUSTICE 2. (#1025, #1026)
 
 </details>
 
