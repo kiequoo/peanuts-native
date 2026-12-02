@@ -780,13 +780,16 @@ fail:
     free(tab); nx_node_free(root); return NULL;
 }
 
-typedef struct { NxNca *n; int s; uint8_t *dm, *fm; uint64_t dms, fms, data; } RomCtx;
+// left: how many more directory / file entries the walk may visit. A sound RomFS visits each entry once, and an entry takes at least 0x18 (directory) or 0x20
+// (file) bytes of its table; entries that share children would otherwise make the tree grow exponentially with the depth
+typedef struct { NxNca *n; int s; uint8_t *dm, *fm; uint64_t dms, fms, data, dirs_left, files_left; } RomCtx;
 static int romfs_walk(RomCtx *c, NxNode *dir, uint32_t d, int depth) {
     if (depth > 64) { nx_err("RomFS too deep"); return -1; }
     if ((uint64_t)d + 0x18 > c->dms) { nx_err("RomFS directory entry out of range"); return -1; }
     const uint8_t *e = c->dm + d; uint32_t child = u32(e + 8), file = u32(e + 12);
     while (file != 0xFFFFFFFFu) {
         if ((uint64_t)file + 0x20 > c->fms) { nx_err("RomFS file entry out of range"); return -1; }
+        if (!c->files_left--) { nx_err("RomFS has more files than its table holds"); return -1; }
         const uint8_t *f = c->fm + file; uint32_t nl = u32(f + 0x1C); if ((uint64_t)file + 0x20 + nl > c->fms) { nx_err("RomFS file name out of range"); return -1; }
         NxNode *k = nx_node_new((const char *)f + 0x20, nl, 0); if (!k) { nx_err("out of memory"); return -1; }
         k->nca = c->n; k->sec = c->s; k->off = c->data + u64(f + 8); k->size = u64(f + 16);
@@ -795,6 +798,7 @@ static int romfs_walk(RomCtx *c, NxNode *dir, uint32_t d, int depth) {
     }
     while (child != 0xFFFFFFFFu) {
         if ((uint64_t)child + 0x18 > c->dms) { nx_err("RomFS directory entry out of range"); return -1; }
+        if (!c->dirs_left--) { nx_err("RomFS has more directories than its table holds"); return -1; }
         const uint8_t *s = c->dm + child; uint32_t nl = u32(s + 0x14); if ((uint64_t)child + 0x18 + nl > c->dms) { nx_err("RomFS directory name out of range"); return -1; }
         NxNode *k = nx_node_new((const char *)s + 0x18, nl, 1); if (!k) { nx_err("out of memory"); return -1; }
         if (!nx_node_add(dir, k)) { nx_node_free(k); return -1; }
@@ -805,7 +809,7 @@ static int romfs_walk(RomCtx *c, NxNode *dir, uint32_t d, int depth) {
 }
 
 NxNode *nx_romfs_tree(NxNca *n, int s) {
-    NxSection *S = &n->sec[s]; uint8_t h[0x50]; RomCtx c = { n, s, NULL, NULL, 0, 0, 0 }; NxNode *root = NULL;
+    NxSection *S = &n->sec[s]; uint8_t h[0x50]; RomCtx c = { n, s, NULL, NULL, 0, 0, 0, 0, 0 }; NxNode *root = NULL;
     if (!S->present || S->fs_type != NX_FS_ROMFS) NX_FAIL("%s: section %d is not a RomFS", n->id, s);
     if (nx_sec_read(n, s, S->data_off, h, 0x50)) goto fail;
     if (u64(h) != 0x50) NX_FAIL("%s: section %d has no RomFS header (wrong key or base?)", n->id, s);
@@ -813,6 +817,7 @@ NxNode *nx_romfs_tree(NxNca *n, int s) {
     if (c.dms > (512u << 20) || c.fms > (512u << 20)) NX_FAIL("%s: RomFS tables too large", n->id);
     if (!(c.dm = malloc((size_t)c.dms + 1)) || !(c.fm = malloc((size_t)c.fms + 1))) NX_FAIL("out of memory");
     if (nx_sec_read(n, s, S->data_off + dmo, c.dm, (size_t)c.dms) || nx_sec_read(n, s, S->data_off + fmo, c.fm, (size_t)c.fms)) goto fail;
+    c.dirs_left = c.dms / 0x18; c.files_left = c.fms / 0x20;
     if (!(root = nx_node_new("", 0, 1))) NX_FAIL("out of memory");
     if (romfs_walk(&c, root, 0, 0)) goto fail;
     free(c.dm); free(c.fm); return root;
