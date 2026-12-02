@@ -97,5 +97,5 @@ The app asks once which layout you want (twice if you pick **Later** the first t
 
 ## Sources
 
-`InGamePanel.java`, `dev/peanuts/ingame/` (`GameMenu`, `Rail`, `GameRows`, `BottomScreen`, `BottomMenu`), `SidePanel.java`, `PadPanel.java`, `TouchControls.java`, `PanelLook.java`, `Overlay.java`, `Lsfg.java`, `GameUpscaler.java`, `peanuts/UPSTREAM-EDITS.md` (In-game menus).
+`InGamePanel.java`, `dev/peanuts/ingame/` (`GameMenu`, `Rail`, `GameRows`, `BottomScreen`, `BottomMenu`), `SidePanel.java`, `PadPanel.java`, `TouchControls.java`, `PanelLook.java`, `Overlay.java`, `Lsfg.java`, `GameUpscaler.java`.
 <!-- PEANUTS end -->

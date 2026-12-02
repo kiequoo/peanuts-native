@@ -20,7 +20,7 @@
 // generates is the per-title profile.bin, from dm/games/game.py's own header() output; it checks that header() never emits a macro name outside its
 // own SCALAR/PRESENCE/ARRAY_NAMES tables (peanuts/scripts/check-runtime-profile.sh runs that, as check-all, over every profile under dm/games and fails
 // the same way) - but a new SCALAR macro needing a `#define` here, and a new ARRAY_NAMES macro needing a converted call site, are both edits a person
-// still has to make by hand in this file and at that site; see peanuts/UPSTREAM-EDITS.md for the full list of sites a rebase conflict here implies.
+// still has to make by hand in this file and at that site.
 #pragma once
 #include "profile_rt.h"
 

@@ -48,7 +48,6 @@ class Hook(unittest.TestCase):
 
     def test_listed_in_peanuts_md(self):
         self.assertIn('FrontendFolder.titleIdOf', read(REPO / 'PEANUTS.md'))
-        self.assertIn('FrontendFolder.titleIdOf', read(REPO / 'peanuts/UPSTREAM-EDITS.md'))
 
 
 class UpstreamNames(unittest.TestCase):

@@ -126,7 +126,7 @@ enum { OBS_UE_MALLOC = 21,                                       // Unreal's FMa
        OBS_UE_REGION = 26,                                             // the store of Unreal's engine region size before nninitStartup reserves it: the register its upper bits name (dm/tools/ue_region.py, hle_svc.c)
        OBS_SEAD_RATE = 27,                                             // sead's frame-rate controller's sdiv of 60 by its interval: dividend, divisor and controller registers in its upper bits (dm/tools/nso_code.py sead_find, hle_fpslock.c)
        // PEANUTS: 28-34 were Switch 2 games' gates (Pokopia, Ocarina of Time, Donkey Kong Bananza, Mario Kart World, Mario Tennis Fever), removed with
-       // their profiles and host files (Switch 1 only; peanuts/upstream-dropped.txt). The numbers stay taken: a rewritten module may still name them
+       // their profiles and host files (Switch 1 only; peanuts/scripts/dropped.py). The numbers stay taken: a rewritten module may still name them
        OBS_MK8_CUPS = 35,                                              // PEANUTS: Mario Kart 8 Deluxe 4.0.1's extra cups: the site's kind and registers in its upper bits (its patches.py, hle_mk8_cups.c)
        OBS_MK8_HUD = 36,                                               // PEANUTS: Mario Kart 8 Deluxe 4.0.1's race HUD additions (CTGP Deluxe's speedometer): its patches.py, hle_mk8_hud.c
        OBS_MAX = 37 };   // PEANUTS: 28-34 have no callback here (the Switch 2 games' gates, above)

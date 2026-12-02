@@ -268,12 +268,9 @@ class Wiring(unittest.TestCase):
         self.assertTrue(equiv.is_file())
         for before in ('6bc30f06074b', 'eaf706b807d5', '2590f2d24457'):   # the files before #164, before #177 and before #290
             self.assertFalse((REPO / f'dm/tools/rewriter_equiv/patch_nso.py.{before}').exists())
-        unmarked = (REPO / 'peanuts/upstream-unmarked.txt').read_text(encoding='utf-8')
-        self.assertIn(f'dm/tools/rewriter_equiv/{name}\t', unmarked)
         files = [REPO / 'dm/tools/rewriter_equiv' / f'patch_nso.py.{c}' for c in self.CHAIN]
         for f in files:
             self.assertTrue(f.is_file(), f.name)
-            self.assertIn(f'dm/tools/rewriter_equiv/{f.name}\t', unmarked)
             self.assertEqual(forks(f.read_text(encoding='utf-8')), forks(SRC), f'{f.name}: in_forks is not the current file\'s')
         first = files[0].read_text(encoding='utf-8') if files else SRC
         self.assertEqual(without_forks(first), equiv.read_text(encoding='utf-8'), f'{name} is not {files[0].name if files else "patch_nso.py"} without in_forks: the '

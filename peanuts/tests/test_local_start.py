@@ -120,12 +120,10 @@ class Wiring(unittest.TestCase):
         self.assertIn('ModsFingerprint.lines(Collections.emptyList(), ', complete)   # only the cheats and the variant: no mod file is read here
         self.assertNotIn('Hashes', complete)
 
-    def test_hook_list_and_inventory(self):
+    def test_hook_list(self):
         self.assertIn('LocalStart.hold', (REPO / 'PEANUTS.md').read_text(encoding='utf-8'))
         self.assertIn('LocalStart.lines', (REPO / 'PEANUTS.md').read_text(encoding='utf-8'))
         self.assertIn('LocalStart.complete', (REPO / 'PEANUTS.md').read_text(encoding='utf-8'))
-        inv = (REPO / 'peanuts/UPSTREAM-EDITS.md').read_text(encoding='utf-8')
-        self.assertIn('## Peanuts Local: the start lines of Play together', inv)
 
     def test_wifi_lock_mode(self):
         s = (LOCAL / 'LocalStart.java').read_text(encoding='utf-8')

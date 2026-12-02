@@ -192,8 +192,6 @@ class Wiring(unittest.TestCase):
         hook = [l for l in ond.splitlines() if 'Library.queuePrepare' in l]
         self.assertEqual(len(hook), 1)
         self.assertIn('PEANUTS', hook[0])
-        edits = read(REPO / 'peanuts/UPSTREAM-EDITS.md')
-        self.assertIn('Library.queuePrepare', edits)
 
     def test_ctl(self):
         ctl = read(APP / 'main/java/dev/peanuts/ctl/Ctl.java')

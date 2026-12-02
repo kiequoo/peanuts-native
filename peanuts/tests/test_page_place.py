@@ -1,4 +1,4 @@
-"""Back keeps your place: Settings, Advanced and a game's page come back where they were (UPSTREAM-EDITS Round 41).
+"""Back keeps your place: Settings, Advanced and a game's page come back where they were.
 
 MainActivity builds a page anew for every change, in a new ScrollView without a view id, so nothing kept where the page was: Back from Advanced, a rotation
 or a window resize, and the activity made again (dark mode, a fold, Android ending the process) showed Settings at the top, and a controller's focus on its
