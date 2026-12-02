@@ -1,6 +1,6 @@
 {
   "about": "Written by peanuts/scripts/games_catalog.py from peanuts/release-titles.txt, dm/games/<title ID>/game.tsv and peanuts/games.tsv. Do not edit by hand.",
-  "app_version": "0.1.9",
+  "app_version": "0.1.10",
   "readme_order": [
     "01006BB00C6F0000",
     "01008CF01BAAC000",
@@ -621,7 +621,7 @@
       ],
       "readme_update": "1.5.28",
       "package": "v1966080",
-      "companion": false,
+      "companion": true,
       "since": "0.1.10",
       "contributors": [
         "bryan-era24"
@@ -1494,7 +1494,7 @@
       ],
       "readme_update": "1.0.1",
       "package": "v65536",
-      "companion": false,
+      "companion": true,
       "since": "0.1.10",
       "contributors": [
         "aaron4567891-prog"
@@ -1619,7 +1619,7 @@
       ],
       "readme_update": "1.0.0",
       "package": "v0",
-      "companion": false,
+      "companion": true,
       "since": "0.1.10",
       "contributors": [
         "raptaml"
@@ -2276,7 +2276,7 @@
       ],
       "readme_update": "1.1.1",
       "package": "v262144",
-      "companion": false,
+      "companion": true,
       "since": null,
       "contributors": [],
       "profile": "dm/games/01001F5010DFA000/game.tsv",
@@ -2314,7 +2314,7 @@
       ],
       "readme_update": "1.0.0",
       "package": "v0",
-      "companion": false,
+      "companion": true,
       "since": "0.1.8",
       "contributors": [
         "shamonj03"
@@ -2792,7 +2792,7 @@
       ],
       "readme_update": "1.7.9b",
       "package": "v524288",
-      "companion": false,
+      "companion": true,
       "since": "0.1.10",
       "contributors": [],
       "profile": "dm/games/010021C000B6A000/game.tsv",
@@ -3236,7 +3236,7 @@
       ],
       "readme_update": "2.2.1",
       "package": "v720896",
-      "companion": false,
+      "companion": true,
       "since": "0.1.10",
       "contributors": [
         "tapionallanaire"
@@ -3257,7 +3257,7 @@
       ],
       "readme_update": "1.0.2",
       "package": "v131072",
-      "companion": false,
+      "companion": true,
       "since": null,
       "contributors": [],
       "profile": "dm/games/0100453019AA8000/game.tsv",
