@@ -84,7 +84,13 @@ public final class UsersPage {
         p.below = below;
         p.tail = tail;
         p.refresh();
-        col.getViewTreeObserver().addOnWindowFocusChangeListener(has -> { if (has && col.isAttachedToWindow()) p.refresh(); });
+        // on the window's observer only while col is in it: added there for good, every Settings laid out again left one more (and its page) behind
+        android.view.ViewTreeObserver.OnWindowFocusChangeListener focus = has -> { if (has && col.isAttachedToWindow()) p.refresh(); };
+        col.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(View v) { v.getViewTreeObserver().addOnWindowFocusChangeListener(focus); }
+            @Override public void onViewDetachedFromWindow(View v) { v.getViewTreeObserver().removeOnWindowFocusChangeListener(focus); }
+        });
+        if (col.isAttachedToWindow()) col.getViewTreeObserver().addOnWindowFocusChangeListener(focus);
         return p;
     }
 
