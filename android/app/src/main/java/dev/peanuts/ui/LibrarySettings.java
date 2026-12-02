@@ -504,7 +504,7 @@ public final class LibrarySettings {
             if (in == null) throw new IOException("the picker gave no file");
             byte[] buf = new byte[65536]; int n; long total = 0;
             while ((n = in.read(buf)) > 0) { o.write(buf, 0, n); total += n; if (total > 1 << 20) throw new IOException("that file is too large for a prod.keys"); }
-        } catch (IOException e) { tmp.delete(); keysRefused(a, "keys: " + e.getMessage()); return; }
+        } catch (IOException | SecurityException e) { tmp.delete(); keysRefused(a, "keys: " + e.getMessage()); return; }   // SecurityException: a grant the provider refused
         ImporterPort imp = ImporterPort.get();
         if (!imp.available()) {
             if (!tmp.renameTo(out)) { tmp.delete(); error(a, "Could not place the keys in " + out); return; }
@@ -630,7 +630,7 @@ public final class LibrarySettings {
                 if (in == null) throw new IOException("the picker gave no file");
                 byte[] buf = new byte[1 << 20]; int n; long total = 0;
                 while ((n = in.read(buf)) > 0) { o.write(buf, 0, n); total += n; if (total > 8L << 30) throw new IOException("that file is too large for a firmware zip"); }
-            } catch (IOException e) {
+            } catch (IOException | RuntimeException e) {   // RuntimeException: a SecurityException or a provider's own failure, off the main thread
                 tmp.delete();
                 UI.post(() -> { fontsState = "Firmware not added: could not copy the zip (" + e.getMessage() + ")"; refreshRows(); });
                 return;
