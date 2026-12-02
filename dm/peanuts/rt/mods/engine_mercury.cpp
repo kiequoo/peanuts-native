@@ -135,6 +135,9 @@ bool ModRuntime::DecodeBctex(std::span<const u8> file, Image& out) {
                     pixels.size());
         return false;
     }
+    if (width > 16384 || height > 16384) { // PNRT: the largest Switch texture; larger, the u32 size math wrapped
+        return false;
+    }
     static constexpr u32 FormatBc1 = 0x42, FormatBc3 = 0x44;
     if (format == FormatBc1 || format == FormatBc3) {
         // Block-compressed. The tiling works on 4x4 blocks rather than pixels, so the deswizzle
