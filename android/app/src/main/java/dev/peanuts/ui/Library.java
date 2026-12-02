@@ -1231,62 +1231,6 @@ public final class Library {
                 });
     }
 
-    /** Stop all: the game that builds stops and every waiting game leaves the queue; asks first */
-    private void stopAllAsk() {
-        List<BuildQueue.Item> w = queueWaiting();
-        Build b = build;
-        String now = b != null && !b.failed ? "The build of " + b.name + " stops, and " : "";
-        String rest = w.size() == 1 ? w.get(0).name() + " leaves the queue." : w.size() + " waiting games leave the queue.";
-        PUi.confirmDanger(a, "Stop the build queue?", now + rest + " What is built so far is kept, and Build adds a game again.",
-                "Stop all", () -> { Haptics.play(anchor(), Haptics.Word.CLICK); BuildPipeline.cancelAll(a); });
-    }
-
-    /** The Building filter's card of the games that wait: each with its place and Remove, what the queue waits for, and Stop all */
-    private View queueCard(List<BuildQueue.Item> waiting) {
-        LinearLayout c = PUi.card(a);
-        int p16 = PUi.dp(a, 16);
-        c.setPadding(p16, p16, p16, p16);
-        boolean paused = BuildPipeline.held();
-        c.addView(PUi.text(a, paused ? "The build queue is paused" : "Up next", 17, R.color.bn_text, 700));
-        String w = BuildPipeline.waitReason();
-        PUi.add(c, PUi.small(a, paused ? "Resume goes on with " + waiting.get(0).name() + ", where it stopped."
-                : w != null ? BuildQueue.waitText(w)
-                : "They build one after the other. Before each one the queue waits while the phone is hot, the battery is low or a game runs."), 4);
-        for (BuildQueue.Item i : waiting) {
-            LinearLayout row = PUi.row(a);
-            row.setGravity(Gravity.CENTER_VERTICAL);
-            TextView tile = PUi.tile(a, i.name(), 40);
-            Bitmap bm = icons.get(i.titleId());
-            if (bm != null) PUi.tileIcon(tile, bm);
-            row.addView(tile);
-            LinearLayout info = new LinearLayout(a);
-            info.setOrientation(LinearLayout.VERTICAL);
-            info.setPadding(PUi.dp(a, 12), 0, PUi.dp(a, 8), 0);
-            TextView n = PUi.text(a, i.name(), 15, R.color.bn_text, 600);
-            n.setMaxLines(1);
-            n.setEllipsize(TextUtils.TruncateAt.END);
-            info.addView(n);
-            String place = BuildPipeline.queueNow() == null ? "" : BuildPipeline.queueNow().placeText(i);
-            info.addView(PUi.small(a, place.isEmpty() ? "Waits in the queue" : place));
-            row.addView(info, PUi.weight());
-            Button rm = PUi.button(a, "Remove", PUi.Kind.QUIET, v -> { Haptics.play(v, Haptics.Word.TICK); removeAsk(i); });
-            rm.setContentDescription("Remove " + i.name() + " from the queue");
-            rm.setOnKeyListener(shoulders);
-            focusRing(rm, Color.TRANSPARENT);
-            track(rm, "queue:" + i.titleId(), null);
-            row.addView(rm, PUi.wrap());
-            PUi.add(c, row, 12);
-        }
-        Button stop = PUi.button(a, "Stop all", paused ? PUi.Kind.SOFT : PUi.Kind.TONAL, v -> stopAllAsk());
-        stop.setOnKeyListener(shoulders);
-        if (paused) {
-            Button go = PUi.button(a, "Resume", PUi.Kind.TONAL, v -> { Haptics.play(v, Haptics.Word.HEAVY); BuildPipeline.release(a); });
-            go.setOnKeyListener(shoulders);
-            PUi.add(c, PUi.pair(a, go, stop), 14);
-        } else PUi.add(c, stop, 14, PUi.wrap());
-        return c;
-    }
-
     /** A stopped item as the build card's Build: its message, code and step, as the build reported them */
     private static Build stoppedBuild(BuildQueue.Item i) {
         Build b = new Build(i.id, i.titleId(), i.name());
