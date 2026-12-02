@@ -78,7 +78,7 @@ public final class AmiiboPage {
     }
 
     /** The area is left (another area, the tiles) */
-    public static void leave() { detail = null; query = ""; body = null; }
+    public static void leave() { detail = null; query = ""; body = null; owner = null; }   // owner too: the page's Activity is not kept after it
 
     private static void build() {
         Activity a = owner;
