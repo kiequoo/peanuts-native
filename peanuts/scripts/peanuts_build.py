@@ -559,6 +559,16 @@ def pairs_bytes(game_dir):
     return bytes(out)
 
 
+def pack_title(pack_dir):
+    """The title ID in the pack's pack.tsv (its title_id row), or None"""
+    try: lines = (Path(pack_dir) / 'pack.tsv').read_text(encoding='utf-8', errors='replace').splitlines()
+    except OSError: return None
+    for line in lines:
+        key, _, val = line.partition('\t')
+        if key == 'title_id' and re.fullmatch(r'[0-9A-Fa-f]{16}', val.strip()): return val.strip().upper()
+    return None
+
+
 def keep_pairs(pack_dir, app):
     """<pack>/kit/pairs.bin, as a build on the phone keeps it (Kits.keep): an app that downloads its build kits plays the pack without one"""
     d = Path(pack_dir) / 'kit'
@@ -667,7 +677,9 @@ def main():
     else:
         pack_dir = Path(done) if done else fallback_pack(target, app, pack_extra)
         if pack_dir is None or not pack_dir.is_dir(): die(f'the pack folder was not found (pack_android.py printed no done: line; expected {pack_dir})')
-        keep_pairs(pack_dir, app)
+        app = app or pack_title(pack_dir)   # a .nup or dump whose name has no [title ID]: the pack says which game it is
+        if app: keep_pairs(pack_dir, app)
+        else: say(f'[RED] {pack_dir}: no title ID in the name nor in pack.tsv, so no kit/pairs.bin (an app that downloads its build kits needs it)')
 
     device = None
     if args.push:
