@@ -69,11 +69,12 @@ def table(amiibo, games, commit):
 def main(argv):
     if len(argv) == 4 and argv[1] == "--fetch":
         commit, dst = argv[2], argv[3]
-        read = lambda name: json.loads(urllib.request.urlopen(RAW.format(commit=commit, name=name), timeout=60).read().decode("utf-8"))
+        def read(name):
+            with urllib.request.urlopen(RAW.format(commit=commit, name=name), timeout=60) as r: return json.loads(r.read().decode("utf-8"))
         amiibo, games = read("amiibo.json"), read("games_info.json")
     elif len(argv) in (4, 5):
-        amiibo = json.loads(open(argv[1], encoding="utf-8").read())
-        games = json.loads(open(argv[2], encoding="utf-8").read())
+        with open(argv[1], encoding="utf-8") as f: amiibo = json.load(f)
+        with open(argv[2], encoding="utf-8") as f: games = json.load(f)
         dst, commit = argv[3], argv[4] if len(argv) == 5 else "unknown"
     else:
         sys.exit(__doc__)
