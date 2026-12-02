@@ -341,8 +341,9 @@ std::optional<s64> ModRuntime::FindPlayerNode(const PlayerFind& spec) const {
                 if (word != vtable) {
                     continue;
                 }
-                const u32 pos = at + static_cast<u32>(spec.pos_offset);
-                if (pos + 8 > 0x1000) {
+                // PNRT: signed, so a negative pos_offset from the manifest cannot wrap past the check
+                const s64 pos = static_cast<s64>(at) + spec.pos_offset;
+                if (pos < 0 || pos + 8 > 0x1000) {
                     continue; // coordinates spill into the next page; skip rather than fault
                 }
                 f32 x{}, y{};
