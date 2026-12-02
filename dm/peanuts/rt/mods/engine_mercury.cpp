@@ -44,6 +44,10 @@ std::vector<u8> InflateGzip(std::span<const u8> in) {
     zs.avail_in = static_cast<uInt>(in.size());
     for (int status = Z_OK; status != Z_STREAM_END;) {
         if (used == out.size()) {
+            if (out.size() >= (64u << 20)) { // PNRT: 64 MiB at most, as Yaz0 (MaxWholeRead): a gzip bomb
+                inflateEnd(&zs);              // grew the buffer until memory ran out
+                return {};
+            }
             out.resize(out.size() * 2);
         }
         zs.next_out = out.data() + used;

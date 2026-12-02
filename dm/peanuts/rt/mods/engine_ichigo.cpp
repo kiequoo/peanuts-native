@@ -32,7 +32,7 @@ std::vector<u8> ModRuntime::DecodeLzss(std::span<const u8> in) {
     u32 size{};
     std::memcpy(&size, in.data(), 4);
     std::vector<u8> out;
-    out.reserve(size);
+    out.reserve(std::min<size_t>(size, in.size() * 9)); // PNRT: 2 bytes give at most 18, so no 4 GiB reserve from a 32-bit size
     std::array<u8, 4096> ring{};
     u32 r = 0xFEE;
     size_t i = 4;
