@@ -277,7 +277,7 @@ final class CustomTheme {
                 if (FILE.equals(e.getName())) j = new JSONObject(new String(readCapped(z), StandardCharsets.UTF_8));
                 else if (IMAGE.equals(e.getName())) image = readCapped(z);
             }
-        } catch (JSONException e) { return false; }
+        } catch (JSONException | IllegalArgumentException e) { return false; }   // IllegalArgumentException: an entry name that is not UTF-8 (ZipInputStream)
         if (j == null) return false;
         String ground = j.optString("ground"), accent = j.optString("accent"), kind = j.optString("kind");
         if (!known(ground, GROUNDS).equals(ground) || !known(accent, ACCENTS).equals(accent) || !(PICTURE.equals(kind) || COLOUR.equals(kind))) return false;
