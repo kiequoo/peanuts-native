@@ -92,6 +92,8 @@ int plat_mem_region(uint64_t addr, uint64_t *start, uint64_t *size, int *prot) {
     fclose(f); return r;
 }
 void *plat_mem_alias(void *addr, size_t len) { (void)addr; (void)len; RED_ONCE("a writable alias of guest pages is not yet on Linux (needs memfd-backed modules, linux/PORTING.md)"); return NULL; }
+// PEANUTS: plat_mem_alias_at maps a writable view at a fixed address (hook modules, svcMapProcessMemory). Requires memfd-backed module arenas; not supported on Linux yet
+int plat_mem_alias_at(void *at, void *addr, size_t len) { (void)at; (void)addr; (void)len; errno = ENOTSUP; return -1; }
 void plat_icache_invalidate(void *p, size_t len) { __builtin___clear_cache((char *)p, (char *)p + len); }
 size_t plat_page_size(void) { return (size_t)getpagesize(); }
 #define GUEST_VA_END (1ull << 39)
@@ -561,6 +563,10 @@ void plat_swap_recover(const char *b) {
         return;
     }
 }
+// PEANUTS: plat_clone_changed copies only changed files vs base. Linux has no .dm-keep xattr optimisation; fall back to a full clone (save transactions still work)
+int plat_clone_changed(const char *from, const char *base, const char *to) { (void)base; return plat_clone_tree(from, to); }
+// PEANUTS: plat_update_tree updates an existing work tree in place. Not implemented on Linux; returning -1 makes the caller (hle_fs.c) fall back to plat_clone_tree
+int plat_update_tree(const char *from, const char *to) { (void)from; (void)to; errno = ENOTSUP; return -1; }
 static const char *xname(const char *name, char *b, size_t n) { snprintf(b, n, "user.%s", name); return b; }
 static int xattr_absent(int r) { if (r < 0 && errno == EOPNOTSUPP) errno = PLAT_ENOATTR; return r; }
 ssize_t plat_getxattr(const char *path, const char *name, void *buf, size_t n) { char x[256]; ssize_t r = lgetxattr(path, xname(name, x, sizeof x), buf, n); xattr_absent((int)r); return r; }
