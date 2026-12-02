@@ -281,7 +281,7 @@ public final class GamePictures {
 
     /** A picture as the cover: cut square from its middle, COVER_PX wide, in the place the app reads covers from (the game's own kept first) */
     static void setCover(Context c, String id, InputStream in) throws IOException {
-        Bitmap b = decode(in, COVER_PX);
+        Bitmap b = decode(in, COVER_PX, false);
         int s = Math.min(b.getWidth(), b.getHeight());
         Bitmap sq = Bitmap.createBitmap(COVER_PX, COVER_PX, Bitmap.Config.ARGB_8888);
         new Canvas(sq).drawBitmap(b, new android.graphics.Rect((b.getWidth() - s) / 2, (b.getHeight() - s) / 2, (b.getWidth() + s) / 2, (b.getHeight() + s) / 2),
@@ -303,7 +303,7 @@ public final class GamePictures {
     }
 
     static void setBanner(Context c, String id, InputStream in) throws IOException {
-        Bitmap b = Shade.fit(decode(in, BANNER_PX), BANNER_PX);
+        Bitmap b = Shade.fit(decode(in, BANNER_PX, true), BANNER_PX);
         File f = banner(c, id);
         f.getParentFile().mkdirs();
         write(b, Bitmap.CompressFormat.JPEG, f);
@@ -315,8 +315,9 @@ public final class GamePictures {
         GameArt.pictureChanged(id);
     }
 
-    /** A picture read whole (at most MAX_BYTES), decoded at about max px on its long side; never null */
-    private static Bitmap decode(InputStream in, int max) throws IOException {
+    /** A picture read whole (at most MAX_BYTES), decoded at no less than max px on its short side (a cover's square cut), or on its long side (longSide:
+     *  a banner, fitted by its long side; a panorama decoded by its short side would be far larger than the banner needs); never null */
+    private static Bitmap decode(InputStream in, int max, boolean longSide) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         byte[] buf = new byte[65536];
         int n;
@@ -331,7 +332,8 @@ public final class GamePictures {
         if (o.outWidth <= 0 || o.outHeight <= 0) throw new IOException("not a picture");
         o.inJustDecodeBounds = false;
         o.inSampleSize = 1;
-        while (Math.min(o.outWidth, o.outHeight) / (o.inSampleSize * 2) >= max) o.inSampleSize *= 2;
+        int side = longSide ? Math.max(o.outWidth, o.outHeight) : Math.min(o.outWidth, o.outHeight);
+        while (side / (o.inSampleSize * 2) >= max) o.inSampleSize *= 2;
         Bitmap b = BitmapFactory.decodeByteArray(data, 0, data.length, o);
         if (b == null) throw new IOException("not a picture");
         return b;
