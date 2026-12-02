@@ -2,6 +2,7 @@
 // The host's entry points are weak, as the launcher interface's are: a host without Peanuts gives an empty snapshot and no page.
 #include <jni.h>
 #include <stddef.h>
+#include "peanuts_local.h"   // pn_local_utf16 (the snapshot and the room go up as UTF-16)
 
 #pragma weak nxhost_peanuts_snapshot
 size_t nxhost_peanuts_snapshot(char *out, size_t n);
@@ -25,8 +26,10 @@ int nxhost_peanuts_haptic(float *amplitude, int *ms, int *respect_system, int *k
 JNIEXPORT jstring JNICALL Java_dev_peanuts_Bridge_snapshot(JNIEnv *env, jclass cls) {
     (void)cls;
     char buf[8192] = "";
+    jchar u[sizeof buf];
     if (nxhost_peanuts_snapshot) nxhost_peanuts_snapshot(buf, sizeof buf);
-    return (*env)->NewStringUTF(env, buf);
+    // Made from UTF-16: a chain of type str holds the game's bytes as read, and bytes that are not modified UTF-8 make NewStringUTF abort under CheckJNI
+    return (*env)->NewString(env, u, (jsize)pn_local_utf16(buf, u, sizeof u / sizeof *u));
 }
 
 // The page's size as w << 16 | h (0 = no page)
@@ -88,7 +91,6 @@ JNIEXPORT jint JNICALL Java_dev_peanuts_Bridge_haptic(JNIEnv *env, jclass cls) {
 }
 
 // Peanuts Local (peanuts_local.h). The host's entry points are weak too: a host without them (an older libnxhost) has no room
-#include "peanuts_local.h"
 #pragma weak nxhost_peanuts_local_room
 #pragma weak nxhost_peanuts_local_kick
 
