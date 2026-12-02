@@ -594,7 +594,7 @@ public final class Kits {
         String[] id = new String[1];
         String problem;
         try { problem = uncheckedProblem(c, part, id, apkFiles); }
-        catch (IOException e) { problem = "it is not a build kit"; }
+        catch (IOException | IllegalArgumentException e) { problem = "it is not a build kit"; }   // IllegalArgumentException: an entry name that is not UTF-8 (ZipInputStream)
         if (problem != null) {
             part.delete();
             throw new IOException("This file does not match a build kit this app knows, so it was not used: " + problem + ". Download the kit from the Peanuts Native "

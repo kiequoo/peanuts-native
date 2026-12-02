@@ -50,6 +50,8 @@ public final class KitImportUi {
                 taken = Kits.importFile(a, in);
             } catch (IOException | SecurityException e) {
                 error = e.getMessage() == null ? "This file could not be read." : e.getMessage();
+            } catch (RuntimeException e) {   // a provider's or a broken file's own failure: said, never the end of the app
+                error = "This file could not be read.";
             }
             String why = error;
             boolean checked = taken != null && taken.checked;
