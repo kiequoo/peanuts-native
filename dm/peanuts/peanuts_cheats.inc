@@ -272,7 +272,7 @@ static void pn_pass_end_queued(void) {
     if (written) LOG("cheats: %d code word%s written (%s%s%s%d put back) with the game's threads stopped for %llu.%03llu ms", written, written == 1 ? "" : "s",
                      who, nwho > 3 ? " and others" : "", nwho ? ", " : "", back, (unsigned long long)(us / 1000), (unsigned long long)(us % 1000));
     if (!inside) g_pn_said_inside = 0;
-    else if (!g_pn_said_inside++) LOG("cheats: %d run%s of code words left for a later pass: a game thread stands inside (said once until they go in)", inside, inside == 1 ? "" : "s");
+    else if (!g_pn_said_inside) { g_pn_said_inside = 1; LOG("cheats: %d run%s of code words left for a later pass: a game thread stands inside (said once until they go in)", inside, inside == 1 ? "" : "s"); }
     if (bad_errno) {   // the pages cannot be written here: the cheats that wanted them stop, with the reason
         for (int k = 0; k < g_pn_nq; k++) {
             if (g_pn_q[k].skip != 3) continue;
