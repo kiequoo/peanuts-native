@@ -19,13 +19,18 @@
 
 ## Contents <!-- PEANUTS -->
 
-[Supported games](#supported-games) | [Features](#features) | [What you need](#what-you-need) | [Getting started](#getting-started) | [Settings](#settings-worth-knowing) | [Companions](#companions) | [FAQ](#faq) | [Contributing](#contributing) | [Credits](#credits-and-license) <!-- PEANUTS -->
+[Supported games](#supported-games) | [Features](#features) | [Linux/arm64](#linuxarm64) | [Android](#android) | [FAQ](#faq) | [Contributing](#contributing) | [Credits](#credits-and-license) <!-- PEANUTS -->
 
 ## What it is
 
-Peanuts Native runs a Switch 1 game you own natively on arm64 hardware. It is not an emulator. The game's own ARM64
-code runs directly on the CPU, rewritten only where the host requires it, its graphics are replayed on Vulkan, and its
+Peanuts Native turns a dump of a Switch 1 game you own into a native app on arm64 hardware. It is not an emulator. The
+game's own ARM64 code is rewritten to run directly on the CPU, its graphics are replayed on Vulkan, and its
 shaders are translated ahead of time to SPIR-V. No Nintendo firmware is involved.
+
+On a dual-screen handheld such as the AYN Thor, the game plays on the top screen and the bottom screen shows a
+companion for that game: a map, your party, items or quests, read live from the running game and touchable. Companions
+use the same package format as [Eden Duo](https://github.com/igawa6/eden-duo), so every Eden Duo companion works here
+too.
 
 ## Linux/arm64
 
