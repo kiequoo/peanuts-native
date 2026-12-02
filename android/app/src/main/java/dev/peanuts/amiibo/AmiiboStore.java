@@ -176,8 +176,9 @@ public final class AmiiboStore {
      */
     public static List<Own> forGame(List<Own> own, String titleId, Set<String> fits) {
         List<Own> out = new ArrayList<>();
-        for (Own o : own) if (fits.contains(o.id) || placedIn(o, titleId)[0] > 0) out.add(o);
-        out.sort(Comparator.comparingLong((Own o) -> -placedIn(o, titleId)[1]).thenComparingLong(o -> -o.added));
+        Map<Own, long[]> placed = new java.util.IdentityHashMap<>();   // each amiibo's placed.tsv read once, not again at every comparison of the sort
+        for (Own o : own) { long[] p = placedIn(o, titleId); placed.put(o, p); if (fits.contains(o.id) || p[0] > 0) out.add(o); }
+        out.sort(Comparator.comparingLong((Own o) -> -placed.get(o)[1]).thenComparingLong(o -> -o.added));
         return out;
     }
 
