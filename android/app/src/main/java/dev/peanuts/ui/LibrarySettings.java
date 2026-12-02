@@ -500,19 +500,24 @@ public final class LibrarySettings {
         File out = PeanutsPrefs.keysFile(a);
         out.getParentFile().mkdirs();
         File tmp = new File(out.getPath() + ".tmp");
-        try (InputStream in = a.getContentResolver().openInputStream(u); OutputStream o = new FileOutputStream(tmp)) {
-            if (in == null) throw new IOException("the picker gave no file");
-            byte[] buf = new byte[65536]; int n; long total = 0;
-            while ((n = in.read(buf)) > 0) { o.write(buf, 0, n); total += n; if (total > 1 << 20) throw new IOException("that file is too large for a prod.keys"); }
-        } catch (IOException | SecurityException e) { tmp.delete(); keysRefused(a, "keys: " + e.getMessage()); return; }   // SecurityException: a grant the provider refused
         ImporterPort imp = ImporterPort.get();
-        if (!imp.available()) {
-            if (!tmp.renameTo(out)) { tmp.delete(); error(a, "Could not place the keys in " + out); return; }
-            SetupPage.keysRejected = false;
-            keysLanded(a);
-            return;
-        }
+        // the read too: a provider (a cloud one) can take seconds for the file, on the UI thread an ANR
         new Thread(() -> {
+            try (InputStream in = a.getContentResolver().openInputStream(u); OutputStream o = new FileOutputStream(tmp)) {
+                if (in == null) throw new IOException("the picker gave no file");
+                byte[] buf = new byte[65536]; int n; long total = 0;
+                while ((n = in.read(buf)) > 0) { o.write(buf, 0, n); total += n; if (total > 1 << 20) throw new IOException("that file is too large for a prod.keys"); }
+            } catch (IOException | SecurityException e) { tmp.delete(); String why = "keys: " + e.getMessage(); UI.post(() -> keysRefused(a, why)); return; }   // SecurityException: a grant the provider refused
+            if (!imp.available()) {
+                boolean moved = tmp.renameTo(out);
+                if (!moved) tmp.delete();
+                UI.post(() -> {
+                    if (!moved) { error(a, "Could not place the keys in " + out); return; }
+                    SetupPage.keysRejected = false;
+                    keysLanded(a);
+                });
+                return;
+            }
             int r = imp.keys(tmp.getPath());
             String err = imp.lastError();
             boolean placed = r == 0 && tmp.renameTo(out);
