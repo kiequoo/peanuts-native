@@ -30,7 +30,7 @@
 0100F2C0115B6000	The Legend of Zelda: Tears of the Kingdom		yes
 0100606026F12000	FINAL FANTASY RESONANCE		yes
 01002DA013484000	The Legend of Zelda: Skyward Sword HD		yes
-01001F5010DFA000	Pokémon Legends: Arceus		yes
+01001F5010DFA000	Pokémon Legends: Arceus		no
 010099A00BC1E000	Resident Evil 4	131072	yes
 01004D300C5AE000	Kirby and the Forgotten Land		no		intermission88
 01006B601380E000	Kirby's Return to Dream Land Deluxe		yes		intermission88
@@ -43,7 +43,7 @@
 01009720213B0000	Captain Tsubasa 2: World Fighters		no
 010097F018538000	DAVE THE DIVER		yes
 0100AD80208A8000	Demon Slayer -Kimetsu no Yaiba- The Hinokami Chronicles 2		no
-0100453019AA8000	Xenoblade Chronicles X: Definitive Edition		yes
+0100453019AA8000	Xenoblade Chronicles X: Definitive Edition		no
 0100B63016916000	My Time at Sandrock		yes
 0100A0F00DA68000	Monster Sanctuary		yes
 01007300020FA000	Astral Chain		no
@@ -86,7 +86,7 @@
 01006F600FFC8000	LEGO MARVEL Super Heroes		no	0.1.8	intermission88
 0100A7C01B792000	Minecraft Dungeons II		no	0.1.8	intermission88
 01003D100E9C6000	The Witcher 3: Wild Hunt — Complete Edition		no	0.1.8
-01003D200BAA2000	Pokémon Mystery Dungeon: Rescue Team DX		yes	0.1.8	shamonj03
+01003D200BAA2000	Pokémon Mystery Dungeon: Rescue Team DX		no	0.1.8	shamonj03
 01008FE00E2F6000	One Piece: Pirate Warriors 4		no	0.1.9	codetz7
 0100EB100AB42000	FINAL FANTASY XII THE ZODIAC AGE		no	0.1.9	shamonj03
 01000EA014150000	FINAL FANTASY (Pixel Remaster)		no	0.1.9	shamonj03
@@ -99,8 +99,8 @@
 0100ACD0163D0000	Batman: Arkham Knight		no	0.1.9	tapionallanaire
 010057D006492000	OCTOPATH TRAVELER		no	0.1.9	Alliance-Sky
 0100E95004038000	Xenoblade Chronicles 2		no	0.1.10	tapionallanaire
-010074F013262000	Xenoblade Chronicles 3		yes	0.1.10	tapionallanaire
-01002E7016C46000	Cult of the Lamb		yes	0.1.10	bryan-era24
+010074F013262000	Xenoblade Chronicles 3		no	0.1.10	tapionallanaire
+01002E7016C46000	Cult of the Lamb		no	0.1.10	bryan-era24
 01006A800016E000	Super Smash Bros. Ultimate		no	0.1.10	bryan-era24
 0100A3501946E000	OCTOPATH TRAVELER II		no	0.1.10	zelkibuilds
 010088401495E000	THE HOUSE OF THE DEAD: Remake		no	0.1.10	Sed-El
@@ -122,25 +122,25 @@
 010076F0049A2000	Bayonetta		no	0.1.10	codetz7
 01007960049A0000	Bayonetta 2		no	0.1.10	codetz7
 0100646009FBE000	Dead Cells		no	0.1.10	rossmessing
-010069C01AB82000	SHIN MEGAMI TENSEI V: Vengeance		no	0.1.10
+010069C01AB82000	SHIN MEGAMI TENSEI V: Vengeance		no	0.1.10	
 0100633007D48000	Hollow Knight		no	0.1.10	rossmessing
 010013C00E930000	Hollow Knight: Silksong		no	0.1.10	rossmessing
-0100B0C0086B0000	Mega Man 11		no	0.1.10
-01008DD013200000	Ori and the Will of the Wisps		no	0.1.10
-0100C8E01DD16000	Europa		no	0.1.10
-01007C600EB42000	No More Heroes 3		no	0.1.10
-0100149019460000	Master Detective Archives: RAIN CODE		no	0.1.10
-0100EAE010560000	Captain Tsubasa: Rise of New Champions	1048576	no	0.1.10
-0100DCD01F306000	Mina the Hollower		no	0.1.10
-0100D9601A994000	One Piece Odyssey Deluxe Edition		no	0.1.10
-010021C000B6A000	The Binding of Isaac: Afterbirth+		yes	0.1.10
-0100713016CCC000	AI: THE SOMNIUM FILES - nirvanA Initiative		no	0.1.10
-01006C300E9F0000	DRAGON QUEST XI S		no	0.1.10
-0100535012974000	Hades		no	0.1.10
-010012101468C000	Metroid Prime Remastered		yes	0.1.10	raptaml
+0100B0C0086B0000	Mega Man 11		no	0.1.10	
+01008DD013200000	Ori and the Will of the Wisps		no	0.1.10	
+0100C8E01DD16000	Europa		no	0.1.10	
+01007C600EB42000	No More Heroes 3		no	0.1.10	
+0100149019460000	Master Detective Archives: RAIN CODE		no	0.1.10	
+0100EAE010560000	Captain Tsubasa: Rise of New Champions	1048576	no	0.1.10	
+0100DCD01F306000	Mina the Hollower		no	0.1.10	
+0100D9601A994000	One Piece Odyssey Deluxe Edition		no	0.1.10	
+010021C000B6A000	The Binding of Isaac: Afterbirth+		no	0.1.10	
+0100713016CCC000	AI: THE SOMNIUM FILES - nirvanA Initiative		no	0.1.10	
+01006C300E9F0000	DRAGON QUEST XI S		no	0.1.10	
+0100535012974000	Hades		no	0.1.10	
+010012101468C000	Metroid Prime Remastered		no	0.1.10	raptaml
 0100189018E56000	GrimGrimoire OnceMore		no	0.1.10	ydorb-design
 010060A00B53C000	Broforce		no	0.1.10	rossmessing
-01006D0017F7A000	Mario & Luigi: Brothership		yes	0.1.10	aaron4567891-prog
+01006D0017F7A000	Mario & Luigi: Brothership		no	0.1.10	aaron4567891-prog
 010086A022444000	BALL x PIT		no	0.1.10	rossmessing
 01008BA02525A000	Dispatch		no	0.1.10	delusional-png
 01009D901BC56000	Donkey Kong Country Returns HD		no	0.1.10	aaron4567891-prog
@@ -162,5 +162,5 @@
 010021A0197BA000	PICROSS S9		no	0.1.10	zeedif
 010089701567A000	PICROSS S GENESIS & Master System edition		no	0.1.10	zeedif
 0100F8D01A06E000	ASTLIBRA Revision		no	0.1.10	ydorb-design
-0100A00019DE0000	Hades II		no	0.1.10
-010008301AA96000	Tiebreak: Official Game of the ATP and WTA		no	0.1.10
+0100A00019DE0000	Hades II		no	0.1.10	
+010008301AA96000	Tiebreak: Official Game of the ATP and WTA		no	0.1.10	
