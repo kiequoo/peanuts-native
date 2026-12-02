@@ -21,23 +21,29 @@ namespace {
 constexpr u64 MaxMetadataBytes = 64ull * 1024 * 1024;
 constexpr u32 MaxDimension = 16384;
 
+// PNRT: n bytes at at fit in size, checked without at + n (offsets come from the file; one near
+// 2^64 wrapped the sum and passed)
+constexpr bool Fits(u64 size, u64 at, u64 n) {
+    return at <= size && n <= size - at;
+}
+
 u16 Rd16(std::span<const u8> s, u64 at) {
     u16 v{};
-    if (at + sizeof(v) <= s.size()) {
+    if (Fits(s.size(), at, sizeof(v))) { // PNRT: Fits
         std::memcpy(&v, s.data() + at, sizeof(v));
     }
     return v;
 }
 u32 Rd32(std::span<const u8> s, u64 at) {
     u32 v{};
-    if (at + sizeof(v) <= s.size()) {
+    if (Fits(s.size(), at, sizeof(v))) { // PNRT: Fits
         std::memcpy(&v, s.data() + at, sizeof(v));
     }
     return v;
 }
 u64 Rd64(std::span<const u8> s, u64 at) {
     u64 v{};
-    if (at + sizeof(v) <= s.size()) {
+    if (Fits(s.size(), at, sizeof(v))) { // PNRT: Fits
         std::memcpy(&v, s.data() + at, sizeof(v));
     }
     return v;
@@ -279,7 +285,7 @@ bool ParseBntx(const ReadAt& read, u64 size, BntxIndex& out, std::string& error)
     out.textures.reserve(count);
     for (u32 i = 0; i < count; ++i) {
         const u64 info = Rd64(m, table + u64{i} * 8);
-        if (info + 0x78 > m.size() || std::memcmp(m.data() + info, "BRTI", 4) != 0) {
+        if (!Fits(m.size(), info, 0x78) || std::memcmp(m.data() + info, "BRTI", 4) != 0) { // PNRT: Fits
             continue;
         }
         BntxTexture t;
@@ -295,14 +301,14 @@ bool ParseBntx(const ReadAt& read, u64 size, BntxIndex& out, std::string& error)
         std::memcpy(t.channels.data(), m.data() + info + 0x58, 4);
         const u64 name_at = Rd64(m, info + 0x60);
         const u64 mips_at = Rd64(m, info + 0x70);
-        if (name_at + 2 <= m.size()) {
+        if (Fits(m.size(), name_at, 2)) { // PNRT: Fits
             const u16 length = Rd16(m, name_at);
-            if (name_at + 2 + length <= m.size()) {
+            if (Fits(m.size(), name_at + 2, length)) { // PNRT: Fits
                 t.name.assign(reinterpret_cast<const char*>(m.data() + name_at + 2), length);
             }
         }
         if (t.width == 0 || t.height == 0 || t.width > MaxDimension || t.height > MaxDimension ||
-            t.mip_count == 0 || t.mip_count > 32 || mips_at + u64{t.mip_count} * 8 > m.size()) {
+            t.mip_count == 0 || t.mip_count > 32 || !Fits(m.size(), mips_at, u64{t.mip_count} * 8)) { // PNRT: Fits
             continue;
         }
         for (u32 mip = 0; mip < t.mip_count; ++mip) {
