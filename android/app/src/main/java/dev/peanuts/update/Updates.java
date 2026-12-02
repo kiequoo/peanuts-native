@@ -58,7 +58,6 @@ public final class Updates {
     private static Problem problem;
     private static long done, total, started, startedAt;
     private static Phase failedIn = Phase.NONE;   // what a FAILED state was doing: CHECKING, RUNNING or INSTALLING
-    private static long checkedAt;
     private static Intent confirm;                // Android's question, not yet shown or closed without an answer
     private static AtomicBoolean job = new AtomicBoolean();   // the download's stop, one object each: a stopped one that still ends is known by it
     private static boolean checkedThisStart, askedPermission, resumed;
@@ -73,8 +72,6 @@ public final class Updates {
     public static Phase failedIn() { return failedIn; }
     public static long done() { return done; }
     public static long total() { return total; }
-    /** When the sources last answered (System.currentTimeMillis), 0: not in this process */
-    public static long checkedAt() { return checkedAt; }
 
     /** Seconds the download still takes at its speed so far, -1 when it is too early to say */
     public static long left() {
@@ -120,7 +117,6 @@ public final class Updates {
             catch (Throwable e) { Log.w(TAG, "update check failed: " + Problem.of(e, true).getMessage()); return; }   // silent: nobody asked
             UI.post(() -> {
                 if (phase != Phase.NONE) return;   // the player checked meanwhile
-                checkedAt = System.currentTimeMillis();
                 found(app, got);
                 if (got == null || gone(a) || got.tag.equals(prefs(app).getString("skipped", null)) || got.tag.equals(prefs(app).getString("shown", null))) return;
                 if (dev.peanuts.build.ReuseCheck.gameRunning(app)) return;
@@ -142,7 +138,6 @@ public final class Updates {
             UI.post(() -> {
                 if (phase != Phase.CHECKING) return;
                 if (p != null) { fail(Phase.CHECKING, p); return; }
-                checkedAt = System.currentTimeMillis();
                 found(app, o);
             });
         }, "app-update-check");

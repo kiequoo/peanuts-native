@@ -71,7 +71,6 @@ public final class UpdatePage extends Activity {
     private TextView percent, amount, left;
     private String shown;          // the state the box shows (sig): a change draws it again, the numbers change in place
     private String notesOf;        // the release the notes are of
-    private List<GitHubText.Block> blocks;
     private Runnable primary;      // what the main button does, for the second screen's words
     private String primaryWord = "";
 
