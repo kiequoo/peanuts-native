@@ -499,7 +499,7 @@ public final class LibrarySettings {
     private static void copyKeys(Activity a, Uri u) {
         File out = PeanutsPrefs.keysFile(a);
         out.getParentFile().mkdirs();
-        File tmp = new File(out.getPath() + ".tmp");
+        File tmp = new File(out.getPath() + "." + System.nanoTime() + ".tmp");   // one per pick: two picks at once never share it
         ImporterPort imp = ImporterPort.get();
         // the read too: a provider (a cloud one) can take seconds for the file, on the UI thread an ANR
         new Thread(() -> {
