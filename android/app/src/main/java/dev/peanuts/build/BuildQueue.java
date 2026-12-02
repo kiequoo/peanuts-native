@@ -461,6 +461,7 @@ public final class BuildQueue {
             Files.write(tmp.toPath(), s.toString().getBytes(StandardCharsets.UTF_8));
             try { Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE); }
             catch (IOException | UnsupportedOperationException e) { Files.move(tmp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING); }
+            saveFailed = null;   // the last save's: a write that works again stops the service's log from repeating an old failure
         } catch (IOException | RuntimeException e) {
             saveFailed = String.valueOf(e);
         }
