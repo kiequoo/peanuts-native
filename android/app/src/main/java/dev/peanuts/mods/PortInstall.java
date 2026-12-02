@@ -290,10 +290,17 @@ public final class PortInstall {
         for (String l : text.substring(0, text.length() - 4).split("\n")) {
             if (l.isEmpty()) continue;
             String[] c = l.split("\t", -1);
-            if (c.length != 3 || !c[0].matches("[12]") || c[1].contains("..") || c[2].contains("..")) return null;
+            if (c.length != 3 || !c[0].matches("[12]") || !inside(c[1]) || !inside(c[2])) return null;
             out.add(c);
         }
         return out;
+    }
+
+    /** A journal path stays in the mod's folder: not absolute and no ".." part, the importer's rule (a file such as "Model..bfres" is no traversal) */
+    private static boolean inside(String rel) {
+        if (rel.startsWith("/")) return false;
+        for (String part : rel.split("/", -1)) if (part.equals("..")) return false;
+        return true;
     }
 
     private static void setVersion(File mod, String version) throws IOException {
