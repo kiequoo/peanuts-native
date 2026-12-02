@@ -5,6 +5,7 @@
 #include "dm.h"
 #include "hle_movie_avc.h"
 #include "codec_api.h"   /* ISVCDecoder vtable, WelsCreateDecoder, WelsDestroyDecoder */
+#include "movie_vui.h"   /* h264_sps_colour for mavc_colour */
 #include <stdlib.h>
 #include <string.h>
 #include <arm_neon.h>
@@ -209,3 +210,4 @@ int mavc_take(mavc *a, int flush, uint8_t *dst, int w, int h, int64_t *pts_us) {
     free(f);
     return 1;
 }
+int mavc_colour(const mavc *a, int *bt709, int *full) { return a && a->nsps && h264_sps_colour(a->sps, (size_t)a->nsps, bt709, full); }   // PEANUTS: nv12-colorspace from the SPS's VUI (hle_movie.c md_colorspace)
