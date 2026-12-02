@@ -113,9 +113,8 @@ mkdir dm/games/<TITLE ID> && cp "$P"/*.tsv dm/games/<TITLE ID>/
 
 Then:
 
-- In `game.tsv`, set `name` (the game's name), `ipa`, the `build` row's display version (the `?` after `v<version>`) and `shader_note`. Replace the header comments with what the profile is, and add `# PEANUTS: …` (`dm/games` is Banana Native's folder: [CONTRIBUTING.md](CONTRIBUTING.md#where-code-goes)). Leave the shader keys and the tables as the tools wrote them: their bytes are in the shader library's stamp.
-- Write the note, `dm/games/<TITLE ID>/README.md`: status, builds, shaders, memory, found on this game, open. Start it with `<!-- PEANUTS: … -->`. Add its row to the games table in `dm/games/README.md`, with `<!-- PEANUTS … -->` in its last cell.
-- List the generated tables (`shader_map.tsv`, `shader_map.tsv.conflicts.tsv`, `shader_facts.tsv`, `shader_pairs.tsv`, `pso_pairs.tsv`, `pso_manifest.tsv`, `bf_want.tsv`) in `peanuts/upstream-unmarked.txt` with a reason, and add a row to `peanuts/UPSTREAM-EDITS.md`.
+- In `game.tsv`, set `name` (the game's name), `ipa`, the `build` row's display version (the `?` after `v<version>`) and `shader_note`. Replace the header comments with what the profile is. Leave the shader keys and the tables as the tools wrote them: their bytes are in the shader library's stamp.
+- Write the note, `dm/games/<TITLE ID>/README.md`: status, builds, shaders, memory, found on this game, open. Add its row to the games table in `dm/games/README.md`.
 - Check: `python dm/tools/tests/test_docs.py` (every profile has a note and a row) and `bash peanuts/scripts/check-profiles.sh`.
 
 ## 5. Pack

@@ -1,53 +1,25 @@
 # Contributing to Peanuts Native
 
-Peanuts Native is an overlay on top of [Banana Native](https://git.eden-emu.dev/moceure/BananaNative), adding a
-second-screen companion for dual-screen Android handhelds. Banana Native ships several releases a day, and every
-rule below exists so that `peanuts/scripts/upstream-update.sh` keeps rebasing cleanly onto it. Read `PEANUTS.md` at
-the repository root first — it has the exact rules, the current hook sites, and a day-by-day status log of what's
-been built and verified on the Thor. Read `peanuts/UPSTREAM-EDITS.md` before touching any upstream file — it is the
-current, exact inventory of every upstream file this project has touched, and which edits are marked, queued for a
-Banana Native PR, or still need attention.
+Peanuts Native is built on [Banana Native](https://git.eden-emu.dev/moceure/BananaNative) and adds a second-screen
+companion for dual-screen Android handhelds. It is no longer synced from Banana Native: it was detached on 2026-12-02
+and is developed on its own from there, so no `PEANUTS` markers or upstream edit rows are needed. The `PEANUTS`
+comments already in the code stay; leave them as they are. Read `PEANUTS.md` at the repository root first: it lists
+where Peanuts code lives and is called from, and has a day-by-day status log of what's been built and verified on
+the Thor.
 
 ## Where code goes
 
-New code goes in Peanuts-only places, which upstream never touches and which therefore never conflict on a rebase:
+New code goes in Peanuts-only places where that fits:
 
 - `android/app/src/main/java/dev/peanuts/` — launcher side: the `Presentation` on the second display, its view, the
   JNI bridge, the library/build UI, the companion catalog.
-- `android/app/src/peanuts/` — the Peanuts flavor source set (icons, strings, manifest fragment); does not exist
-  upstream at all.
+- `android/app/src/peanuts/` — the Peanuts flavor source set (icons, strings, manifest fragment).
 - `dm/peanuts/` — host side, plain C: the companion package loader, guest readers, the per-frame tick, input
   injection, the on-device NSP/XCI importer, the `.nup` RomFS provider, the companion runtime port (`dm/peanuts/rt/`).
 - `peanuts/` — companion packages, docs, tests, build/dev scripts.
 
-**A touch to an upstream file is not "always one line."** It is honest, in one of these categories, and every one of
-them is marked:
-
-- **A hook**: a small, marked call-out into Peanuts code — the common case, still kept as close to one line as the
-  site allows. The current allowed hook sites are listed in `PEANUTS.md`; if your change needs a new one, add it
-  there in the same commit and say why nowhere else would do.
-- **A Peanuts feature that has to live inside an upstream file** (rare — e.g. logic that can't be factored out
-  without upstream's own cooperation): mark the whole block, `PEANUTS begin` / `PEANUTS end`, and say in the commit
-  why it isn't a hook.
-- **An upstream-candidate fix**: something that would be correct for Banana Native regardless of Peanuts, found
-  while working on Peanuts. Mark it `PEANUTS(upstream-candidate)`, add it to `peanuts/UPSTREAM-EDITS.md`'s queue, and
-  send it to Banana Native as its own PR — it arrives back here by the next rebase either way, so don't let it carry
-  as a permanent local diff.
-- **A game tweak**: a single-key change to one title's `game.tsv` (`mem_map_limit`, `fps_target`, a vsync pin — the
-  three that exist today). Until the `dm/games/<id>/peanuts.tsv` overlay file lands (a loader change, tracked in
-  `peanuts/docs/UPSTREAM.md` §4 as not-yet-done), these are marked, single-line, in-place edits to the upstream
-  `game.tsv`; once the overlay file exists, new tweaks go there instead and leave `game.tsv` untouched.
-
-Never reformat or "fix" anything else in an upstream file while you're in there for an unrelated reason — a general
-fix belongs in its own upstream-candidate commit, as above, not folded into whatever else you were doing.
-`peanuts/scripts/upstream-update.sh` checks, **at the level of each individual diff hunk** (not "does this file
-contain the word PEANUTS somewhere"), that every hunk it finds in a non-Peanuts-owned, non-allow-listed file still
-carries a marker, or sits inside a `PEANUTS begin`/`PEANUTS end` span — a file with one marked hook and one
-unrelated, unmarked hunk fails this check. Run `peanuts/scripts/upstream-update.sh --check` to run just this check,
-read-only, before you rebase or commit — don't wait for a rebase to find out a hunk needs a marker. A file that
-genuinely cannot be marked line-by-line without forcing an unwanted side effect (today: the two shader-digest files,
-see `peanuts/docs/UPSTREAM.md` §3.3) goes on the explicit allow-list, `peanuts/upstream-unmarked.txt`, with a reason
-— not silently exempted in code.
+A change to a file that came from Banana Native is fine when that is where it belongs. Keep it to what the change
+needs: don't reformat or restyle code you didn't otherwise need to touch.
 
 Settings go through Banana Native's own mechanisms: `env.txt` keys prefixed `PN_*`, rows in `settings.tsv`, lines
 over `DM_CTL`. Don't add a new settings UI inside an upstream class.
@@ -58,12 +30,25 @@ over `DM_CTL`. Don't add a new settings UI inside an upstream class.
 are not independent: `DMSH_VK_CHAIN` covers `DMSH_CHAIN`, so a change to *either* moves `DMSH_VK_CHAIN` and forces
 re-translation on every device. **Never change `vk_android_build.py`, `vk_android_spv.py`, `vk_android_delta.py`,
 `vk_android_win.py`, `dmsh_abi_vk.h`, or any `dmsh_*` file without following the full procedure in
-`peanuts/docs/UPSTREAM.md` §3.3**: regenerate the chain header with the tools' own commands (never hand-edit the
+the procedure below**: regenerate the chain header with the tools' own commands (never hand-edit the
 `#define`s), then a full build against a known game, byte-compared against the previous library version. A
 `vk_android_same.tsv` row needs an evidence string naming the actual build and the actual byte comparison performed
 — "by inspection of the one changed line" is not evidence. If you can't do the byte comparison yet (no device
 available, say), leave the row out; an under-justified row is worse than a missing one, because the next person
 trusts it without re-checking.
+
+The procedure once the chain has moved, in order:
+
+1. `python3 dm/gfx/tools/tool_lock.py --update-lock` regenerates `dmsh_chain.lock` if an Apple-chain input moved.
+2. `python3 dm/gfx/tools/dmsh_chain.py --header` regenerates `DMSH_CHAIN` from the lock file.
+3. `python3 dm/gfx/tools/vk_android_build.py --header` regenerates `dm/gfx/nvn/dmsh_chain_vk.h` (`DMSH_VK_CHAIN`,
+   `DMSH_VK_ABI`).
+4. Check whether `DMSH_VK_ABI` also moved. With the same ABI, an installed device's old library keeps playing while
+   its `ShaderLibs` runs the delta translate in the background. A moved ABI means old libraries do not play at all
+   and every device needs a full rebuild.
+5. Build a known game with the new tools and byte-compare its `dmsh_vk.lib` against the previous version's library
+   for the same game. Byte-identical: add a `vk_android_same.tsv` row with the evidence above. Different: no row.
+6. `python3 dm/gfx/tools/vk_android_build.py --check <rebuilt dmsh_vk.lib>` as a sanity gate.
 
 ## A new-game pull request
 
@@ -82,7 +67,7 @@ Never in the pull request
 - Game files, keys, or anything extracted from a game.
 
 The profile
-- `game.tsv`: `name`, a `build` row per version with its display version filled in, `package` equal to the highest build, `shader_note`, `# PEANUTS:` on the lines you add. Only keys Android reads: no `pad_layout`, no `zip_store .metallib`.
+- `game.tsv`: `name`, a `build` row per version with its display version filled in, `package` equal to the highest build, `shader_note`. Only keys Android reads: no `pad_layout`, no `zip_store .metallib`.
 - Shader tables exactly as the current `shader_split.py` wrote them, with LF line endings.
 - A `recommend` row needs a comment above it naming the note section or `docs/reference` page where the fact was measured.
 - The note from the template: Status, Tested on, Builds, Open. Status says only what you ran, Open lists what you did not, and they must not disagree. Memory values you did not measure are marked as the survey's guess.
@@ -127,10 +112,9 @@ have to:
 
 ### 1. Get the game running through Banana Native
 
-This is upstream's job, not Peanuts'. If the title doesn't boot, crashes, or renders wrong under plain Banana Native,
-fix it there (see Banana Native's own `AGENTS.md` and `docs/agents/`) and bring the fix back by the next
-`upstream-update.sh` rebase. Do not patch around a Banana Native bug inside `dm/peanuts/` — that just creates a
-second place the same bug has to be fixed later.
+This is the host's job, not the companion's. If the title doesn't boot, crashes, or renders wrong,
+fix it in the host code where the bug is (see `AGENTS.md` and `docs/agents/`). Do not patch around a host bug
+inside `dm/peanuts/`: that just creates a second place the same bug has to be fixed later.
 
 ### 2. Make the title's own profile correct
 
@@ -202,10 +186,9 @@ that), the capture boot collects them, and the second pass builds the full libra
    fix it there. A stub, a skipped call, a clamp, a retry, or a longer timeout is a workaround, not a fix, and gets
    flagged as one in the comment and the commit message if you use it anyway because the real cause is out of reach
    (the game's own code, or a platform/driver limit).
-5. **Decide where the fix goes.** A fix that holds for every title belongs in the core (`dm/peanuts/`, or upstream in
-   Banana Native if it's not Peanuts-specific at all). A fix that's genuinely true of only one title's own code goes
-   in that title's profile (`patches.py`, gated by build ID) — `patches.py` is an upstream Banana Native file, so
-   this still needs a `PEANUTS` marker on the edit, same as any other upstream touch. Never a per-title `if` branch
+5. **Decide where the fix goes.** A fix that holds for every title belongs in the core (`dm/peanuts/`, or the shared host
+   code if it's not Peanuts-specific at all). A fix that's genuinely true of only one title's own code goes
+   in that title's profile (`patches.py`, gated by build ID). Never a per-title `if` branch
    inside shared code.
 6. **Verify on a real device.** Not "it builds" — actually boot the title on the Thor (or another dual-screen
    handheld), confirm the companion still loads and its pages still read correctly, and say what you checked and on
@@ -223,20 +206,13 @@ that), the capture boot collects them, and the second pass builds the full libra
   `dm/peanuts/import/CMakeLists.txt` today — add it yourself for the check
   (`cmake -S dm/peanuts/import -B build-asan -DCMAKE_C_FLAGS="-fsanitize=address -fno-omit-frame-pointer"`, then
   build and run `comp_test`/`nximport_cli` against a representative NSP/XCI). If you add a real ASan build target,
-  that's a small, marked (if it touches the file at all — it's Peanuts-owned, so it doesn't need marking) addition
-  worth keeping.
+  that's a small addition worth keeping.
 - **Companion runtime test**: `dm/peanuts/rt/test/rt_test.cpp` — a Linux-host test that loads a real package against
   fake guest memory and renders PNGs; build with `PEANUTS_RT_TEST` on (see `dm/peanuts/rt/CMakeLists.txt`).
 
 ## Coding conventions
 
-- **`PEANUTS` markers on every hunk that touches an upstream file**, not just somewhere in the file — see "Where
-  code goes" above for the categories and their exact marker forms. `peanuts/scripts/upstream-update.sh --check`
-  checks this at hunk granularity on demand (run it before you commit); the plain form runs the same check after a
-  real rebase. If a hook moved, fix the marker in place and re-run the script.
-- **Keep upstream diffs minimal.** If you find yourself editing more than a line or two of an upstream file, stop and
-  ask whether this is really a hook, or actually a Banana Native change that belongs in a PR to Banana Native
-  instead. Never reformat or restyle a file you didn't otherwise need to touch.
+- **Keep diffs minimal.** Never reformat or restyle a file you didn't otherwise need to touch.
 - **English everywhere** — code, comments, log messages, UI text — matching Banana Native's own convention, including
   `[RED] ` as the prefix for anything unimplemented or wrong.
 - **Per-game values stay in profiles**, never hardcoded with a title-ID branch in shared code.
@@ -268,8 +244,8 @@ that), the capture boot collects them, and the second pass builds the full libra
   `readiness.tsv`), a new switch or an every-game change together with a game profile, profile faults (`recommend` rows without a comment citing
   `README.md` or `docs/reference`, `build` rows with an empty or `?` display version, iOS-only or unknown `game.tsv` keys such as `pad_layout` and
   `zip_store .metallib`, 0-byte or headerless tables, a missing game note, or a note whose Status says it plays while Open still lists device checks),
-  em or en dashes, middle dots and bullets in code, and CRLF line endings in `dm/games/`. It also runs `check-publish.sh`,
-  `upstream-update.sh --check` and `dm/tools/docs_patches.py --check`, warns about every-game scope, size, C logic without a test, a missing docs entry
+  em or en dashes, middle dots and bullets in code, and CRLF line endings in `dm/games/`. It also runs `check-publish.sh`
+  and `dm/tools/docs_patches.py --check`, warns about every-game scope, size, C logic without a test, a missing docs entry
   and commit authors not on a `users.noreply.github.com` address, and ends with the checks no script can make (device runs on both drivers, gameplay,
   fps). When a branch touches shared code, it also prints a separate non-blocking impact analysis (also runnable on its own with `--impact`) that
   counts affected release and source-built profiles, suggests 1 game to regression-check, and asks you to post the regression findings in the PR after
@@ -361,7 +337,7 @@ applies to every change however it was produced. See `peanuts/docs/AGENTS.md` fo
 - **No shader libraries, packs, or `.nup` files get published**, anywhere, by anyone, agent or human — they're
   derived directly from someone's own game files (see the legal note in `peanuts/docs/README.github.md`).
 - **Keep diffs small and reviewable.** A large, speculative, multi-concern change is hard to verify and hard to
-  rebase past the next Banana Native update. Prefer several small, verified commits to one large unverified one.
+  review. Prefer several small, verified commits to one large unverified one.
 - **Cite the evidence.** A log excerpt, a crash address with its symbolication, a frame-rate measurement, a
   screenshot filename — something a reviewer (human or otherwise) can check independently, not just a claim that it
   works.
