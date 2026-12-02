@@ -91,8 +91,6 @@ class Vendored(unittest.TestCase):
         self.assertIn('PEANUTS', line[0])
 
     def test_the_overlay_owns_it(self):
-        script = (REPO / 'peanuts/scripts/upstream-update.sh').read_text(encoding='utf-8')
-        self.assertIn('dm/third_party/mistel/*', script, 'the hunk-marker check treats the copy as Peanuts-owned')
         self.assertIn('dm/third_party/mistel/', (REPO / 'PEANUTS.md').read_text(encoding='utf-8'))
 
 

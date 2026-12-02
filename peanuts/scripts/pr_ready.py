@@ -22,7 +22,7 @@ Must fix (exit 1):
               profile table, a missing game note (README.md), or a note whose Status says it plays while Open still lists device checks
   text        an em dash, en dash, middle dot or bullet added to code (in tests and data files: a warning); CRLF line endings added under dm/games/
   docs        dm/tools/docs_patches.py --check fails (docs/agents/game-patches.md out of date; run when <head> is the checkout's HEAD)
-  publish     peanuts/scripts/check-publish.sh or peanuts/scripts/upstream-update.sh --check fails (run when <head> is the checkout's HEAD)
+  publish     peanuts/scripts/check-publish.sh fails (run when <head> is the checkout's HEAD)
 Warnings (exit 0): every-game scope (the title and body say so), size over about 1,000 lines, the same characters in data files, C logic without a test,
 a runtime change without a docs entry, a shader_split.py change beside a profile, a commit author or committer not on a users.noreply.github.com address
 (GitHub's web-flow committer, GitHub <noreply@github.com>, is fine). Then a list of what no script can check (device runs, drivers, gameplay), to say in
@@ -390,7 +390,6 @@ def script_findings(base, head, mb):
     top = git('rev-parse', '--show-toplevel').strip()
     runs = [
         ('publish', 'sh', 'peanuts/scripts/check-publish.sh', [mb]),
-        ('publish', 'sh', 'peanuts/scripts/upstream-update.sh', ['--check', base]),
         ('docs', sys.executable, 'dm/tools/docs_patches.py', ['--check']),
     ]
     runs = [r for r in runs if blob_exists(head, r[2])]
@@ -404,7 +403,7 @@ def script_findings(base, head, mb):
             skipped_sh.append(s); continue
         r = subprocess.run([runner, s, *a], cwd=top, capture_output=True, text=True, encoding='utf-8', errors='replace')
         if r.returncode:
-            out = [l for l in (r.stdout + r.stderr).strip().splitlines() if not l.startswith('exception (')]   # allow-listed files are fine
+            out = (r.stdout + r.stderr).strip().splitlines()
             fix.append((kind, f'{s} {" ".join(a)} failed:\n' + '\n'.join('        ' + l[:200] for l in out[-12:])))
     if skipped_sh:
         warn.append(('publish', f'not run (no sh): {", ".join(skipped_sh)}'))

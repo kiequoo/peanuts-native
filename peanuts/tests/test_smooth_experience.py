@@ -87,7 +87,7 @@ class Defaults(unittest.TestCase):
 
 
 class Hooks(unittest.TestCase):
-    """Each hook in an upstream file is one marked line (upstream-update.sh --check holds the hunks to it; this holds the calls)"""
+    """Each hook in a Banana Native file is one marked line"""
     SITES = {
         UP / 'GameActivity.java': ['dev.peanuts.ui.StartCover.add(this, rootView, rootView.indexOfChild(pausedView), overlay, this::end);',
                                    'dev.peanuts.ui.StartCover.tail(this, overlay, drawing, failed, TouchControls.showLog(this));',

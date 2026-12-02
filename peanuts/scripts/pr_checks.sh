@@ -42,15 +42,7 @@ check "advanced settings (advanced_switches.py --check)" python3 dm/tools/advanc
 check "runtime profiles (gen_runtime_profile.py check-all)" python3 dm/peanuts/profile/gen_runtime_profile.py check-all
 check "profiles (check-profiles.sh)" sh peanuts/scripts/check-profiles.sh
 
-# 3. Hunk markers in upstream files (upstream-update.sh --check <merge-base>): the hunks this pull request adds to upstream files without a
-#    PEANUTS marker (the check reads only base..HEAD, so what the base already carries is not counted)
-if (cd "$head" && sh peanuts/scripts/upstream-update.sh --check "$base" > "$out/m.head" 2>&1); then
-    echo "ok    hunk markers (upstream-update.sh --check): every upstream hunk this pull request adds is marked"
-else
-    new=1; echo "NEW   hunk markers (upstream-update.sh --check):"; tail -n 20 "$out/m.head" | sed 's/^/  /'
-fi
-
-# 4. Publishing rules (check-publish.sh <merge-base>): no AI attribution in the commits this pull request adds, no private data in the files it
+# 3. Publishing rules (check-publish.sh <merge-base>): no AI attribution in the commits this pull request adds, no private data in the files it
 #    changes. A private-data line its file already had at the merge-base (the sample e-mail in test_docs.py) is not held against it
 if (cd "$head" && sh peanuts/scripts/check-publish.sh "$base" > "$out/p.head" 2>&1); then
     echo "ok    publishing rules (check-publish.sh): no AI attribution, no private data"
@@ -67,7 +59,7 @@ else
     fi
 fi
 
-# 5. New-game rules (peanuts/docs/CONTRIBUTING.md, "A new-game pull request"): a vk_prewarm.bin the pull request adds fails it (we build seeds
+# 4. New-game rules (peanuts/docs/CONTRIBUTING.md, "A new-game pull request"): a vk_prewarm.bin the pull request adds fails it (we build seeds
 #    from the attached keys); a new profile without shader_files.tsv, or with frame-rate rows and no frame times in its note, is a warning
 for f in $(git diff --name-only --diff-filter=AM "$base" HEAD -- 'dm/games/*/vk_prewarm.bin'); do new=1; echo "NEW   $f: a prewarm seed in the pull request (attach the runs' .keys files instead)"; done
 for d in $(git diff --name-only --diff-filter=A "$base" HEAD -- 'dm/games/*/game.tsv' | sed 's,/game.tsv$,,'); do

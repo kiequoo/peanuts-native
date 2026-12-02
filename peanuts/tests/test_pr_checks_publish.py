@@ -7,7 +7,7 @@ import unittest
 
 MAIL = '@' + 'gmail.com'   # built here, so this file itself carries no address check-publish.sh would flag
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-SCRIPTS = ('pr_checks.sh', 'check-publish.sh', 'upstream-update.sh')
+SCRIPTS = ('pr_checks.sh', 'check-publish.sh')
 # Every git and sh call here gets this environment: no GIT_* variable, so an inherited GIT_DIR or GIT_WORK_TREE (a hook, a tool) cannot point
 # it at the real repository, and the test identity per call instead of `git config`, which would land in that repository's config.
 GIT_ENV = {k: v for k, v in os.environ.items() if not k.startswith('GIT_')}
