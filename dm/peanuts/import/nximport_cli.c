@@ -269,10 +269,12 @@ int main(int argc, char **argv) {
         }
         const uint8_t *fh = n.hdr + 0x400 + 0x200 * s, *lv = fh + 0x18;   // ivfc level headers (6 x 0x18): logical offset, hash data size, block size (log2)
         uint64_t hoff, hsize, doff, dsize; uint32_t lg; memcpy(&hoff, lv + 0x18 * 4, 8); memcpy(&hsize, lv + 0x18 * 4 + 8, 8); memcpy(&doff, lv + 0x18 * 5, 8); memcpy(&dsize, lv + 0x18 * 5 + 8, 8); memcpy(&lg, lv + 0x18 * 5 + 16, 4);
+        if (lg > 24) { fprintf(stderr, "level 6 block size 2^%u is out of range\n", lg); return 1; }
         uint32_t bs = 1u << lg;
         printf("level 5 (hashes) @%#llx+%#llx, level 6 (data) @%#llx+%#llx, block %u\n", (unsigned long long)hoff, (unsigned long long)hsize, (unsigned long long)doff, (unsigned long long)dsize, bs);
         uint8_t *hashes = malloc((size_t)hsize), *buf = malloc(bs); if (!hashes || !buf || nx_sec_read_raw(&n, s, hoff, hashes, (size_t)hsize)) return die("hashes");   // raw: the hashes cover the (compressed) data level
-        uint64_t blocks = (dsize + bs - 1) / bs, bad = 0; t0 = now();
+        uint64_t blocks = dsize / bs + (dsize % bs != 0), bad = 0; t0 = now();
+        if (blocks > hsize / 32) { fprintf(stderr, "%llu data blocks but only %llu hashes\n", (unsigned long long)blocks, (unsigned long long)(hsize / 32)); return 1; }
         for (uint64_t i = 0; i < blocks; i++) {
             size_t k = (size_t)(dsize - i * bs < bs ? dsize - i * bs : bs); memset(buf, 0, bs);
             if (nx_sec_read_raw(&n, s, doff + i * bs, buf, k)) return die("read");
