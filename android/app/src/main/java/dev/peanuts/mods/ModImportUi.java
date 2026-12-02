@@ -72,7 +72,8 @@ public final class ModImportUi {
             try { problem = ModImporter.freeSpaceProblem(staging, modsRoot); } catch (RuntimeException e) { problem = "Could not read that folder: " + e; }   // always an end: the section waits for done
             final String fproblem = problem;
             if (fproblem != null) { UI.post(() -> done.onDone(false, fproblem)); return; }
-            doImport(a, staging, null, modsRoot, titleId, displayName, gameBuilds, gameFiles, false, progress, done);
+            try { doImport(a, staging, null, modsRoot, titleId, displayName, gameBuilds, gameFiles, false, progress, done); }
+            catch (RuntimeException e) { UI.post(() -> done.onDone(false, "Could not install the mod: " + (e.getMessage() == null ? e.toString() : e.getMessage()))); }   // always an end, as for a zip
         }, "peanuts-mod-import").start();
     }
 
@@ -166,7 +167,13 @@ public final class ModImportUi {
                 if (m.dir.getName().equals(r.modName) || PortInstall.receipt(m.dir) != null || !m.name.equals(port.name) && !port.matches(ModPort.files(m.dir).keySet())) continue;
                 UI.post(() -> progress.onProgress(0, 0, "Taking the place of the one added before…"));
                 try { name = ModStore.takePlace(modsRoot, titleId, r.modName, m.dir.getName(), port.name, null); replaced = m.name; }
-                catch (IOException e) { android.util.Log.w("peanuts", "mods: " + m.name + " not replaced: " + e); }
+                catch (IOException | RuntimeException e) {
+                    // the new one is installed either way: say what was done before the stop (the old one gone, the new one's folder renamed)
+                    android.util.Log.w("peanuts", "mods: " + m.name + " not replaced: " + e);
+                    File game = ModStore.gameDir(modsRoot, titleId), renamed = new File(game, ModStore.sanitizeName(port.name));
+                    if (!new File(game, r.modName).isDirectory() && renamed.isDirectory()) name = renamed.getName();
+                    if (!m.dir.exists()) replaced = m.name;
+                }
                 break;
             }
         }
