@@ -69,7 +69,7 @@ davdxpx	Project	Issue forms and the game catalog	Seven forms and the Supported g
 davdxpx	Project		Reviews of pull requests and answers to issues, the publishing checks in CI and for a contributor's clone, the pull request template, tests that never reach the real repository, the list of protected files, the launcher icon, and this list.	#102, #1111 to #1113, #1129, #1262, #1337
 tapionallanaire	Import	Load NSP and XCI directly	Uncompressed files build and play in place, without a second copy.	#1183
 tapionallanaire	Graphics	Guest Vulkan	The presentation path for games that bring their own Vulkan renderer.	#996
-tapionallanaire	Graphics	EGL and OpenGL ES	Forwarded on Android and shared with NVN, from codetz7's first version, for STORM CONNECTIONS.	#843, #844, #847, #850, #853
+tapionallanaire	Graphics	EGL and OpenGL ES	Forwarded on Android and shared with NVN, for STORM CONNECTIONS.	#843, #844, #847, #850, #853
 tapionallanaire	Games	Xenoblade Chronicles	Definitive Edition, 2 and 3 on Android.	#639 to #642, #645
 tapionallanaire	Graphics		Texture and sampler handles against the executing pools, bindless handles from local memory, 64 KB packaged tiles, small layered targets that wait for their pipeline, cheaper texel buffers, and no NaN in FINAL FANTASY RESONANCE's light.	#567, #572, #785, #838, #1079, #1172
 tapionallanaire	Games		Hogwarts Legacy with its thermal cap and Hogsmeade at 60 fps, the Trails games, FANTASY LIFE i, Batman: Arkham Knight's roads, and groundwork for Trails beyond the Horizon and Borderlands 3.	#513, #580, #657, #1157 to #1159, #1173
@@ -111,9 +111,6 @@ buinghia98	App		Restart options as one choice, the log panel after the first fra
 buinghia98	Tools		MVGL archives with 24-byte entries.	#751
 bryan-era24	Games		Hyrule Warriors: Age of Calamity at 60 fps: the menu's GPU hang, cutscenes in step with their voices, and the interface's speed.	#878, #936, #964
 marojiro	Tools		KTGL archives that carry their index.	#1244
-codetz7	Graphics		Six-face cubemap views, and the first version of OpenGL ES for STORM CONNECTIONS.	#637, #970
-codetz7	Import		Files that are no DLC are refused by name.	#968
-codetz7	Tools		Unreal pak version 7 and an exact file read, groundwork for MY HERO ONE'S JUSTICE 2.	#1025, #1026
 aldotms89	Tools		MT Framework archives in both forms, and the rewriter's scheduled jump tables.	#653, #654, #1031
 Sed-El	Host		Audio buffers flushed for stopped streams, and movie colours per game.	#974, #975
 Sed-El	Tools		Alchemy archives version 12, a table base between check and load, and Devil May Cry 3 Special Edition's profile.	#793, #863, #973
