@@ -693,8 +693,8 @@ bool ParseBffnt(std::span<const u8> d, BffntInfo& out, std::string& error) {
         if (end >= begin && end - begin < 0x110000) {
             if (method == 0) {
                 const u16 base = Rd16(d, q);
-                for (u32 c = begin; c <= end; ++c) {
-                    out.cmap[c] = static_cast<u16>(base + (c - begin));
+                for (u64 c = begin; c <= end; ++c) { // PNRT: u64, so an end of 0xFFFFFFFF ends the loop instead of wrapping c to 0
+                    out.cmap[static_cast<u32>(c)] = static_cast<u16>(base + (c - begin));
                 }
             } else if (method == 1) {
                 for (u32 c = begin; c <= end && q + 2 <= d.size(); ++c, q += 2) {
@@ -742,6 +742,13 @@ bool BuildBffntFont(std::span<const u8> file, FontMetrics& metrics, Image& atlas
     }
     const u32 sw = sheet.width;
     const u32 sh = sheet.height;
+    // PNRT: the count is the file's (the texture's array count when FINF gives none); the atlas
+    // height sh * sheet_count wrapped in u32 and the sheets were copied past a short buffer
+    if (sheet_count > 4096 || u64{sw} * sh * sheet_count > (u64{1} << 28)) {
+        error = "glyph sheets: " + std::to_string(sheet_count) + " sheets of " + std::to_string(sw) +
+                "x" + std::to_string(sh) + " are too many";
+        return false;
+    }
     atlas.w = sw;
     atlas.h = sh * sheet_count;
     atlas.pixels.assign(u64{atlas.w} * atlas.h, 0);
