@@ -286,6 +286,8 @@ std::optional<s64> ModRuntime::FindPlayerNode(const PlayerFind& spec) const {
                     player_last_x.clear();
                     player_last_y.clear();
                     player_score.clear();
+                    player_hit_move.clear(); // PNRT: as the "node went away" reset below; kept, the
+                    player_hit_still.clear(); // next search's candidates inherited old counts
                     player_collected = false;
                     player_scan_cursor = 0;
                     player_samples = 0;
