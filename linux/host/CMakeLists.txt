@@ -53,6 +53,8 @@ list(APPEND HOST_C
 # --- GFX C sources ---
 # NVN front end, vk_android replay, and the android_stub for Metal/GL entry points
 file(GLOB GFX_C CONFIGURE_DEPENDS ${GFX}/*.c ${GFX}/nvn/*.c ${GFX}/tex/*.c ${GFX}/vk_android/*.c)
+# vka_gl.c: EGL/GLES forwarding for Android (uses <android/hardware_buffer.h>); no Linux equivalent
+list(REMOVE_ITEM GFX_C ${GFX}/vk_android/vka_gl.c)
 
 # --- Third-party libraries ---
 
